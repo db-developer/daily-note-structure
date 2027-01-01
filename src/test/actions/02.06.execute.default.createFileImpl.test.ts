@@ -1,12 +1,13 @@
 // src/test/02.06.execute.default.createFileImpl.test.ts
 
 // imports <for the tests>
-import   path            from "path";
-import { fileURLToPath } from "url";
-import { App, TFile, normalizePath } from "obsidian";
-
-// imports <for the first describe>
+import   path             from "path";
+import { fileURLToPath  } from "url";
+import { App,
+         TFile,
+         normalizePath  } from "obsidian";
 import { createFileImpl } from "../../lib/actions/execute.default";
+import { stub           } from "../helpers";
 
 /**
  * Tests for createFileImpl()
@@ -30,7 +31,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       existingFile.path = normalizePath([...parents, filename].join("/"));
 
       app.vault.getFileByPath = (p: string) =>
-        p === existingFile.path ? existingFile : undefined;
+        p === existingFile.path ? existingFile : null;
 
       const result = await createFileImpl(app, parents, filename, "data");
       expect(result).toBe(existingFile);
@@ -43,18 +44,18 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
       let createdPath = "";
       let createdData = "";
-      app.vault.getFileByPath = () => undefined;
+      app.vault.getFileByPath = () => null;
       app.vault.create = async (p: string, data: string) => {
         createdPath = p;
         createdData = data;
-        return { path: p, data } as TFile;
+        return stub<TFile>({ path: p });
       };
 
       const content = "Hello World!";
       const result = await createFileImpl(app, parents, filename, content);
 
       expect(result).toBeDefined();
-      expect((result as TFile).path).toBe(normalizePath([...parents, filename].join("/")));
+      expect(result.path).toBe(normalizePath([...parents, filename].join("/")));
       expect(createdPath).toBe(normalizePath([...parents, filename].join("/")));
       expect(createdData).toBe(content);
     });

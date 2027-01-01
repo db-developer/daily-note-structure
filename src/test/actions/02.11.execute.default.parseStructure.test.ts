@@ -2,12 +2,9 @@
 
 import   path            from "path";
 import { fileURLToPath } from "url";
-import { vi, beforeEach, afterEach } from "vitest";
-
-// Mocks
-import { App } from "obsidian";
-
-// Imports NACH Mocks
+import { vi,
+         beforeEach,
+         afterEach     } from "vitest";
 import * as Execute from "../../lib/actions/execute.default";
 
 /**
@@ -44,7 +41,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     });
 
     test("should return empty array on invalid JSON string", () => {
-      const json = '{invalid json}';
+      const json = "{invalid json}";
       const result = Execute.parseStructure(json);
       expect(result).toEqual([]);
     });
@@ -56,7 +53,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     });
 
     test("should handle empty string gracefully", () => {
-      const json = '';
+      const json = "";
       const result = Execute.parseStructure(json);
       expect(result).toEqual([]);
     });

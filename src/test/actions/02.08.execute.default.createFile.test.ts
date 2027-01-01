@@ -1,12 +1,18 @@
 // src/test/02.08.execute.default.createFile.test.ts
 
-import   path            from "path";
-import { fileURLToPath } from "url";
-import { vi, beforeEach, afterEach } from "vitest";
-import { App, TFile }    from "obsidian";
+import   path              from "path";
+import { fileURLToPath   } from "url";
+import { App,
+         TFile           } from "obsidian";
+import { vi,
+         beforeEach,
+         afterEach       } from "vitest";
+import { FolderStructure } from "../../lib/types";
+import { stub            } from "../helpers";
+import * as Execute from "../../lib/actions/execute.default";
 
 // ------------------------
-// 1️⃣ Mock ts-obsidian-log BEFORE importing the module
+// Mock ts-obsidian-log; Vitest runs this before the imports
 // ------------------------
 const noticeMock = vi.fn();
 vi.mock("ts-obsidian-log", () => ({
@@ -19,11 +25,6 @@ vi.mock("ts-obsidian-log", () => ({
     }),
   },
 }));
-
-// ------------------------
-// 2️⃣ Imports AFTER mocking
-// ------------------------
-import * as Execute from "../../lib/actions/execute.default";
 
 /**
  * Tests for createFile
@@ -54,36 +55,36 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       const filename = "note.md";
       const templateContent = "Hello Template";
 
-      const node = { namepattern: filename, template: "template.md" } as any;
+      const node = stub<FolderStructure>({ namepattern: filename, template: "template.md" });
       app.vault.getAbstractFileByPath = () => new TFile();
       app.vault.read = async () => templateContent;
 
       const result = await Execute.createFile(app, [], node);
 
       expect(result).toBeDefined();
-      expect(result.path).toBe(filename);
+      expect(result?.path).toBe(filename);
     });
 
     test("should resolve namepattern correctly", async () => {
       const app = new App();
-      const node = { namepattern: "note-{{YYYY}}.md" } as any;
+      const node = stub<FolderStructure>({ namepattern: "note-{{YYYY}}.md" });
 
       const result = await Execute.createFile(app, [], node);
 
       expect(result).toBeDefined();
-      expect(result.path).toMatch(/^note-\d{4}\.md$/);
+      expect(result?.path).toMatch(/^note-\d{4}\.md$/);
     });
 
     test("should handle missing template gracefully", async () => {
       const app = new App();
-      const node = { namepattern: "note.md", template: "missing.md" } as any;
+      const node = stub<FolderStructure>({ namepattern: "note.md", template: "missing.md" });
 
-      app.vault.getAbstractFileByPath = () => undefined;
+      app.vault.getAbstractFileByPath = () => null;
 
       const result = await Execute.createFile(app, [], node);
 
       expect(result).toBeDefined();
-      expect(result.path).toBe("note.md");
+      expect(result?.path).toBe("note.md");
     });
 
   });

@@ -1,14 +1,17 @@
 // src/test/02.10.execute.default.build.test.ts
 
-import   path            from "path";
-import { fileURLToPath } from "url";
-import { vi, beforeEach, afterEach } from "vitest";
-import { App } from "obsidian";
-import { FILE, FOLDER } from "../../lib/types";
-
-// ------------------------
-// Imports NACH Mocks
-// ------------------------
+import   path              from "path";
+import { fileURLToPath   } from "url";
+import { App,
+         TFile,
+         TFolder         } from "obsidian";
+import { vi,
+         beforeEach,
+         afterEach       } from "vitest";
+import { FILE,
+         FOLDER,
+         FolderStructure } from "../../lib/types";
+import { stub            } from "../helpers";
 import * as Execute from "../../lib/actions/execute.default";
 
 /**
@@ -38,17 +41,17 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
     test("should create files for FILE nodes", async () => {
       const app = new App();
-      const structure = [
+      const structure: FolderStructure[] = [
         { namepattern: "file1.md", type: FILE },
         { namepattern: "file2.md", type: FILE },
-      ] as any[];
+      ];
 
       const createdFiles: string[] = [];
-      app.vault.create = async (path: string, data: string) => {
+      app.vault.create = async (path: string) => {
         createdFiles.push(path);
-        return { path, data };
+        return stub<TFile>({ path });
       };
-      app.vault.getFileByPath = () => undefined;
+      app.vault.getFileByPath = () => null;
 
       await Execute.build(app, [], structure);
 
@@ -57,16 +60,16 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
     test("should create folders for FOLDER nodes", async () => {
       const app = new App();
-      const structure = [
+      const structure: FolderStructure[] = [
         { namepattern: "folder1", type: FOLDER },
-      ] as any[];
+      ];
 
       const createdFolders: string[] = [];
       app.vault.createFolder = async (path: string) => {
         createdFolders.push(path);
-        return { path };
+        return stub<TFolder>({ path });
       };
-      app.vault.getFolderByPath = () => undefined;
+      app.vault.getFolderByPath = () => null;
 
       await Execute.build(app, [], structure);
 
@@ -75,7 +78,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
     test("should recursively create nested folders and files", async () => {
       const app = new App();
-      const structure = [
+      const structure: FolderStructure[] = [
         {
           namepattern: "parent",
           type: FOLDER,
@@ -86,21 +89,21 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
             ] },
           ],
         },
-      ] as any[];
+      ];
 
       const createdFolders: string[] = [];
       const createdFiles: string[] = [];
 
       app.vault.createFolder = async (path: string) => {
         createdFolders.push(path);
-        return { path };
+        return stub<TFolder>({ path });
       };
-      app.vault.getFolderByPath = () => undefined;
-      app.vault.create = async (path: string, data: string) => {
+      app.vault.getFolderByPath = () => null;
+      app.vault.create = async (path: string) => {
         createdFiles.push(path);
-        return { path, data };
+        return stub<TFile>({ path });
       };
-      app.vault.getFileByPath = () => undefined;
+      app.vault.getFileByPath = () => null;
 
       await Execute.build(app, [], structure);
 

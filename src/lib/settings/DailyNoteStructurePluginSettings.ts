@@ -16,4 +16,4 @@ export const DEFAULT_SETTINGS: DailyNoteStructurePluginSettings = {
 	hideClassicDailiesIcon: false,
   hidePluginsDailiesIcon: false,
   structure: ""
-}
+};

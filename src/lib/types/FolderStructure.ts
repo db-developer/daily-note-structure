@@ -6,7 +6,7 @@ export const FOLDER = "folder" as const;
 export interface FolderStructure {
   type: typeof FILE | typeof FOLDER;
   namepattern: string;
-  template?: string;
+  template?: string | undefined;
   description?: string;
-  children?: FolderStructure[];
+  children?: FolderStructure[] | undefined;
 }

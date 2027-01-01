@@ -3,17 +3,17 @@ import "ts-obsidian-i18n";
 /**
  * Compile-time registry of all valid i18n translation keys.
  *
- * This object lists **all translation keys** used in the plugin.  
- * The values are markers (`true`) and have **no runtime meaning**.  
- * 
+ * This object lists **all translation keys** used in the plugin.
+ * The values are markers (`true`) and have **no runtime meaning**.
+ *
  * It is primarily used for:
  * 1. Deriving the TypeScript type `I18NKeyMap` via `typeof I18NKeys`.
  * 2. Ensuring that all i18n resources provide a translation for each key.
- * 
+ *
  * Example usage:
  * ```ts
  * import type { I18NKeyMap } from './types';
- * 
+ *
  * type Key = keyof I18NKeyMap; // "error.fail.create.file" | "header.ribbons.and.buttons" | ...
  * ```
  */
@@ -62,14 +62,14 @@ export type I18NKeyMap = typeof I18NKeys;
  * Module augmentation for `ts-obsidian-i18n` to register the plugin's translation keys.
  *
  * This declares that the external module now includes the `I18NKeyMap` type,
- * which corresponds to all keys defined in `I18NKeys`.  
+ * which corresponds to all keys defined in `I18NKeys`.
  * It enables TypeScript to enforce key-safety when using i18n functions
  * provided by `ts-obsidian-i18n`.
  *
  * Example usage:
  * ```ts
  * import type { I18NKey, I18NResourcesByLang } from 'ts-obsidian-i18n';
- * 
+ *
  * const key: I18NKey<I18NKeyMap> = "error.fail.create.file"; // ✅ allowed
  * const wrong: I18NKey<I18NKeyMap> = "not.a.key";            // ❌ TypeScript error
  * ```

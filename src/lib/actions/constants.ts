@@ -99,6 +99,5 @@ export type SpecialWeekKey = keyof typeof SPECIALWEEKMAP;
  * This constant is intended for runtime checks (e.g. `includes()`) while
  * keeping compile-time guarantees in sync with the underlying map.
  */
-export const SPECIALWEEKKEYS = Object.keys(
-  SPECIALWEEKMAP
-) as SpecialWeekKey[];
+// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Object.keys() returns string[]
+export const SPECIALWEEKKEYS = Object.keys( SPECIALWEEKMAP ) as SpecialWeekKey[];

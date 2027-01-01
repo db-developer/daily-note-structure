@@ -1,22 +1,22 @@
-import { App                               } from "obsidian";
-import { PluginSettingsTabWithSubTabs      } from "ts-obsidian-ui-settings";
-import { DailyNoteStructurePlugin          } from "./DailyNoteStructurePlugin";
-import { GeneralSettingsSubTab,
-         StructureSettingsSubTab,
-         UISettingsSubTab                  } from "./tabs";
-import { DailyNoteStructurePluginSettings  } from "../settings";
+import      { App                              } from "obsidian";
+import      { PluginSettingsTabWithSubTabs     } from "ts-obsidian-ui-settings";
 import type { PluginSettingsSubTabIdMap,
-              PluginSettingsSubTabRegistry } from "ts-obsidian-ui-settings";
+              PluginSettingsSubTabRegistry     } from "ts-obsidian-ui-settings";
+import      { DailyNoteStructurePlugin         } from "./DailyNoteStructurePlugin";
+import      { GeneralSettingsSubTab,
+              StructureSettingsSubTab,
+              UISettingsSubTab                 } from "./tabs";
+import      { DailyNoteStructurePluginSettings } from "../settings";
 
-// Make the GeneralSettingsSubTab available by defining its ID in the global module
-declare module "ts-obsidian-ui-settings" {
-  interface PluginSettingsSubTabIdMap { }
-}
+// The pages of the settings. They get the app in the constructor of the settings tab.
+const general       = new GeneralSettingsSubTab();
+const structure     = new StructureSettingsSubTab();
+const userinterface = new UISettingsSubTab();
 
 const subTabRegistry: PluginSettingsSubTabRegistry<DailyNoteStructurePluginSettings, PluginSettingsSubTabIdMap> = {
-  general: new GeneralSettingsSubTab(),
-  structure: new StructureSettingsSubTab(),
-  userinterface: new UISettingsSubTab()
+  general,
+  structure,
+  userinterface
 };
 
 export class DailyNoteStructurePluginSettingTab extends PluginSettingsTabWithSubTabs<
@@ -26,8 +26,8 @@ export class DailyNoteStructurePluginSettingTab extends PluginSettingsTabWithSub
   constructor(app: App, plugin: DailyNoteStructurePlugin ) {
     super(app, plugin, subTabRegistry, "general");
     // TODO: igittibäh ... mach' das weg
-    (subTabRegistry.general       as any).app = app;
-    (subTabRegistry.structure     as any).app = app;
-    (subTabRegistry.userinterface as any).app = app;
+    general.app       = app;
+    structure.app     = app;
+    userinterface.app = app;
   }
 }

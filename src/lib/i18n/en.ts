@@ -1,6 +1,6 @@
-import type { I18NResource } from "ts-obsidian-i18n";
-import type { I18NKeyMap   } from "./types";
-import { rollupReplace     } from "../utils";
+import type { I18NResource  } from "ts-obsidian-i18n";
+import type { I18NKeyMap    } from "./types";
+import      { rollupReplace } from "../utils";
 
 const TOGGLE_RIBBON_BTNS = rollupReplace( __PLUGIN_SETTINGS_RIBBONS_HELP_EN__,       "Toggle Ribbon Buttons EN" );
 const NAMEPATTERN_CTXHLP = rollupReplace( __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_EN__, "Name Pattern EN" );
@@ -11,16 +11,16 @@ const TYPE_CTXHLP        = rollupReplace( __PLUGIN_SETTINGS_TYPE_CTXHLP_EN__,   
  * Language resource object for a specific locale.
  * (English translation resource)
  *
- * This object provides translations for **all keys defined in `I18NKeys`**.  
- * TypeScript ensures at compile time that every key is present and correctly typed.  
+ * This object provides translations for **all keys defined in `I18NKeys`**.
+ * TypeScript ensures at compile time that every key is present and correctly typed.
  *
  * Each property corresponds to a single translation key, and its value is the
- * localized string for this language.  
+ * localized string for this language.
  *
  * Example usage:
  * ```ts
  * import type { I18NKeyMap, I18NResource } from './types';
- * 
+ *
  * const de: I18NResource<I18NKeyMap> = { ... }; // German translations
  * const en: I18NResource<I18NKeyMap> = { ... }; // English translations
  * ```

@@ -1,14 +1,19 @@
 // mocks
 
 // imports <für das erste describe>
-import   path               from "path";
-import { fileURLToPath    } from "url";
-import { moment           } from "obsidian";
-import { SpecialWeekKey, 
-         SPECIALWEEKKEYS, 
-         SPECIALWEEKMAP   } from "../../lib/actions/constants";
-import { resolved, 
-         patterns         } from "../../lib/actions/execute.default";
+import        path             from "path";
+import      { fileURLToPath  } from "url";
+import      { moment         } from "obsidian";
+import      { SPECIALWEEKKEYS,
+              SPECIALWEEKMAP } from "../../lib/actions/constants";
+import      { resolved,
+              patterns       } from "../../lib/actions/execute.default";
+import      { defined        } from "../helpers";
+import type { SpecialWeekKey } from "../../lib/actions/constants";
+import type { NamePattern    } from "../../lib/actions/execute.default";
+
+// A pattern for the first day of the week.
+type SpecialWeekPattern = NamePattern & { format: SpecialWeekKey };
 
 /**
  * Test suite for the `resolved` function.
@@ -34,7 +39,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
     test("Resolves SpecialWeekKeys correctly", () => {
       const now = moment("2026-01-17"); // Saturday
-      const pttrns: Array<{ key: string; format: string; resolved?: string }> = SPECIALWEEKKEYS.map((key) => ({ key: `{{${key}}}`, format: key }));
+      const pttrns: SpecialWeekPattern[] = SPECIALWEEKKEYS.map((key) => ({ key: `{{${key}}}`, format: key }));
 
       resolved(now, pttrns);
 
@@ -42,32 +47,32 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
         const cday = now.day();
         const delta = cday < 1 ? 6 : cday - 1;
         const frstday = moment(now).add(-delta, "days");
-        const expected = frstday.format(SPECIALWEEKMAP[p.format as SpecialWeekKey]);
+        const expected = frstday.format(SPECIALWEEKMAP[p.format]);
         expect(p.resolved).toBe(expected);
       });
     });
 
     test("Leaves unknown patterns unresolved", () => {
       const now = moment();
-      const pttrns = [{ key: "{{UNKNOWN}}", format: "UNKNOWN" }];
+      const pttrns: NamePattern[] = [{ key: "{{UNKNOWN}}", format: "UNKNOWN" }];
       resolved(now, pttrns);
-      expect(pttrns[0].resolved).toBeUndefined();
+      expect(defined(pttrns[0], "the pattern").resolved).toBeUndefined();
     });
 
     test("Mixed standard and special patterns", () => {
       const now = moment("2026-01-17");
-      const pttrns = [
+      const pttrns: NamePattern[] = [
         { key: "{{YYYY}}", format: "YYYY" },
         { key: "{{MOW}}", format: "MOW" },
       ];
       resolved(now, pttrns);
 
-      expect(pttrns[0].resolved).toBe(now.format("YYYY"));
+      expect(pttrns[0]?.resolved).toBe(now.format("YYYY"));
 
       const cday = now.day();
       const delta = cday < 1 ? 6 : cday - 1;
       const frstday = moment(now).add(-delta, "days");
-      expect(pttrns[1].resolved).toBe(frstday.format(SPECIALWEEKMAP["MOW"]));
+      expect(pttrns[1]?.resolved).toBe(frstday.format(SPECIALWEEKMAP["MOW"]));
     });
 
     test("SpecialWeekKeys resolve correctly for all weekdays", () => {
@@ -82,9 +87,9 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
         6: "2026-01-17", // Saturday
       };
 
-      Object.entries(weekdays).forEach(([wd, date]) => {
+      Object.values(weekdays).forEach((date) => {
         const now = moment(date);
-        const pttrns: Array<{ key: string; format: string; resolved?: string }> = SPECIALWEEKKEYS.map((key) => ({ key: `{{${key}}}`, format: key }));
+        const pttrns: SpecialWeekPattern[] = SPECIALWEEKKEYS.map((key) => ({ key: `{{${key}}}`, format: key }));
 
         resolved(now, pttrns);
 
@@ -92,7 +97,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
           const cday = now.day();
           const delta = cday < 1 ? 6 : cday - 1;
           const frstday = moment(now).add(-delta, "days");
-          const expected = frstday.format(SPECIALWEEKMAP[p.format as SpecialWeekKey]);
+          const expected = frstday.format(SPECIALWEEKMAP[p.format]);
           expect(p.resolved).toBe(expected);
         });
       });

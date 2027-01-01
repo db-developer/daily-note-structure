@@ -1,8 +1,6 @@
 // imports <for the tests>
 import   path            from "path";
 import { fileURLToPath } from "url";
-
-// imports <for the first describe>
 import { patterns      } from "../../lib/actions/execute.default";
 
 /**

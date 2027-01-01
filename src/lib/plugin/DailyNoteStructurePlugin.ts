@@ -1,12 +1,12 @@
 import { App,
          addIcon,
          PluginManifest                     } from "obsidian";
-import { AbstractObsidianPluginWithSettings } from "ts-obsidian-plugin"
+import { AbstractObsidianPluginWithSettings } from "ts-obsidian-plugin";
 import { I18N,
          I18NService                        } from "../bootstrap";
-import { executeDefault                     } from "../actions"
+import { executeDefault                     } from "../actions";
 import { CALENDARFOLDSVG,
-         SVG, 
+         SVG,
          setDefaultSVGAttributes            } from "../utils";
 import { DailyNoteStructurePluginSettings,
          DEFAULT_SETTINGS                   } from "../settings";
@@ -42,27 +42,26 @@ export class DailyNoteStructurePlugin extends AbstractObsidianPluginWithSettings
 
 		// Create the plugins action button in the left ribbon.
     const tooltip = I18N( "tooltip.create.daily.note.structure" );
-		this.ribbon = this.addRibbonIcon( DailyNoteStructurePlugin.ribbonName, tooltip, ( evt: MouseEvent ) => {
-      executeDefault( this.app, this.settings );
+		this.ribbon = this.addRibbonIcon( DailyNoteStructurePlugin.ribbonName, tooltip, () => {
+      void executeDefault( this.app, this.settings );
     });
-    
+
 		// Perform additional things with the ribbon
 		this.ribbon.addClass( "dly-nt-strct-action-ribbon-class" );
-    const elements = this.ribbon.getElementsByTagName( SVG );
-    for ( let i = 0; i < elements.length; ++i ) {
-          setDefaultSVGAttributes( elements[i]);
+    for ( const element of this.ribbon.getElementsByTagName( SVG )) {
+      setDefaultSVGAttributes( element );
     }
   }
 
   /**
    *  Return the plugins action button
    */
-  get ribbonElement(): HTMLElement { return this.ribbon }
+  get ribbonElement(): HTMLElement { return this.ribbon; }
 
   /**
    *  Called on plugin activation and on any obsidian start with activated plugin.
    */
-  async onload() {
+  override async onload() {
     // Initialize settings
     await this.loadSettings();
 
@@ -76,5 +75,5 @@ export class DailyNoteStructurePlugin extends AbstractObsidianPluginWithSettings
   /**
    *  Called upon unloading the plugin
    */
-  onunload() { }
+  override onunload() { }
 }

@@ -17,6 +17,7 @@
  */
 import { readFileSync  } from "node:fs";
 import { withoutImages } from "../../../../.config/rollup/markdown.mjs";
+import { invalid       } from "../../helpers";
 
 // A badge with a link and one without.
 const BADGE = "[![codecov](https://codecov.io/badge.svg)](https://codecov.io/gh/a/b)";
@@ -44,7 +45,7 @@ describe("Running @config/rollup/00.05.markdown.test.ts", () => {
     });
 
     test.each([null, undefined, 1])("throws for %s", value => {
-      expect(() => withoutImages(value as unknown as string)).toThrow(TypeError);
+      expect(() => withoutImages(invalid<string>(value))).toThrow(TypeError);
     });
 
     test("leaves no image in the README of the plugin", () => {

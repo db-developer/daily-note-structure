@@ -1,13 +1,11 @@
-import { App,
-         MarkdownRenderer,
-         Plugin,
-         Setting                           } from "obsidian";
-// import bootstrap translation function first
-import { I18N                              } from "../../bootstrap";
+import      { App,
+              MarkdownRenderer          } from "obsidian";
 import type { PluginSettingsRenderContext,
               PluginSettingsSubTab,
-              PluginSettingsSubTabIdMap    } from "ts-obsidian-ui-settings";
-import { DailyNoteStructurePluginSettings  } from "../../settings";
+              PluginSettingsSubTabIdMap } from "ts-obsidian-ui-settings";
+// import bootstrap translation function first
+import { I18N                             } from "../../bootstrap";
+import { DailyNoteStructurePluginSettings } from "../../settings";
 
 // Define a constant for the sub-tab ID
 const UI = "userinterface" as const;
@@ -28,19 +26,19 @@ export class UISettingsSubTab implements PluginSettingsSubTab<DailyNoteStructure
   /**
    * The header text for the General Settings sub-tab as
    * required by the PluginSettingsSubTab interface.
-   * 
+   *
    * Note:
    * - Implemented as a getter to allow for dynamic localization.
    * @returns The localized header string.
    */
-  public get header(): string { return I18N("settings.tab.userinterface")}
+  public get header(): string { return I18N("settings.tab.userinterface"); }
   /**
    * Renders the content of the General Settings sub-tab.
    * Required by the PluginSettingsSubTab interface.
    * @param context The rendering context providing necessary utilities and data.
    */
   public render(context: PluginSettingsRenderContext<DailyNoteStructurePluginSettings>): void {
-    const { containerEl, settings, saveSettings, plugin } = context;
+    const { containerEl, plugin } = context;
 
     containerEl.empty();
     containerEl.addClass("dns-full-height");
@@ -51,7 +49,7 @@ export class UISettingsSubTab implements PluginSettingsSubTab<DailyNoteStructure
 
     const markdown = I18N("settings.tab.userinterface.ribbons");
     html.empty();
-    MarkdownRenderer.render(
+    void MarkdownRenderer.render(
       this.app, markdown, html, "", plugin
     );
   }
