@@ -1,5 +1,7 @@
 # Daily Note Structure
 
+[![codecov](https://codecov.io/gh/db-developer/ts-notes-daily-note-structure/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/ts-notes-daily-note-structure)
+
 This plugin automates the creation of a folder and file structure for daily notes.
 If your daily notes are just individual markdown files in a single folder, you do **not** need this plugin.
 
