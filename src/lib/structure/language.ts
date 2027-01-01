@@ -9,6 +9,7 @@
  *//*
  *  Issues:
  *  - #44 Select the language for the names of folders and notes
+ *  - #70 Call compare on its collator
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -83,10 +84,14 @@ export function languageName(code: string): string | undefined {
  *
  *  @returns The languages, sorted by their names.
  *
- *  @issues #44
+ *  @issues #44, #70 (collator)
  */
 export function languages(): Language[] {
-  const { compare } = new Intl.Collator(moment.locale());
+  /*
+   *  Do not shorten this to `const { compare } = …`: it would work, but the review of the
+   *  Obsidian directory warns about a method that is taken out of its object.
+   */
+  const collator = new Intl.Collator(moment.locale());
 
   return moment.locales()
     .filter(code => languageOf(code) === code)
@@ -94,5 +99,5 @@ export function languages(): Language[] {
       const name = languageName(code);
       return name ? [{ code, name }] : [];
     })
-    .sort((a, b) => compare(a.name, b.name));
+    .sort((a, b) => collator.compare(a.name, b.name));
 }

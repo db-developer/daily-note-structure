@@ -30,6 +30,13 @@ All notable changes to this project will be documented in this file.
 
 - No security fixes yet
 
+## [2.1.1] - 2027-01-01
+
+### Changed
+
+- The code follows a recommendation of the review of the Obsidian directory. The plugin works the
+  same as before (#70)
+
 ## [2.1.0] - 2027-01-01
 
 ### Added
