@@ -16,6 +16,7 @@
  *  - #25 Restructure the README
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #44 Select the language for the names of folders and notes
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -46,6 +47,9 @@ export const I18NKeys = {
   "structure.today": true,
   "structure.empty": true,
   "structure.damaged": true,
+  "daily.name": true,
+  "daily.missing": true,
+  "daily.select": true,
   "language.name": true,
   "language.desc": true,
   "language.obsidian": true,

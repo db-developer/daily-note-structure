@@ -44,7 +44,7 @@ planned: they follow when a bug is fixed.
 
 | Version | Kind | Topic | State |
 | --- | --- | --- | --- |
-| 2.1.0 | minor | Language for the names of folders and notes | implemented, not released |
+| 2.1.0 | minor | Language for the names, selection of the daily note | implemented, not released |
 
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
 
@@ -52,13 +52,16 @@ planned: they follow when a bug is fixed.
 
 <!-- volatile end -->
 
-### 2.1.0: language for the names
+### 2.1.0: language for the names, selection of the daily note
 
 - 📦 **The language of the names can be selected.** A new setting defines the
   language for the names of months and days and for the weeks of `{{w}}` and
   `{{ww}}`. By default, they still follow the language of Obsidian, and the
   settings say what happens if this language changes
   ([#44](https://github.com/db-developer/ts-notes-daily-note-structure/issues/44)).
+- 📦 **The daily note can be selected.** One file of the structure is the daily note. The
+  settings show it in blue, with the path that it has today
+  ([#57](https://github.com/db-developer/ts-notes-daily-note-structure/issues/57)).
 
 ## Known limits
 

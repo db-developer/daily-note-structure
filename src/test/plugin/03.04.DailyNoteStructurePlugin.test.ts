@@ -12,6 +12,7 @@
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #44 Select the language for the names of folders and notes
  *  - #55 Show the icon in the ribbon after an update from 1.4.0
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -123,6 +124,14 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
 
       plugin.ribbonElement.click();
       await vi.waitFor(() => { expect(create).toHaveBeenCalledWith("note.md", ""); });
+    });
+
+    test("creates the whole structure, also if a daily note is selected (#57)", async () => {
+      const { plugin } = await start({ structure: JSON.stringify([{ type: "file", namepattern: "day", daily: true }, { type: "file", namepattern: "tasks" }]) });
+      const create = vi.spyOn(plugin.app.vault, "create");
+
+      plugin.ribbonElement.click();
+      await vi.waitFor(() => { expect(create.mock.calls).toEqual([["day.md", ""], ["tasks.md", ""]]); });
     });
 
     test("asks for a structure with a click after the installation (#13)", async () => {

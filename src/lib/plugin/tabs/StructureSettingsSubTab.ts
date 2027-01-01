@@ -10,6 +10,7 @@
  *  - #12 A changed template is lost if nothing else is changed
  *  - #15 Rework the settings page
  *  - #44 Select the language for the names of folders and notes
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -27,6 +28,8 @@ import type { PluginSettingsRenderContext,
               PluginSettingsSubTab             } from "ts-obsidian-ui-settings";
 import      { I18N                             } from "../../bootstrap";
 import type { DailyNoteStructurePluginSettings } from "../../settings";
+import      { findDaily,
+              selectDaily                      } from "../../structure/daily";
 import      { languageName,
               languageOf,
               languages,
@@ -44,8 +47,11 @@ import      { save                             } from "../save";
 // What the tab gets to show itself: its element, the settings and how to save them.
 type Context = PluginSettingsRenderContext<DailyNoteStructurePluginSettings>;
 
-// What the rows need: the context of the tab, the whole structure and the element of the tree.
-interface View { context: Context; structure: FolderStructure[]; treeEl: HTMLElement }
+/*
+ *  What the rows need: the context of the tab, the whole structure, the element for the daily
+ *  note and the one of the tree.
+ */
+interface View { context: Context; structure: FolderStructure[]; dailyEl: HTMLElement; treeEl: HTMLElement }
 
 // Splits a name at its placeholders; they have the odd positions.
 const PLACEHOLDER = /({{\w+}})/;
@@ -100,12 +106,12 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
-   *  Shows the language of the names, the tree and the buttons for new entries.
+   *  Shows the language of the names, the daily note, the tree and the buttons for new entries.
    *
    *  @param context - The element of the tab, the settings and how to save them.
    *  @param structure - The entries.
    *
-   *  @issues #15, #44 (language)
+   *  @issues #15, #44 (language), #57 (daily note)
    */
   private renderStructure(context: Context, structure: FolderStructure[]): void {
     const { containerEl } = context;
@@ -114,7 +120,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     containerEl.createEl("p", { cls: "setting-item-description", text: I18N("structure.intro") });
 
     const languageEl = containerEl.createDiv();
-    const view       = { context, structure, treeEl: containerEl.createDiv({ cls: "dns-tree" }) };
+    const view       = { context, structure, dailyEl: containerEl.createDiv(), treeEl: containerEl.createDiv({ cls: "dns-tree" }) };
     this.renderLanguage(view, languageEl);
     this.renderTree(view);
 
@@ -167,20 +173,39 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
-   *  Shows the entries with the names that they have today. What the tree showed before is
-   *  replaced.
+   *  Shows the daily note with the path that it has today, or says that none is selected.
    *
    *  @param view - What the rows need.
    *
-   *  @issues #15, #44 (a method of its own)
+   *  @issues #57
+   */
+  private renderDaily({ context, structure, dailyEl }: View): void {
+    const amoment = now(context.settings.language);
+    const path    = findDaily(structure).map(entry => todaysName(entry, amoment)).join(" / ");
+
+    dailyEl.empty();
+    new Setting(dailyEl).setName(I18N("daily.name")).setDesc(path || I18N("daily.missing"))
+      .settingEl.addClass(path ? "dns-daily-path" : "dns-daily-missing");
+  }
+
+  /**
+   *  Shows the daily note and the entries with the names that they have today. What was
+   *  shown before is replaced.
+   *
+   *  @param view - What the rows need.
+   *
+   *  @issues #15, #44 (a method of its own), #57 (daily note)
    */
   private renderTree(view: View): void {
     const { structure, treeEl } = view;
+
+    this.renderDaily(view);
 
     treeEl.empty();
     const head = treeEl.createDiv({ cls: "dns-row dns-head" });
     head.createDiv({ text: I18N("settings.tab.structure") });
     head.createDiv({ cls: "dns-today", text: I18N("structure.today") });
+    head.createDiv({ cls: "dns-select", text: I18N("daily.name") });
 
     this.renderEntries(view, structure, 0);
     if (!structure.length) treeEl.createDiv({ cls: "dns-row dns-empty", text: I18N("structure.empty") });
@@ -193,15 +218,16 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
    *  @param siblings - The entries that are next to each other.
    *  @param depth - How many folders the entries are in.
    *
-   *  @issues #15
+   *  @issues #15, #57 (daily note)
    */
   private renderEntries(view: View, siblings: FolderStructure[], depth: number): void {
     for (const entry of siblings) {
-      const row     = view.treeEl.createDiv({ cls: `dns-row dns-${entry.type}` });
+      const row     = view.treeEl.createDiv({ cls: `dns-row dns-${entry.type}${entry.daily ? " dns-daily" : ""}` });
       const entries = (entry.type === FOLDER) ? (entry.children ?? []) : [];
 
       this.renderName(view, row, entry, depth, entries.length > 0);
       row.createDiv({ cls: "dns-today", text: todaysName(entry, now(view.context.settings.language)) });
+      this.renderSelect(view, row, entry);
       this.renderButtons(view, row, entry, siblings, entries.length > 0);
 
       if (!this.collapsed.has(entry)) this.renderEntries(view, entries, depth + 1);
@@ -234,7 +260,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     setIcon(nameEl.createSpan({ cls: "dns-icon" }), isFile ? "file-text" : "folder");
 
     const textEl    = nameEl.createDiv({ cls: "dns-text" });
-    const patternEl = textEl.createDiv();
+    const patternEl = textEl.createDiv({ cls: "dns-pattern" });
     (isFile ? removeExtension(entry.namepattern) : entry.namepattern).split(PLACEHOLDER).forEach((part, index) => {
       patternEl.createSpan({ cls: index % 2 ? "dns-placeholder" : "", text: part });
     });
@@ -246,6 +272,34 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
+   *  Adds the radio button that makes a file the daily note; for a folder, its place stays
+   *  empty. The selection is saved at once.
+   *
+   *  @param view - What the rows need.
+   *  @param row - The row of the entry.
+   *  @param entry - The entry.
+   *
+   *  @issues #57
+   */
+  private renderSelect(view: View, row: HTMLElement, entry: FolderStructure): void {
+    const selectEl = row.createDiv({ cls: "dns-select" });
+    if (entry.type !== FILE) return;
+
+    const radioEl = selectEl.createEl("input", { type: "radio" });
+    radioEl.name    = "dns-daily";
+    radioEl.checked = !!entry.daily;
+    radioEl.setAttribute("aria-label", I18N("daily.select"));
+
+    radioEl.addEventListener("change", () => {
+      selectDaily(view.structure, entry);
+      this.store(view.context, view.structure);
+      this.renderTree(view);
+      // the tree has new elements now; without this line, the arrow keys would stop working
+      view.treeEl.querySelector<HTMLElement>(".dns-daily input")?.focus();
+    });
+  }
+
+  /**
    *  Adds the buttons of a row.
    *
    *  @param view - What the rows need.
@@ -254,7 +308,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
    *  @param siblings - The entries that are next to each other, with this one.
    *  @param hasEntries - Whether the entry is a folder with entries.
    *
-   *  @issues #15
+   *  @issues #15, #57 (daily note)
    */
   private renderButtons(view: View, row: HTMLElement, entry: FolderStructure, siblings: FolderStructure[], hasEntries: boolean): void {
     const { context, structure } = view;
@@ -298,6 +352,8 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     add("pencil",     I18N("entry.edit"), () => {
       new EntryModal(context.plugin.app, entry, result => {
         Object.assign(entry, result);
+        // a folder cannot be the daily note
+        if (entry.type === FOLDER) delete entry.daily;
         this.change(context, structure);
       }, context.settings.language).open();
     });
@@ -345,8 +401,20 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
    *  @issues #12, #15
    */
   private change(context: Context, structure: FolderStructure[]): void {
+    this.store(context, structure);
+    this.renderStructure(context, structure);
+  }
+
+  /**
+   *  Saves the structure.
+   *
+   *  @param context - The element of the tab, the settings and how to save them.
+   *  @param structure - The entries.
+   *
+   *  @issues #57 (a method of its own)
+   */
+  private store(context: Context, structure: FolderStructure[]): void {
     context.settings.structure = JSON.stringify(structure);
     save(() => context.saveSettings());
-    this.renderStructure(context, structure);
   }
 }

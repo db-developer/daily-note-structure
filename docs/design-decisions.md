@@ -371,6 +371,22 @@ The plugin sets the language for its own dates only, because Obsidian and other 
 share Moment.js. Some languages write numbers with digits of their own, also the year; the
 column "Today" shows this.
 
+### The user selects the daily note
+
+**Context:** The plugin speaks of "the daily note", but a structure can contain several files,
+or none for the day.
+
+**Decision:** The user selects one file as the daily note, with a radio button in the settings.
+The entry itself stores the selection. The plugin never selects a file by itself.
+
+**Reason:** A guess, e.g. by the placeholders in the name, would be wrong for some structures.
+Stored at the entry, the selection follows it when it is moved or gets another name.
+
+**Consequences:** After an update, no file is selected, and the settings say so. A click on the
+icon creates the whole structure, with or without a selection. The daily note of the core
+plugin is not read or changed. If a damaged structure contains several selections, the first
+one counts.
+
 ### An entry that fails does not stop the others
 
 **Context:** A folder or note may not be created, e.g. because its name is not valid.

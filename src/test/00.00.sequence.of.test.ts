@@ -21,6 +21,7 @@
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #18 Add file headers and doc comments to all source files
  *  - #44 Select the language for the names of folders and notes
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -39,6 +40,7 @@ import "./i18n/01.02.resources.test";
 import "./structure/01.03.names.test";
 import "./structure/01.04.read.test";
 import "./structure/01.05.language.test";
+import "./structure/01.06.daily.test";
 import "./actions/02.01.execute.default.isSpecialWeekKey.test";
 import "./actions/02.02.execute.default.patterns.test";
 import "./actions/02.03.execute.default.resolve.test";

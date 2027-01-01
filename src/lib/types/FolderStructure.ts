@@ -10,6 +10,7 @@
  *  - initial implementation (before issues were tracked)
  *  - #8 Add ESLint and a type check
  *  - #18 Add file headers and doc comments to all source files
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -36,6 +37,8 @@ export interface FolderStructure {
   template?: string | undefined;
   // A remark of the user; the plugin does not use it, but keeps it.
   description?: string;
+  // Whether the file is the daily note; only one entry of a structure has this property.
+  daily?: true;
   // The entries in a folder.
   children?: FolderStructure[] | undefined;
 }
