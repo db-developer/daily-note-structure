@@ -21,5 +21,7 @@ data.json
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
 
-# Exclude coverage. Unittests not yet ready.
-coverage
+# build results (coverage report goes to build/coverage)
+build/
+coverage/
+.nyc_output/
