@@ -2,6 +2,7 @@
 import "./@config/eslint/00.05.align-imports.test";
 import "./@config/rollup/00.05.markdown.test";
 import "./00.10.mocktest.for.moment.test";
+import "./00.20.manifest.test";
 import "./utils/01.01.utils.test";
 import "./i18n/01.02.resources.test";
 import "./actions/02.01.execute.default.isSpecialWeekKey.test";
