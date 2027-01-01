@@ -29,14 +29,14 @@ const DEFAULT_SETTINGS: {[ key: string ]: string } = {
   "stroke-width":    "2",
   "stroke-linecap":  "round",
   "stroke-linejoin": "round"
-}
+};
 
 /**
  *  Set default attributes to SVGSVGElement
  */
 export function setDefaultSVGAttributes( element: SVGSVGElement ) {
-  for ( const pname in DEFAULT_SETTINGS ) {
-        element.setAttribute( pname, DEFAULT_SETTINGS[ pname ]);
+  for ( const [ pname, value ] of Object.entries( DEFAULT_SETTINGS )) {
+    element.setAttribute( pname, value );
   }
   return element;
 }

@@ -1,14 +1,14 @@
 // mocks
 // imports <für die Tests>
-import { describe, test, expect } from "vitest";
-
-// imports <für das erste describe>
-import   path                from "path";
-import { fileURLToPath     } from "url";
+import   path               from "path";
+import { fileURLToPath    } from "url";
+import { describe,
+         test,
+         expect           } from "vitest";
 import { SPECIALWEEKMAP,
-         SPECIALWEEKKEYS, 
-         SpecialWeekKey    } from "../../lib/actions/constants";
-import { isSpecialWeekKey  } from "../../lib/actions/execute.default";
+         SPECIALWEEKKEYS,
+         SpecialWeekKey   } from "../../lib/actions/constants";
+import { isSpecialWeekKey } from "../../lib/actions/execute.default";
 
 /**
  * Test suite for the `isSpecialWeekKey` type guard.

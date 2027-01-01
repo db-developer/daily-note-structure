@@ -4,9 +4,7 @@
 import   path            from "path";
 import { fileURLToPath } from "url";
 import { moment        } from "obsidian";
-
-// imports <for the first describe>
-import { resolve }       from "../../lib/actions/execute.default";
+import { resolve       } from "../../lib/actions/execute.default";
 
 /**
  * Tests for resolving all {{format}} patterns in a namepattern string.

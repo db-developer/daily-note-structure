@@ -1,16 +1,19 @@
-import { App, TFile, moment, normalizePath } from "obsidian";
-import { Log                               } from "ts-obsidian-log"
+import { App,
+         TFile,
+         moment,
+         normalizePath                    } from "obsidian";
+import { Log                              } from "ts-obsidian-log";
 import { I18N,
-         I18NService                       } from "../bootstrap";
+         I18NService                      } from "../bootstrap";
 import { STRINGS,
          FORMATKEYS,
          SPECIALWEEKKEYS,
          SpecialWeekKey,
-         SPECIALWEEKMAP                    } from "./constants";
-import { DailyNoteStructurePluginSettings  } from "../settings";
-import { FILE, 
-         FOLDER, 
-         FolderStructure                   } from "../types"
+         SPECIALWEEKMAP                   } from "./constants";
+import { DailyNoteStructurePluginSettings } from "../settings";
+import { FILE,
+         FOLDER,
+         FolderStructure                  } from "../types";
 
 
 /* configure moment *//* TODO! */
@@ -23,12 +26,39 @@ const log = Log.init();
 const reg = new RegExp( "{{(\\w+)}}", "gm" );
 
 /**
+ *  A pattern of a name, e.g. `{{YYYY}}`.
+ *
+ *  @issues #8
+ */
+export interface NamePattern {
+  // The pattern with its braces.
+  key: string;
+  // The pattern without its braces.
+  format: string;
+  // The text that replaces the pattern; missing as long as it is not resolved or unknown.
+  resolved?: string;
+}
+
+/**
+ *  Returns what was thrown as an error.
+ *
+ *  @param error - The value from a `catch` block.
+ *
+ *  @returns The value, or a new error with its text if it is none.
+ *
+ *  @issues #8
+ */
+export function toError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
+}
+
+/**
  * Type guard to determine whether a given string is a valid `SpecialWeekKey`.
  *
  * This function checks if the input `key` exists in the {@link SPECIALWEEKKEYS}
  * array. If true, TypeScript will narrow the type of `key` to `SpecialWeekKey`,
  * allowing safe access to {@link SPECIALWEEKMAP} without casts or runtime errors.
- * 
+ *
  * Note:
  *   - ✅ 1.3.0 fully tested (02.01.execute.default.isSpecialWeekKey.test.ts)
  *
@@ -44,7 +74,8 @@ const reg = new RegExp( "{{(\\w+)}}", "gm" );
  * ```
  */
 export function isSpecialWeekKey(key: string): key is SpecialWeekKey {
-  return SPECIALWEEKKEYS.includes(key as SpecialWeekKey);
+  const keys: readonly string[] = SPECIALWEEKKEYS;
+  return keys.includes(key);
 }
 
 /**
@@ -54,11 +85,11 @@ export function isSpecialWeekKey(key: string): key is SpecialWeekKey {
  * and adds a `resolved` property to each object representing the computed string value.
  *
  * Resolution logic:
- * 1. **Standard Moment.js formats**:  
+ * 1. **Standard Moment.js formats**:
  *    If `pattern.format` is included in `FORMATKEYS`, the value is computed using
  *    `amoment.format(pattern.format)`.
  *
- * 2. **Special week keys**:  
+ * 2. **Special week keys**:
  *    If `pattern.format` is included in `SPECIALWEEKKEYS`, it represents a week-based
  *    pattern (like "MOW", "MMMOW"). The function computes the **first day of the current
  *    week (Monday)** relative to the given date `amoment`, then formats it using the
@@ -70,7 +101,7 @@ export function isSpecialWeekKey(key: string): key is SpecialWeekKey {
  *      - `frstday = amoment.clone().add(-delta, "days")`
  *      - `pattern.resolved = frstday.format(SPECIALWEEKMAP[pattern.format])`
  *
- * 3. **Unknown patterns**:  
+ * 3. **Unknown patterns**:
  *    If `pattern.format` is neither in `FORMATKEYS` nor `SPECIALWEEKKEYS`, the
  *    `resolved` property is left `undefined`.
  *
@@ -93,12 +124,12 @@ export function isSpecialWeekKey(key: string): key is SpecialWeekKey {
  * ```
  *
  * @param {moment.Moment} amoment - The Moment.js date (from obsidian import) used for pattern resolution.
- * @param {Array<{ key: string; format: string; resolved?: string }>} patterns - 
+ * @param {NamePattern[]} patterns -
  *   Array of pattern objects to resolve. Each object will be mutated to include `resolved`.
  */
 export function resolved(
   amoment: moment.Moment,
-  patterns: Array<{ [key: string]: string }>
+  patterns: NamePattern[]
 ): void {
   patterns.forEach((pattern) => {
     if (FORMATKEYS.includes(pattern.format)) {
@@ -136,22 +167,23 @@ export function resolved(
  *    to the first day of the week for the specified month format.
  *  - Preserves the original order for sequential replacement to avoid accidental
  *    overwrites in multi-pattern strings.
- * 
+ *
  * Note:
  *   - ✅ 1.3.0 fully tested (02.01.execute.default.patterns.test.ts)
  *
  * @param {string} namepattern - A string potentially containing one or more template patterns.
- * @returns {Array<{ key: string; format: string }>} An array of objects, each containing:
+ * @returns {NamePattern[]} An array of objects, each containing:
  *   - `key`: the exact matched substring including `{{` and `}}`
  *   - `format`: the inner pattern identifier (e.g., "YYYY", "MM", "MOW")
  */
-export function patterns(namepattern: string): Array<{[key: string]: string }> {
+export function patterns(namepattern: string): NamePattern[] {
   reg.lastIndex = 0;
   let match: RegExpExecArray | null;
-  const retval: Array<{ [key: string]: string }> = [];
+  const retval: NamePattern[] = [];
 
   while ((match = reg.exec(namepattern)) !== null) {
-    retval.push({ key: match[0], format: match[1] });
+    const key = match[0];
+    retval.push({ key, format: key.slice(2, -2) });
   }
   return retval;
 }
@@ -180,7 +212,7 @@ export function patterns(namepattern: string): Array<{[key: string]: string }> {
  *   - Multiple patterns in the string are replaced **in order of appearance**.
  *   - Repeated patterns are replaced multiple times.
  *   - Unknown patterns are left unchanged (fallback to `pattern.key`).
- *   - Special week keys (e.g., "MOW", "MMMOW") are resolved to the **first day of the current week** 
+ *   - Special week keys (e.g., "MOW", "MMMOW") are resolved to the **first day of the current week**
  *     using `SPECIALWEEKMAP` formatting.
  *   - ✅ 1.3.0 fully tested (02.01.execute.default.resolve.test.ts)
  *
@@ -357,7 +389,7 @@ export function createFolderStructure(
  * - Reads from the Obsidian vault using `app.vault.read`.
  * - Returns `undefined` if `node.template` is not set or the file cannot be found.
  * - Logs informative messages via `ts-obsidian-log` for missing templates or errors.
- * 
+ *
  * Note:
  *  - ✅ 1.3.0 fully tested (02.07.execute.default.createFileData.test.ts)
  *
@@ -438,7 +470,7 @@ export async function createFile(
   try {
     return await createFileImpl(app, parents, filename, template);
   } catch (error) {
-    log.error(error instanceof Error ? error : new Error( "" + error ),
+    log.error(toError(error),
               `${I18N("error.fail.create.file")} '${filename}'.`);
     return undefined;
   }
@@ -475,7 +507,7 @@ export async function createFolder(
   try {
     newparents = await createFolderImpl(app, parents, foldername);
   } catch (error) {
-    log.error(error instanceof Error ? error : new Error( "" + error ), 
+    log.error(toError(error),
               `${I18N("error.fail.create.folder")} '${foldername}'`);
     return;
   }
@@ -522,7 +554,7 @@ export async function build(
       await createFolder(app, parents, node);
     } else {
       log.notice(
-        `${I18N("error.settings.structure.unknown.type")} '${node.type}'`
+        `${I18N("error.settings.structure.unknown.type")} '${String(node.type)}'`
       );
     }
   }
@@ -554,7 +586,7 @@ export function parseStructure(
   try {
     obj = JSON.parse(structure);
   } catch (error) {
-    log.notice(I18N("error.fail.parse.settings.structure"), error as Error);
+    log.notice(I18N("error.fail.parse.settings.structure"), toError(error));
     return [];
   }
 
@@ -563,6 +595,7 @@ export function parseStructure(
     return [];
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- build() reports nodes of an unknown type
   return obj as FolderStructure[];
 }
 

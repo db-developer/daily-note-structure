@@ -3,11 +3,11 @@
 // imports <for the tests>
 import   path               from "path";
 import { fileURLToPath    } from "url";
-import { App, 
-         normalizePath    } from "obsidian";
-
-// imports <for the first describe>
+import { App,
+         normalizePath,
+         TFolder          } from "obsidian";
 import { createFolderImpl } from "../../lib/actions/execute.default";
+import { stub             } from "../helpers";
 
 /**
  * Tests for createFolderImpl()
@@ -29,7 +29,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
       // Simuliere bestehenden Ordner
       const folderPath = normalizePath([...parents, foldername].join("/"));
-      app.vault.getFolderByPath = (p: string) => (p === folderPath ? {} : undefined);
+      app.vault.getFolderByPath = (p: string) => (p === folderPath ? stub<TFolder>({}) : null);
 
       const result = await createFolderImpl(app, parents, foldername);
       expect(result).toEqual([...parents, foldername]);
@@ -41,10 +41,10 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       const foldername = "newFolder";
 
       let createdPath = "";
-      app.vault.getFolderByPath = () => undefined;
+      app.vault.getFolderByPath = () => null;
       app.vault.createFolder = async (p: string) => {
         createdPath = p;
-        return { path: p };
+        return stub<TFolder>({ path: p });
       };
 
       const result = await createFolderImpl(app, parents, foldername);

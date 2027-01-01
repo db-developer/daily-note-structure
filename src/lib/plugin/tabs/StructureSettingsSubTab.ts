@@ -1,17 +1,17 @@
-import { App,
-         MarkdownRenderer,
-         Plugin,
-         Setting,
-         TFile                             } from "obsidian";
-// import bootstrap translation function first
-import { I18N                              } from "../../bootstrap";
-import { DailyNoteStructurePluginSettings  } from "../../settings";
-import { FILE,
-         FOLDER,
-         FolderStructure                   } from "../../types";
+import      { App,
+              MarkdownRenderer,
+              Plugin,
+              Setting,
+              TFile                     } from "obsidian";
 import type { PluginSettingsRenderContext,
               PluginSettingsSubTab,
-              PluginSettingsSubTabIdMap    } from "ts-obsidian-ui-settings";
+              PluginSettingsSubTabIdMap } from "ts-obsidian-ui-settings";
+// import bootstrap translation function first
+import { I18N                             } from "../../bootstrap";
+import { DailyNoteStructurePluginSettings } from "../../settings";
+import { FILE,
+         FOLDER,
+         FolderStructure                  } from "../../types";
 
 // Define a constant for the sub-tab ID
 const STRUCTURE = "structure" as const;
@@ -23,6 +23,16 @@ declare module "ts-obsidian-ui-settings" {
   }
 }
 
+/**
+ *  A node of the tree in the settings.
+ *
+ *  @issues #8
+ */
+interface TreeNode extends FolderStructure {
+  // Whether the children of the node are shown.
+  __expanded?: boolean;
+}
+
 export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteStructurePluginSettings> {
   // Define the unique ID for this sub-tab in case we need it elsewhere
   // TODO: Check if required. Remove if not!
@@ -32,25 +42,26 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   /**
    * The header text for the Structure Settings sub-tab as
    * required by the PluginSettingsSubTab interface.
-   * 
+   *
    * Note:
    * - Implemented as a getter to allow for dynamic localization.
    * @returns The localized header string.
    */
-  public get header(): string { return I18N("settings.tab.structure")}
+  public get header(): string { return I18N("settings.tab.structure"); }
   /**
    * Renders the content of the Structure Settings sub-tab.
    * Required by the PluginSettingsSubTab interface.
    * @param context The rendering context providing necessary utilities and data.
    */
   public render(context: PluginSettingsRenderContext<DailyNoteStructurePluginSettings>): void {
-    const { containerEl, settings, saveSettings, plugin } = context;
+    const { containerEl, settings, plugin } = context;
     containerEl.empty();
     containerEl.addClass("dns-full-height");
 
     let rootStructure: FolderStructure[];
 
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the plugin has written the text itself
       rootStructure = JSON.parse(settings.structure || "[]") as FolderStructure[];
     } catch {
       containerEl.createEl("pre", {
@@ -84,7 +95,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
 
     this.registerContextHelp(plugin, containerEl, helpContainer);
 
-    this.addStyling(containerEl);    
+    this.addStyling(containerEl);
   }
 
   private registerContextHelp(
@@ -92,16 +103,12 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     containerEl: HTMLElement,
     helpEl: HTMLElement
   ): void {
-    containerEl.addEventListener("focusin", async (event) => {
-      const target = event.target as HTMLElement;
-      this.renderContextHelp(plugin, containerEl, helpEl, target);
-      return;
+    containerEl.addEventListener("focusin", (event) => {
+      this.renderContextHelp(plugin, containerEl, helpEl, event.target);
     });
 
     containerEl.addEventListener("mouseover", (event) => {
-      const target = event.target as HTMLElement;
-      this.renderContextHelp(plugin, containerEl, helpEl, target);
-      return;
+      this.renderContextHelp(plugin, containerEl, helpEl, event.target);
     });
 
     containerEl.addEventListener("mouseleave", () => {
@@ -116,26 +123,29 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     plugin: Plugin,
     containerEl: HTMLElement,
     helpEl: HTMLElement,
-    target: HTMLElement
+    eventTarget: EventTarget | null
   ) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- these events come from elements only
+    const target = eventTarget as HTMLElement;
+
     if (target.matches(".dns-node-name")) {
       const markdown = I18N("settings.tab.structure.ctxhlp.namepattern");
       helpEl.empty();
-      MarkdownRenderer.render(
+      void MarkdownRenderer.render(
         this.app, markdown, helpEl, "", plugin
       );
     }
     if (target.matches(".dns-node-template")) {
       const markdown = I18N("settings.tab.structure.ctxhlp.template");
       helpEl.empty();
-      MarkdownRenderer.render(
+      void MarkdownRenderer.render(
         this.app, markdown, helpEl, "", plugin
       );
-    }    
+    }
     if (target.matches(".dns-node-is-folder")) {
       const markdown = I18N("settings.tab.structure.ctxhlp.type");
       helpEl.empty();
-      MarkdownRenderer.render(
+      void MarkdownRenderer.render(
         this.app, markdown, helpEl, "", plugin
       );
     }
@@ -148,12 +158,12 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   ): void {
     try {
       context.settings.structure = JSON.stringify(structure);
-      context.saveSettings();
+      void context.saveSettings();
       containerEl.classList.remove("error");
     } catch {
       containerEl.classList.add("error");
     }
-  }  
+  }
 
   private renderList(
     context: PluginSettingsRenderContext<DailyNoteStructurePluginSettings>,
@@ -189,8 +199,9 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   ): void {
     const wrapper = parentEl.createDiv({ cls: "dns-node" });
 
-    (node as any).__expanded ??= true;
-    let expanded = (node as any).__expanded;
+    const treeNode: TreeNode = node;
+    treeNode.__expanded ??= true;
+    let expanded = treeNode.__expanded;
 
     const contentContainer = wrapper.createDiv({ cls: "dns-node-content" });
     const header = contentContainer.createDiv({ cls: "dns-node-header" });
@@ -207,7 +218,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     if (hasChildren) {
       toggle.onclick = () => {
         expanded = !expanded;
-        (node as any).__expanded = expanded;
+        treeNode.__expanded = expanded;
         childrenContainer.toggle(expanded);
         toggle.setText(expanded ? "▾" : "▸");
       };
@@ -269,10 +280,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     } else {
       up.onclick = () => {
         if (index === 0) return;
-        [siblings[index - 1], siblings[index]] = [
-          siblings[index],
-          siblings[index - 1]
-        ];
+        siblings.splice(index - 1, 0, ...siblings.splice(index, 1));
         this.save(context, containerEl, rootStructure);
         this.render(context);
       };
@@ -331,10 +339,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     } else {
       down.onclick = () => {
         if (index >= siblings.length - 1) return;
-        [siblings[index + 1], siblings[index]] = [
-          siblings[index],
-          siblings[index + 1]
-        ];
+        siblings.splice(index + 1, 0, ...siblings.splice(index, 1));
         this.save(context, containerEl, rootStructure);
         this.render(context);
       };

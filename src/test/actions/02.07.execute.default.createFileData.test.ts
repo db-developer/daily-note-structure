@@ -1,11 +1,17 @@
 // src/test/02.07.execute.default.createFileData.test.ts
 
-import   path            from "path";
-import { fileURLToPath } from "url";
-import { vi }            from "vitest";
+import   path              from "path";
+import { fileURLToPath   } from "url";
+import { App,
+         TFile           } from "obsidian";
+import { vi              } from "vitest";
+import { createFileData  } from "../../lib/actions/execute.default";
+import { FolderStructure } from "../../lib/types";
+import { invalid,
+         stub            } from "../helpers";
 
 // ------------------------
-// 1️⃣ Mock ts-obsidian-log BEFORE importing the module
+// Mock ts-obsidian-log; Vitest runs this before the imports
 // ------------------------
 const noticeMock = vi.fn();
 
@@ -19,12 +25,6 @@ vi.mock("ts-obsidian-log", () => ({
     }),
   },
 }));
-
-// ------------------------
-// 2️⃣ Imports AFTER mocking
-// ------------------------
-import { createFileData } from "../../lib/actions/execute.default";
-import { App, TFile }     from "obsidian";
 
 /**
  * Tests for createFileData
@@ -44,7 +44,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
     test("should return undefined if node.template is missing", async () => {
       const app = new App();
-      const node = {} as any;
+      const node = invalid<FolderStructure>({});
 
       const result = await createFileData(app, node);
 
@@ -61,10 +61,10 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       mockFile.path = templatePath;
 
       app.vault.getAbstractFileByPath = (p: string) =>
-        p === templatePath ? mockFile : undefined;
-      app.vault.read = async (file: TFile) => fileContent;
+        p === templatePath ? mockFile : null;
+      app.vault.read = async () => fileContent;
 
-      const node = { template: templatePath } as any;
+      const node = stub<FolderStructure>({ template: templatePath });
       const result = await createFileData(app, node);
 
       expect(result).toBe(fileContent);

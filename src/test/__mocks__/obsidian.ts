@@ -6,7 +6,7 @@ export class App {
     getFileByPath: () => undefined,
     create: async (path: string, data: string) => ({ path, data }),
     getAbstractFileByPath: () => undefined,
-    read: async (file: any) => "",
+    read: async () => "",
   };
 }
 export class Plugin {
@@ -20,7 +20,7 @@ export class TFile {
 
 export const normalizePath = (p: string) => p;
 
-import momentCJS     from "moment";
+import   momentCJS   from "moment";
 /**
  * Re-export real moment as provided by Obsidian.
  *
@@ -28,4 +28,4 @@ import momentCJS     from "moment";
  * - moment(...) returns a real Moment instance
  * - moment.Moment exists as a type/runtime reference
  */
-export const moment = momentCJS as unknown as typeof import("moment");
+export const moment = momentCJS;

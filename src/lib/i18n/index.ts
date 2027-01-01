@@ -1,6 +1,6 @@
+import type { I18NResourcesByLang } from "ts-obsidian-i18n";
 import      { en                  } from "./en";
 import      { de                  } from "./de";
-import type { I18NResourcesByLang } from "ts-obsidian-i18n";
 import type { I18NKeyMap          } from "./types";
 
 /**
@@ -15,7 +15,7 @@ import type { I18NKeyMap          } from "./types";
  * ```ts
  * import { resources } from './lang';
  * import { I18NService } from './i18nService';
- * 
+ *
  * I18NService.init({ resources });
  * ```
  */

@@ -10,9 +10,12 @@
 		"clean": "grunt clean",
 		"coverage": "vitest run --coverage --config .config/vitest/vitest.config.mts",
 		"deploy": "grunt deploy",
+		"lint": "eslint --config .config/eslint/eslint.config.mjs --max-warnings 0 .",
+		"lint:fix": "eslint --config .config/eslint/eslint.config.mjs --fix .",
 		"test": "vitest run --config .config/vitest/vitest.config.mts",
 		"test:watch": "vitest --watch --config .config/vitest/vitest.config.mts",
-		"test:ui": "vitest --ui --config .config/vitest/vitest.config.mts"
+		"test:ui": "vitest --ui --config .config/vitest/vitest.config.mts",
+		"typecheck": "tsc --project .config/tsc/tsconfig.json --noEmit"
 	},
 	"engines": {
 		"node": ">=24"
@@ -20,14 +23,19 @@
 	"devDependencies": {
 		"@codemirror/state": "6.7.6",
 		"@codemirror/view": "6.43.13",
+		"@eslint/js": "^10.0.1",
 		"@rollup/plugin-commonjs": "^29.1.2",
 		"@rollup/plugin-node-resolve": "^16.1.0",
 		"@rollup/plugin-replace": "^6.1.0",
 		"@rollup/plugin-terser": "^1.1.0",
 		"@rollup/plugin-typescript": "^12.4.0",
+		"@stylistic/eslint-plugin": "^6.1.2",
 		"@types/node": "^24.19.5",
 		"@vitest/coverage-v8": "^5.1.2",
 		"@vitest/ui": "^5.1.2",
+		"eslint": "^10.17.0",
+		"eslint-plugin-import-x": "^4.20.5",
+		"globals": "^17.15.1",
 		"grunt": "^1.6.3",
 		"grunt-call-rollup": "^3.0.3",
 		"grunt-contrib-clean": "^2.0.1",
@@ -44,6 +52,7 @@
 		"ts-obsidian-ui-settings": "^1.1.1",
 		"tslib": "^2.9.1",
 		"typescript": "^5.9.3",
+		"typescript-eslint": "^8.79.0",
 		"vitest": "^5.1.2"
 	}
 }

@@ -22,14 +22,14 @@ describe( `Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").s
       expect(typeof moment).toBe("function");
     });
 
-/*    
+/*
     test("should expose moment.Moment type on moment", () => {
       expect(moment.Moment).toBeDefined();
       expect(typeof moment.Moment).toBe("function");
 
       const m = moment("2026-01-17");
       expect(m instanceof moment.Moment).toBe(true);
-    });    
+    });
 */
 
     test("should create a moment instance from a date string", () => {
