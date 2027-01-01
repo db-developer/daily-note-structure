@@ -8,6 +8,8 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Settings page: the tab "Compatibility" says how the plugin works together with Folder notes,
+  Templater and the daily notes of Obsidian. The same text is in `docs/compatibility.md` (#40)
 - The files of a release carry an artifact attestation (#9)
 - Notices have a colored bar: blue for information, yellow for warnings, red for errors, green
   for success (#4)
@@ -34,11 +36,13 @@ All notable changes to this project will be documented in this file.
   address before could not be reached (#37)
 - README: rewritten for the new settings page, with pictures. It also says what the plugin
   reads and creates in the vault, and which changes lead to a new major version (#25)
-- Settings page: the tab "Info" links to the README on GitHub. Before, it showed the whole
-  text (#25)
+- Settings page: the help texts and the README in the tab "Info" are collapsed at first, and the
+  tab links to the README on GitHub. The installation is only described there (#25, #40)
 
 ### Fixed
 
+- The help on hiding the icon of the daily notes described a way that Obsidian does not have
+  anymore (#40)
 - README: the example created a folder such as `07 - Aug 2026` for the first days of a
   month whose week began in the month before. They now go into `08 - Aug 2026` (#11)
 - Settings page: a changed or emptied template is saved at once. Before, it was lost if

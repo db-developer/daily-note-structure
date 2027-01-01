@@ -1,4 +1,8 @@
+<!-- rollup:hide -->
+
 ## Name Pattern
+
+<!-- rollup:end -->
 
 Das **Name Pattern** legt fest, wie der Name einer Datei oder eines Ordners erzeugt wird.
 Es besteht aus beliebigen Zeichen und **Patterns**, die in **doppelte geschweifte Klammern**

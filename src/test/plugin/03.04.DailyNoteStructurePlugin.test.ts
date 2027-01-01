@@ -9,6 +9,7 @@
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *  - #17 Remove unused code and translate the German comments
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -72,17 +73,20 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
       expect(plugin.settings.structure).toBe("[]");
     });
 
-    test("shows a page for every tab (#16)", async () => {
+    test("shows a page for every tab, the settings first (#16, #40)", async () => {
       const { recorded } = await start();
       const tab   = defined(recorded.tabs[0], "the settings page");
       const names = () => Array.from(tab.containerEl.querySelectorAll<HTMLElement>(".plugin-settings-subtab-nav-tab"));
       const open  = (index: number) => { defined(names()[index], "the tab").click(); };
 
       openPage(tab);
-      expect(names().map(name => name.textContent)).toEqual([I18N("settings.tab.structure"), I18N("settings.tab.info")]);
+      expect(names().map(name => name.textContent)).toEqual(["settings.tab.structure", "settings.tab.compatibility", "settings.tab.info"].map(key => I18N(invalid(key))));
       expect(tab.containerEl.querySelector(".dns-tree")).not.toBeNull();
 
       open(1);
+      expect(tab.containerEl.textContent).toContain(I18N("help.compatibility"));
+
+      open(2);
       expect(tab.containerEl.querySelector("h2")?.textContent).toBe("Plugin Name");
     });
 

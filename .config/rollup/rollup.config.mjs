@@ -12,6 +12,7 @@
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
  *  - #25 Restructure the README
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -29,29 +30,34 @@ import   commonjs      from "@rollup/plugin-commonjs";
 import   terser        from "@rollup/plugin-terser";
 import   replace       from "@rollup/plugin-replace";
 import   manifest      from "../../manifest.json" with { type: "json" };
+import { forSettings } from "./markdown.mjs";
+
+// The address of the files on GitHub.
+const REPOSITORY = "https://github.com/db-developer/ts-notes-daily-note-structure/blob/master/";
 
 /**
- *  Returns the content of a Markdown file.
+ *  Returns the content of a Markdown file as the settings show it.
  *
  *  @param {string} file The path of the file, relative to the root of the project.
  *
  *  @returns {string} The content.
  *
- *  @issues none (initial implementation)
+ *  @issues initial implementation, #40 (prepared for the settings)
  */
 function readMarkdown(file) {
-  return fs.readFileSync(path.resolve(file), "utf8");
+  return forSettings(fs.readFileSync(path.resolve(file), "utf8"), REPOSITORY + file);
 }
 
-// The help texts of the settings, in German and in English.
-const namePatternDE = readMarkdown( "docs/namepattern.de.md" );
-const namePatternEN = readMarkdown( "docs/namepattern.en.md" );
-const templateDE    = readMarkdown( "docs/template.de.md"    );
-const templateEN    = readMarkdown( "docs/template.en.md"    );
-const typeDE        = readMarkdown( "docs/type.de.md"        );
-const typeEN        = readMarkdown( "docs/type.en.md"        );
-const ribbonsDE     = readMarkdown( "docs/ribbons.de.md"     );
-const ribbonsEN     = readMarkdown( "docs/ribbons.en.md"     );
+// The texts of the settings, in German and in English; the README only in English.
+const namePatternDE   = readMarkdown( "docs/namepattern.de.md"   );
+const namePatternEN   = readMarkdown( "docs/namepattern.en.md"   );
+const templateDE      = readMarkdown( "docs/template.de.md"      );
+const templateEN      = readMarkdown( "docs/template.en.md"      );
+const typeDE          = readMarkdown( "docs/type.de.md"          );
+const typeEN          = readMarkdown( "docs/type.en.md"          );
+const compatibilityDE = readMarkdown( "docs/compatibility.de.md" );
+const compatibilityEN = readMarkdown( "docs/compatibility.md"    );
+const readme          = readMarkdown( "README.md"                );
 
 // The comment at the beginning of the bundle.
 const banner =
@@ -89,14 +95,15 @@ export default {
         __PLUGIN_AUTHOR__:                         JSON.stringify(manifest.author),
         __PLUGIN_AUTHOR_URL__:                     JSON.stringify(manifest.authorUrl),
         __PLUGIN_DESCRIPTION__:                    JSON.stringify(manifest.description),
+        __PLUGIN_README_MD__:                      JSON.stringify(readme),
         __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_DE__: JSON.stringify(namePatternDE),
         __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_EN__: JSON.stringify(namePatternEN),
         __PLUGIN_SETTINGS_TEMPLATE_CTXHLP_DE__:    JSON.stringify(templateDE),
         __PLUGIN_SETTINGS_TEMPLATE_CTXHLP_EN__:    JSON.stringify(templateEN),
         __PLUGIN_SETTINGS_TYPE_CTXHLP_DE__:        JSON.stringify(typeDE),
         __PLUGIN_SETTINGS_TYPE_CTXHLP_EN__:        JSON.stringify(typeEN),
-        __PLUGIN_SETTINGS_RIBBONS_HELP_DE__:       JSON.stringify(ribbonsDE),
-        __PLUGIN_SETTINGS_RIBBONS_HELP_EN__:       JSON.stringify(ribbonsEN)
+        __PLUGIN_SETTINGS_COMPATIBILITY_DE__:      JSON.stringify(compatibilityDE),
+        __PLUGIN_SETTINGS_COMPATIBILITY_EN__:      JSON.stringify(compatibilityEN)
       },
     }),
     typescript({tsconfig: ".config/tsc/tsconfig.build.json" }),

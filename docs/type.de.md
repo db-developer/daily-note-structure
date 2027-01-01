@@ -1,4 +1,8 @@
+<!-- rollup:hide -->
+
 ## Art (Datei / Ordner)
+
+<!-- rollup:end -->
 
 Die **Art** legt fest, ob an dieser Stelle eine **Datei** oder ein **Ordner** erzeugt wird.
 

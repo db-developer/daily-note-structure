@@ -1,4 +1,8 @@
+<!-- rollup:hide -->
+
 ## Type (File / Folder)
+
+<!-- rollup:end -->
 
 The **type** defines whether a **file** or a **folder** is created at this position.
 

@@ -1,4 +1,8 @@
+<!-- rollup:hide -->
+
 ## Name Pattern
+
+<!-- rollup:end -->
 
 The **name pattern** defines how the name of a file or folder is generated.
 It consists of arbitrary characters and **patterns** enclosed in **double curly braces**:

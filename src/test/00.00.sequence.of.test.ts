@@ -18,6 +18,7 @@
  *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class
+ *  - #40 Add a tab for compatibility and show the README offline
  *  - #18 Add file headers and doc comments to all source files
  *
  *  © 2024 - 2027, db-developer.
@@ -58,3 +59,4 @@ import "./plugin/03.01.EntryModal.test";
 import "./plugin/03.02.StructureSettingsSubTab.test";
 import "./plugin/03.03.InfoSettingsSubTab.test";
 import "./plugin/03.04.DailyNoteStructurePlugin.test";
+import "./plugin/03.05.CompatibilitySettingsSubTab.test";

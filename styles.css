@@ -10,6 +10,7 @@
  *  - #15 Rework the settings page
  *  - #18 Add file headers and doc comments to all source files
  *  - #37 Follow the recommendations of the review of the Obsidian directory
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -307,9 +308,19 @@
   font-size: var(--font-ui-smaller);
 }
 
-/* a help text on the tab with the details of the plugin */
+/* a help text on the tab with the details of the plugin; a click on its title expands it */
 .dns-help {
-  margin-top: var(--size-4-6);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.dns-help > summary {
+  padding: var(--size-4-3) 0;
+  cursor: pointer;
+  font-weight: var(--font-semibold);
+}
+
+.dns-help > .dns-plugin-html {
+  padding: var(--size-4-2) 0 var(--size-4-4);
 }
 
 /*
@@ -459,6 +470,11 @@
   line-height: 1.45;
   background-color: var(--background-secondary);
   border-radius: 6px;
+}
+
+/* the button of Obsidian for copying; the examples are only for reading */
+.dns-plugin-html .copy-code-button {
+  display: none;
 }
 
 .dns-plugin-html pre code {
