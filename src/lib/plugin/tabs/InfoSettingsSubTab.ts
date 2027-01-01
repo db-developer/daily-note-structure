@@ -1,7 +1,7 @@
 /**
  *  src/lib/plugin/tabs/InfoSettingsSubTab.ts: ts-notes-daily-note-structure
  *
- *  Tab with the details of the plugin, a link to the README and the help.
+ *  Tab with the details of the plugin, the help and the README.
  *
  *  @module ts-notes-daily-note-structure/plugin/tabs/InfoSettingsSubTab
  *
@@ -10,6 +10,7 @@
  *  - #15 Rework the settings page
  *  - #17 Remove unused code and translate the German comments
  *  - #25 Restructure the README
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -43,26 +44,29 @@ export class InfoSettingsSubTab implements PluginSettingsSubTab<DailyNoteStructu
   get header(): string { return I18N("settings.tab.info"); }
 
   /**
-   *  Shows the details of the plugin, and below them the help. What the tab showed before
-   *  is replaced.
+   *  Shows the details of the plugin, and below them the help and the README, which are
+   *  collapsed at first. What the tab showed before is replaced.
    *
    *  @param context - The element of the tab and the plugin.
    *
-   *  @issues #15, #25 (without the README)
+   *  @issues #15, #40 (collapsed)
    */
   render({ containerEl, plugin }: PluginSettingsRenderContext<DailyNoteStructurePluginSettings>): void {
     containerEl.empty();
     this.renderDetails(containerEl.createDiv({ cls: "dns-plugin-html" }));
 
     const texts = [
-      I18N("help.namepattern"),
-      I18N("help.type"),
-      I18N("help.template"),
-      I18N("help.ribbons")
+      { title: I18N("help.namepattern.title"), text: I18N("help.namepattern")                  },
+      { title: I18N("help.type.title"),        text: I18N("help.type")                         },
+      { title: I18N("help.template.title"),    text: I18N("help.template")                     },
+      { title: I18N("help.readme.title"),      text: rollupReplace(__PLUGIN_README_MD__, "") }
     ];
 
-    for (const text of texts.filter(Boolean)) {
-      void MarkdownRenderer.render(plugin.app, text, containerEl.createDiv({ cls: "dns-plugin-html dns-help" }), "", plugin);
+    for (const { title, text } of texts.filter(entry => entry.text)) {
+      const details = containerEl.createEl("details", { cls: "dns-help" });
+
+      details.createEl("summary", { text: title });
+      void MarkdownRenderer.render(plugin.app, text, details.createDiv({ cls: "dns-plugin-html" }), "", plugin);
     }
   }
 

@@ -1,4 +1,8 @@
+<!-- rollup:hide -->
+
 ## Template
+
+<!-- rollup:end -->
 
 Das **Template** ist der Pfad zu einer Markdown-Datei, deren Inhalt während der Erstellung verwendet wird.
 

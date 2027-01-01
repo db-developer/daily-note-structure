@@ -14,6 +14,7 @@
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
  *  - #25 Restructure the README
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -38,6 +39,7 @@ export const I18NKeys = {
   "error.settings.structure.must.be.array": true,
   "error.save": true,
   "settings.tab.structure": true,
+  "settings.tab.compatibility": true,
   "settings.tab.info": true,
   "structure.intro": true,
   "structure.today": true,
@@ -86,9 +88,13 @@ export const I18NKeys = {
   "info.documentation": true,
   "info.readme": true,
   "help.namepattern": true,
+  "help.namepattern.title": true,
   "help.type": true,
+  "help.type.title": true,
   "help.template": true,
-  "help.ribbons": true,
+  "help.template.title": true,
+  "help.readme.title": true,
+  "help.compatibility": true,
   "info.settings.structure.missing": true,
   "tooltip.create.daily.note.structure": true
 } as const;

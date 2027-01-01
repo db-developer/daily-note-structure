@@ -1,4 +1,8 @@
+<!-- rollup:hide -->
+
 # Daily Note Structure
+
+<!-- rollup:end -->
 
 **Create the folders and notes for your day in Obsidian with one click, in a structure that you define.**
 
@@ -8,11 +12,15 @@
 [![codecov](https://codecov.io/gh/db-developer/ts-notes-daily-note-structure/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/ts-notes-daily-note-structure)
 [![Obsidian>=1.13.0](docs/images/obsidian-version.svg)](https://obsidian.md)
 
+<!-- rollup:hide -->
+
 [\[BOTTOM\]](#contributing) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 [Overview](#overview) • [Features](#features) • [Quick Start](#quick-start) • [Usage](#usage) • [Configuration](#configuration) • [Scope](#what-this-plugin-does-not-do) • [Versioning](#versioning)
 
 ---
+
+<!-- rollup:end -->
 
 ## Overview
 
@@ -22,6 +30,22 @@ of its own. This plugin creates all of them together with the daily note. You de
 the structure once; after that, one click a day is enough:
 
 ![The file explorer: the folder 2026 contains the folders "07 - Jul 2026" and "08 - Aug 2026", these contain folders such as "Week 31 (Jul 2026)", and these contain daily notes such as 2026-07-30](docs/images/explorer.png)
+
+<!-- rollup:show
+```text
+2026
+├─ 2026
+├─ 07 - Jul 2026
+│  └─ Week 31 (Jul 2026)
+│     ├─ 2026-07-30
+│     └─ 2026-07-31
+└─ 08 - Aug 2026
+   ├─ Week 31 (Aug 2026)
+   │  └─ 2026-08-01
+   └─ Week 32 (Aug 2026)
+      └─ 2026-08-03
+```
+-->
 
 If all your daily notes are in a single folder, you do not need this plugin: the core
 plugin **Daily notes** of Obsidian is enough.
@@ -43,6 +67,8 @@ plugin **Daily notes** of Obsidian is enough.
 ### Prerequisites
 
 - Obsidian 1.13.0 or later
+
+<!-- rollup:hide -->
 
 ### Installation
 
@@ -73,11 +99,13 @@ To install it by hand instead:
 3. Restart Obsidian and enable **Daily Note Structure** under
    **Settings → Community plugins**.
 
+<!-- rollup:end -->
+
 ### Your first structure
 
-The plugin starts without a structure. This example creates the folders in the picture
-above: one for the year, in it one for the month, in it one for the week, and in it the
-daily note.
+The plugin starts without a structure. This example creates the folders of the
+[overview](#overview): one for the year, in it one for the month, in it one for the week,
+and in it the daily note.
 
 | Type | Name | Template |
 | --- | --- | --- |
@@ -111,8 +139,8 @@ and goes on with the rest.
 ### Weeks in two months
 
 A week can begin in one month and end in the next. With the example above, such a week
-has a folder in both months, each with the days of its own month. In the picture, week 31
-is such a week: July 30 and 31 are in `07 - Jul 2026`, August 1 is in `08 - Aug 2026`.
+has a folder in both months, each with the days of its own month. Week 31 of 2026 is
+such a week: July 30 and 31 are in `07 - Jul 2026`, August 1 is in `08 - Aug 2026`.
 
 ## Configuration
 
@@ -200,6 +228,12 @@ name, e.g. `2026/2026.md`. A folder without a template gets no note.
 The plugin [Folder notes](https://community.obsidian.md/plugins/folder-notes) opens this
 note with a click on the folder.
 
+## Compatibility
+
+[Compatibility](docs/compatibility.md) describes how the plugin works together with other
+plugins, and how to hide the icon of Obsidian for the daily note. The settings show this text
+as well, in the tab **Compatibility**.
+
 ## What This Plugin Does Not Do
 
 To avoid misunderstandings, this plugin intentionally does **not**:
@@ -216,6 +250,8 @@ your structure. The plugin makes no network requests.
 
 ## Documentation & Resources
 
+- [Compatibility](docs/compatibility.md): which other plugins were tested, and what is better
+  avoided
 - [Changelog](CHANGELOG.md): version history and release notes
 - [License](LICENSE): full license text
 
@@ -261,4 +297,8 @@ Contributions are welcome! Please open an issue on
 [GitHub](https://github.com/db-developer/ts-notes-daily-note-structure/issues) before you
 start with a change.
 
+<!-- rollup:hide -->
+
 [\[TOP\]](#overview) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+
+<!-- rollup:end -->

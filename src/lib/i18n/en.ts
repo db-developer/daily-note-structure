@@ -14,6 +14,7 @@
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
  *  - #25 Restructure the README
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -28,7 +29,7 @@ import type { I18NKeyMap    } from "./types";
 import      { rollupReplace } from "../utils";
 
 // The help texts of the settings; Rollup puts the files in `docs/` here.
-const TOGGLE_RIBBON_BTNS = rollupReplace( __PLUGIN_SETTINGS_RIBBONS_HELP_EN__,       "Toggle Ribbon Buttons EN" );
+const COMPATIBILITY      = rollupReplace( __PLUGIN_SETTINGS_COMPATIBILITY_EN__,      "Compatibility EN" );
 const NAMEPATTERN_CTXHLP = rollupReplace( __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_EN__, "Name Pattern EN" );
 const TEMPLATE_CTXHLP    = rollupReplace( __PLUGIN_SETTINGS_TEMPLATE_CTXHLP_EN__,    "Template EN"     );
 const TYPE_CTXHLP        = rollupReplace( __PLUGIN_SETTINGS_TYPE_CTXHLP_EN__,        "Type EN"         );
@@ -46,6 +47,7 @@ export const en: I18NResource<I18NKeyMap> = {
   "error.settings.structure.must.be.array": "Settings property 'structure' must be of type 'array'",
   "error.save": "The settings could not be saved.",
   "settings.tab.structure": "Structure",
+  "settings.tab.compatibility": "Compatibility",
   "settings.tab.info": "Info",
   "structure.intro": "A click on the icon in the ribbon creates these folders and files, as far as they are missing.",
   "structure.today": "Today",
@@ -94,9 +96,13 @@ export const en: I18NResource<I18NKeyMap> = {
   "info.documentation": "Documentation",
   "info.readme": "README on GitHub",
   "help.namepattern": NAMEPATTERN_CTXHLP,
+  "help.namepattern.title": "Names and placeholders",
   "help.type": TYPE_CTXHLP,
+  "help.type.title": "Folders and files",
   "help.template": TEMPLATE_CTXHLP,
-  "help.ribbons": TOGGLE_RIBBON_BTNS,
+  "help.template.title": "Templates",
+  "help.readme.title": "README",
+  "help.compatibility": COMPATIBILITY,
   "info.settings.structure.missing": "No structure has been defined yet. Please create it in the settings of the plugin first.",
   "tooltip.create.daily.note.structure": "Create a daily note with folder structure"
 };

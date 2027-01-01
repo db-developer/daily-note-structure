@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #6 Build with Grunt and add scripts to clean and deploy
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -17,12 +18,15 @@
  */
 
 /**
- *  Removes the lines that consist only of images, e.g. the badges of a README.
+ *  Returns a Markdown file as the settings of the plugin show it.
  *
- *  @param markdown - The content of a Markdown file.
+ *  @param markdown - The content of the file.
+ *  @param url - The address of the file on GitHub.
  *
- *  @returns The content without these lines.
+ *  @returns The content for the settings.
  *
- *  @issues #6
+ *  @throws An error if a parameter is not a string, or if a mark has no counterpart.
+ *
+ *  @issues #6, #40
  */
-export function withoutImages( markdown: string ): string;
+export function forSettings( markdown: string, url: string ): string;

@@ -14,6 +14,7 @@
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
  *  - #25 Restructure the README
+ *  - #40 Add a tab for compatibility and show the README offline
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -28,7 +29,7 @@ import type { I18NKeyMap    } from "./types";
 import      { rollupReplace } from "../utils";
 
 // The help texts of the settings; Rollup puts the files in `docs/` here.
-const TOGGLE_RIBBON_BTNS = rollupReplace( __PLUGIN_SETTINGS_RIBBONS_HELP_DE__,       "Toggle Ribbon Buttons DE" );
+const COMPATIBILITY      = rollupReplace( __PLUGIN_SETTINGS_COMPATIBILITY_DE__,      "Compatibility DE" );
 const NAMEPATTERN_CTXHLP = rollupReplace( __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_DE__, "Name Pattern DE" );
 const TEMPLATE_CTXHLP    = rollupReplace( __PLUGIN_SETTINGS_TEMPLATE_CTXHLP_DE__,    "Template DE"     );
 const TYPE_CTXHLP        = rollupReplace( __PLUGIN_SETTINGS_TYPE_CTXHLP_DE__,        "Type DE"         );
@@ -46,6 +47,7 @@ export const de: I18NResource<I18NKeyMap> = {
   "error.settings.structure.must.be.array": "Die Eigenschaft 'structure' in den Plugin-Einstellungen muss ein Array enthalten.",
   "error.save": "Die Einstellungen konnten nicht gespeichert werden.",
   "settings.tab.structure": "Struktur",
+  "settings.tab.compatibility": "Kompatibilität",
   "settings.tab.info": "Info",
   "structure.intro": "Ein Klick auf das Symbol in der Seitenleiste legt diese Ordner und Dateien an, soweit sie noch fehlen.",
   "structure.today": "Heute",
@@ -94,9 +96,13 @@ export const de: I18NResource<I18NKeyMap> = {
   "info.documentation": "Dokumentation",
   "info.readme": "README auf GitHub",
   "help.namepattern": NAMEPATTERN_CTXHLP,
+  "help.namepattern.title": "Namen und Platzhalter",
   "help.type": TYPE_CTXHLP,
+  "help.type.title": "Ordner und Dateien",
   "help.template": TEMPLATE_CTXHLP,
-  "help.ribbons": TOGGLE_RIBBON_BTNS,
+  "help.template.title": "Vorlagen",
+  "help.readme.title": "README (englisch)",
+  "help.compatibility": COMPATIBILITY,
   "info.settings.structure.missing": "Es ist noch keine Struktur festgelegt. Bitte lege sie zuerst in den Einstellungen des Plugins an.",
   "tooltip.create.daily.note.structure": "Erzeuge eine 'Daily Note' mit Ordnerstruktur"
 };
