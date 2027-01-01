@@ -11,6 +11,7 @@
  *  - #8 Add ESLint and a type check
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
+ *  - #55 Show the icon in the ribbon after an update from 1.4.0
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -36,8 +37,11 @@ import { DailyNoteStructurePluginSettingTab } from "./DailyNoteStructurePluginSe
 export class DailyNoteStructurePlugin extends AbstractObsidianPluginWithSettings<
   DailyNoteStructurePluginSettings
 > {
-  // The name of the icon in the ribbon.
-  private static ribbonName = "calendar-fold";
+  /*
+   *  The name of the icon in the ribbon. The prefix is necessary: version 1.4.0 registered
+   *  a drawing of its own as "calendar-fold", and Obsidian keeps it until a restart.
+   */
+  private static ribbonName = "lucide-calendar-fold";
 
   // The element of the icon; it exists as soon as the plugin is loaded.
   private ribbon!: HTMLElement;

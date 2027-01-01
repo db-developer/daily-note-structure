@@ -11,6 +11,7 @@
  *  - #17 Remove unused code and translate the German comments
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #44 Select the language for the names of folders and notes
+ *  - #55 Show the icon in the ribbon after an update from 1.4.0
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -108,10 +109,10 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
   });
 
   describe("Testing the icon", () => {
-    test("adds the icon of Obsidian (#16, #17)", async () => {
+    test("adds the icon of Obsidian by its full name (#16, #17, #55)", async () => {
       const { plugin } = await start();
 
-      expect(plugin.ribbonElement.dataset["icon"]).toBe("calendar-fold");
+      expect(plugin.ribbonElement.dataset["icon"]).toBe("lucide-calendar-fold");
       expect(plugin.ribbonElement.title).toBe(I18N("tooltip.create.daily.note.structure"));
       expect(plugin.ribbonElement.classList.contains("dly-nt-strct-action-ribbon-class")).toBe(true);
     });
