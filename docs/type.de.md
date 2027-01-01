@@ -1,5 +1,8 @@
 <!-- rollup:hide -->
 
+<!-- The settings show this text as a section of a page, without this heading. -->
+<!-- markdownlint-configure-file { "MD041": false } -->
+
 ## Art (Datei / Ordner)
 
 <!-- rollup:end -->
