@@ -18,6 +18,7 @@
  *  - #44 Select the language for the names of folders and notes
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -60,11 +61,16 @@ export const en: I18NResource<I18NKeyMap> = {
   "daily.missing": "No daily note selected yet",
   "daily.select": "Select as daily note",
   "daily.reset": "Reset the selection",
-  "language.name": "Language of the names",
+  "language.name": "Language and formatting",
   "language.desc": "For the names of months and days, and for the weeks {{w}} and {{ww}}.",
   "language.obsidian": "Like Obsidian",
   "language.hint.obsidian": "If you change the language of Obsidian, new folders and notes get names in the new language, next to the existing ones.",
   "language.hint.selected": "If you select another language here, new folders and notes get names in the new language, next to the existing ones.",
+  "templates.name": "Template folder",
+  "templates.missing": "Missing!",
+  "templates.problem.none": "There is no template folder. Please set it in the settings of Templater or of the core plugin 'Templates'.",
+  "templates.problem.missing": "The following template folder does not exist:",
+  "templates.problem.empty": "The following template folder contains no note:",
   "button.add.file": "Add file",
   "button.add.folder": "Add folder",
   "button.reset": "Reset structure",
@@ -77,8 +83,7 @@ export const en: I18NResource<I18NKeyMap> = {
   "entry.remove.blocked": "Only empty folders can be deleted",
   "entry.expand": "Expand",
   "entry.collapse": "Collapse",
-  "entry.template": "Template:",
-  "entry.foldernote": "Folder note from",
+  "entry.template.missing": "This template does not exist anymore:",
   "modal.title": "Entry",
   "modal.hint": "Closing saves the entry, Esc discards the changes.",
   "modal.hint.mobile": "Closing saves the entry, \"Discard\" discards the changes.",
@@ -91,6 +96,8 @@ export const en: I18NResource<I18NKeyMap> = {
   "field.name.desc": "Without an extension. The placeholders in {{…}} are replaced with the date.",
   "field.template.name": "Template",
   "field.template.placeholder": "Search for a note",
+  "field.template.placeholder.none": "No templates",
+  "field.template.remove": "Remove the template",
   "field.template.desc.file": "Its content goes into the new file. Empty: the file stays empty.",
   "field.template.desc.folder": "It becomes a note with the name of the folder. Empty: the folder gets no note.",
   "placeholder.year": "Year",

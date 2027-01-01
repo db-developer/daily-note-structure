@@ -40,6 +40,16 @@ All notable changes to this project will be documented in this file.
 - Settings page: a file or a folder note of the structure can be selected as the daily note. It
   is blue, and the settings show the path that it has today. As long as nothing is selected,
   they say so (#57, #59)
+- Settings page: the settings show the template folder. It is the one of Templater, otherwise
+  the one of the core plugin Templates (#61)
+
+### Changed
+
+- The dialog of an entry suggests only the notes of the template folder, no longer all notes of
+  the vault. Without a template folder, no template can be selected. Templates that were
+  selected before stay (#61)
+- Settings page: the tree shows a template with its path within the template folder, and in red
+  if it does not exist anymore (#61)
 
 ### Fixed
 

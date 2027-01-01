@@ -18,7 +18,7 @@ eingeschlossen werden: `{{<pattern>}}`.
   - ❌ Ungültig: `{{YYYY-MM-DD}}`
   - ✅ Gültig: `{{YYYY}}-{{MM}}-{{DD}}`
 - Die Namen von Monaten und Tagen und die Wochen von `{{w}}` und `{{ww}}` richten sich nach
-  der Einstellung **Sprache der Namen**.
+  der Einstellung **Sprache und Formatierung**.
 
 ### Semantik von Dateinamen und Dateiendungen
 

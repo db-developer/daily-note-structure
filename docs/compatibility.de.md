@@ -19,6 +19,13 @@ Getestet mit Obsidian 1.16.2:
 
 ## Gut zu wissen
 
+### Vorlagenordner
+
+Dieses Plugin schlägt die Vorlagen eines Ordners vor. Ist Templater an und hat einen
+Vorlagenordner, ist es dieser. Sonst ist es der Ordner des Obsidian-Plugins **Vorlagen**. Bei
+Templater heißt die Einstellung **Template folder location**, bei Obsidian **Speicherort für
+Vorlagen**.
+
 ### Einstellungen von Templater
 
 Templater führt die Befehle in einer neuen Notiz nur mit diesen Einstellungen aus. Sonst

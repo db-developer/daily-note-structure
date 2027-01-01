@@ -14,6 +14,7 @@
  *  - #49 Avoid column-gap
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -155,6 +156,11 @@
   font-size: var(--font-ui-smaller);
 }
 
+.dns-template.dns-missing,
+.dns-templates-missing .setting-item-description {
+  color: var(--text-error);
+}
+
 .dns-row:not(.dns-head) .dns-today {
   overflow: hidden;
   color: var(--text-muted);
@@ -251,6 +257,18 @@
   flex: 1;
   width: 100%;
   min-width: 0;
+}
+
+/* the button that removes a template, if no other one can be selected */
+.dns-field .setting-item-control > .clickable-icon {
+  flex: none;
+  width: auto;
+  color: var(--color-red);
+}
+
+.dns-field input:read-only {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 /* the two types look like one switch */

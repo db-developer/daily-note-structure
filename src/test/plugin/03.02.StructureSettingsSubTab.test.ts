@@ -11,6 +11,7 @@
  *  - #44 Select the language for the names of folders and notes
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -32,11 +33,13 @@ import type { FolderStructure         } from "../../lib/types";
 import      { Modal                   } from "../__mocks__/obsidian";
 import      { defined,
               invalid,
-              pageContext             } from "../helpers";
+              pageContext,
+              setTemplates            } from "../helpers";
+import type { TemplateSources         } from "../helpers";
 
 /*
- *  Some tests before this one replace the package with `vi.mock`. This module is the first
- *  one that imports the code for saving, which would get their log without this line.
+ *  Some tests before this one replace the package with `vi.mock`. Without this line, the code
+ *  for saving could get their log.
  */
 vi.unmock("ts-obsidian-log");
 
@@ -63,17 +66,20 @@ function describeNodes(nodes: FolderStructure[]): string[] {
  *  @param structure - The stored structure, as entries or as text.
  *  @param saveSettings - Called when the page saves the settings.
  *  @param language - The stored language of the names.
+ *  @param sources - The template folders of Templater and of the core plugin; only the folder
+ *    `T` exists.
  *
  *  @returns The page, its elements, and what is stored.
  *
- *  @issues #15, #16
+ *  @issues #15, #16, #61 (template folder)
  */
-function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async () => {}), language = "obsidian") {
+function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async () => {}), language = "obsidian", sources: TemplateSources = {}) {
   const context = pageContext(typeof structure === "string" ? structure : JSON.stringify(structure), saveSettings);
   context.settings.language = language;
 
-  // every template exists, so that the dialog can be saved
-  context.plugin.app.vault.getAbstractFileByPath = path => Object.assign(new TFile(), { path });
+  // every note exists, except for one with this name
+  context.plugin.app.vault.getAbstractFileByPath = path => (path.endsWith("gone.md") ? null : Object.assign(new TFile(), { path }));
+  setTemplates(context.plugin.app, sources, ["T/year.md"]);
 
   const all     = (name: string) => Array.from(context.containerEl.querySelectorAll<HTMLElement>(name));
   const get     = (name: string, index = 0) => defined(all(name)[index], `${name} ${index}`);
@@ -153,10 +159,52 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
       expect(all(".dns-empty")).toHaveLength(0);
     });
 
-    test("shows the templates (#15)", () => {
-      const { all } = open([{ type: "folder", namepattern: "a", template: "T/year.md" }, { type: "file", namepattern: "b", template: "T/daily.md" }, { type: "file", namepattern: "c" }]);
+    test("shows the templates without a label and without the template folder, and the whole path as a tooltip (#15, #61)", () => {
+      const structure: FolderStructure[] = [{ type: "folder", namepattern: "a", template: "T/year.md" }, { type: "file", namepattern: "b", template: "T2/daily.md" }, { type: "file", namepattern: "c" }];
+      const templates = (sources: TemplateSources) => open(structure, undefined, undefined, sources).all(".dns-template").map(el => [el.textContent, el.title]);
 
-      expect(all(".dns-template").map(el => el.textContent)).toEqual([`${I18N("entry.foldernote")} T/year`, `${I18N("entry.template")} T/daily`]);
+      expect(templates({ templater: "T" })).toEqual([["year", "T/year"], ["T2/daily", "T2/daily"]]);
+      expect(templates({})).toEqual([["T/year", "T/year"], ["T2/daily", "T2/daily"]]);
+    });
+
+    test("marks a template that does not exist anymore (#61)", () => {
+      const { all } = open([{ type: "folder", namepattern: "a", template: "T/gone.md" }, { type: "file", namepattern: "b", template: "T/daily.md" }], undefined, undefined, { templater: "T" });
+
+      expect(all(".dns-template").map(el => el.classList.contains("dns-missing"))).toEqual([true, false]);
+      expect(all(".dns-template").map(el => [el.textContent, el.title])).toEqual([["gone", `${I18N("entry.template.missing")} T/gone`], ["daily", "T/daily"]]);
+    });
+  });
+
+  describe("Testing the template folder", () => {
+    /**
+     *  Opens the page and returns the row for the template folder.
+     *
+     *  @param sources - The template folders of Templater and of the core plugin.
+     *
+     *  @returns The text, whether it is marked as missing, and the names of all rows.
+     *
+     *  @issues #61
+     */
+    function openFolder(sources: TemplateSources) {
+      const { all, get } = open([], undefined, undefined, sources);
+      const row = get(`[data-name='${I18N("templates.name")}']`);
+
+      return { isMissing: row.classList.contains("dns-templates-missing"), rows: all("[data-name]").map(el => el.dataset["name"]), text: row.dataset["desc"] };
+    }
+
+    test("is between the language and the daily note (#61)", () => {
+      expect(openFolder({}).rows).toEqual([I18N("language.name"), I18N("templates.name"), I18N("daily.name")]);
+    });
+
+    test.each([
+      [{ templater: "T", obsidian: "O" }, () => "Templater: T/",                                false],
+      [{ obsidian: "T" },                 () => "Obsidian: T/",                                 false],
+      [{ templater: "Gone" },             () => `Templater: Gone/ ${I18N("templates.missing")}`, true],
+      [{},                                () => I18N("templates.missing"),                      true]
+    ] as [TemplateSources, () => string, boolean][])("shows the folder and its source for %j (#61)", (sources, expected, expectedMissing) => {
+      const { isMissing, text } = openFolder(sources);
+
+      expect([text, isMissing]).toEqual([expected(), expectedMissing]);
     });
 
     test("does not show entries of a file, but keeps them (#15)", () => {
