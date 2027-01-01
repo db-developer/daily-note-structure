@@ -2,22 +2,22 @@
 
 The **Template** is the path to a Markdown file whose content is used during creation.
 
-### Usage:
+### Usage
 
 - **For files**  
   The generated file’s content will exactly match the template.
 
 - **For folders**  
-  A Markdown file with the folder name is created inside the new folder 
+  A Markdown file with the folder name is created inside the new folder
   **only if a `template` is specified**.  
-  This file is always a Markdown file (`.md`), and both the file name 
+  This file is always a Markdown file (`.md`), and both the file name
   and the `.md` suffix are **implicit and not configurable**.
 
-### Note:
+### Note
 
 When working with folders, using a **folder note plugin** is recommended for best results.
 
-### Example:
+### Example
 
 - `templates/daily`  
   → Used as content for new files or as a folder note.

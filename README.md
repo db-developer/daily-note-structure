@@ -1,139 +1,264 @@
 # Daily Note Structure
 
+**Create the folders and notes for your day in Obsidian with one click, in a structure that you define.**
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Built with Grunt](https://cdn.gruntjs.com/builtwith.svg)](https://gruntjs.com/)
+![Build & Test](https://github.com/db-developer/ts-notes-daily-note-structure/actions/workflows/ci.yml/badge.svg)
 [![codecov](https://codecov.io/gh/db-developer/ts-notes-daily-note-structure/branch/master/graph/badge.svg)](https://codecov.io/gh/db-developer/ts-notes-daily-note-structure)
+[![Obsidian>=1.13.0](docs/images/obsidian-version.svg)](https://obsidian.md)
 
-This plugin automates the creation of a folder and file structure for daily notes.
-If your daily notes are just individual markdown files in a single folder, you do **not** need this plugin.
+[\[BOTTOM\]](#contributing) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
-The purpose of this plugin is to simplify and automate the **daily creation** of **multiple** folders and files for daily notes.
-
----
-
-## Recommended Plugins
-
-For best results, consider installing the following Obsidian plugins:
-
-* [**Templater** by SilentVoid](https://obsidian.md/plugins?search=templater)
-  Use this to automatically generate folder and file content.
-
-* [**Folder Notes** by Lost Paul](https://obsidian.md/plugins?search=folder%20notes)
-  Use this to display default notes when clicking on folders.
+[Overview](#overview) • [Features](#features) • [Quick Start](#quick-start) • [Usage](#usage) • [Configuration](#configuration) • [Scope](#what-this-plugin-does-not-do) • [Versioning](#versioning)
 
 ---
 
-## Date/Time Format Patterns
+## Overview
 
-For compatibility, *Daily Note Structure* uses [moment.js](https://momentjs.com/docs/#/displaying/format/) formats.
-All standard moment.js formats are available.
+Do you sort your daily notes into folders, e.g. by year, month and week? Then new
+folders are due again and again, each with the right name and perhaps with a note
+of its own. This plugin creates all of them together with the daily note. You define
+the structure once; after that, one click a day is enough:
 
-Additionally, the following custom formats are supported:
+![The file explorer: the folder 2026 contains the folders "07 - Jul 2026" and "08 - Aug 2026", these contain folders such as "Week 31 (Jul 2026)", and these contain daily notes such as 2026-07-30](docs/images/explorer.png)
 
-|                   Description | Token  | Output                           |
-| ----------------------------: | :----- | :------------------------------- |
-| Month of the week’s first day | MOW    | 1, 2, ..., 11, 12                |
-|                               | MoW    | 1st, 2nd, ...,,11th, 12th        |
-|                               | MMOW   | 01, 02, ..., 11, 12              |
-|                               | MMMOW  | Jan, Feb, ..., Nov, Dec          |
-|                               | MMMMOW | January, February, ..., December |
+If all your daily notes are in a single folder, you do not need this plugin: the core
+plugin **Daily notes** of Obsidian is enough.
 
-These formats are useful for grouping daily notes of a week in the same folder.
+## Features
 
----
+- **Your own structure:** any number of folders and notes, nested as you like.
+- **Names with the date:** placeholders such as `{{YYYY}}` are replaced with the date of
+  the day.
+- **Templates:** a new note starts with the text of a note that you select.
+- **Folder notes:** a folder can get a note with its own name.
+- **Nothing gets lost:** the plugin creates only what is missing. It never changes,
+  overwrites or deletes anything.
+- **English and German:** the settings, and the names of months and days, follow the
+  language of Obsidian.
 
-### Format Errors
+## Quick Start
 
-Evaluation errors for invalid patterns can be found in Obsidian’s developer console (`Shift+Ctrl+I`).
-Note: Not all invalid patterns throw an error; some may return unexpected results silently.
+### Prerequisites
 
----
+- Obsidian 1.13.0 or later
 
-## Folder Structure
+### Installation
 
-```ts
-export interface FolderStructure {
-  type: "folder" | "file";
-  namepattern: string;
-  template?: string;
-  description?: string;
-  children?: FolderStructure[];
-}
-```
+The plugin is listed in the
+[Obsidian community directory](https://community.obsidian.md/plugins/daily-note-structure):
 
-Add the folders and files of your structure on the settings page of the plugin.
-The plugin stores them as an array of `FolderStructure` objects:
+1. In Obsidian, open **Settings → Community plugins** and select **Browse**.
+2. Search for **Daily Note Structure** and select **Install**.
+3. Select **Enable**.
 
-```json
-[
-  {
-    "type": "folder",
-    "namepattern": "{{YYYY}}",
-    "template": "Plugins/Templater/Templates/yearly_folder_note_template.md",
-    "description": "yearly folder base",
-    "children": [
-      {
-        "type": "folder",
-        "namepattern": "{{MM}} - {{MMM}} {{YYYY}}",
-        "template": null,
-        "description": "folder matching the month",
-        "children": [
-          {
-            "type": "folder",
-            "namepattern": "KW {{WW}} ({{MMM}} {{YYYY}})",
-            "template": null,
-            "description": "folder matching the year’s week",
-            "children": [
-              {
-                "type": "file",
-                "namepattern": "{{YYYY}}-{{MM}}-{{DD}}",
-                "template": "Plugins/Templater/Templates/daily_template.md"
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-]
-```
+You can also install it with [BRAT](https://github.com/TfTHacker/obsidian42-brat),
+a plugin that installs and updates other plugins directly from their GitHub
+releases:
 
-> **Note on file extensions**
->
-> Every file is a note: the plugin adds the extension `.md` to its name.
-> In the example above, a file such as `2026-01-15.md` is created.
-> A `namepattern` that already ends in `.md` stays as it is.
+1. Install and enable **BRAT** under **Settings → Community plugins**.
+2. Run the command **BRAT: Plugins: Add a beta plugin for testing (with or
+   without version)**.
+3. Enter `https://github.com/db-developer/ts-notes-daily-note-structure`, select
+   **Latest version** and then **Add plugin**.
 
----
+To install it by hand instead:
 
-### Properties
+1. Download `main.js`, `manifest.json` and `styles.css` from the
+   [latest release](https://github.com/db-developer/ts-notes-daily-note-structure/releases).
+2. Put the three files into the folder
+   `.obsidian/plugins/daily-note-structure/` of your vault. Create the folder if
+   it does not exist.
+3. Restart Obsidian and enable **Daily Note Structure** under
+   **Settings → Community plugins**.
 
-**`type`** {string} – *required*
-Must be `"folder"` or `"file"`.
+### Your first structure
 
-**`namepattern`** {string} – *required*
-A string containing characters and patterns.
-Patterns must follow `{{<pattern>}}`, where `<pattern>` is a valid [moment.js format](https://momentjs.com/docs/#/displaying/format/).
+The plugin starts without a structure. This example creates the folders in the picture
+above: one for the year, in it one for the month, in it one for the week, and in it the
+daily note.
 
-For a file, the extension `.md` is added to the name.
+| Type | Name | Template |
+| --- | --- | --- |
+| Folder | `{{YYYY}}` | `Templates/Year` |
+| Folder | `{{MM}} - {{MMM}} {{YYYY}}` | none |
+| Folder | `Week {{WW}} ({{MMM}} {{YYYY}})` | none |
+| File | `{{YYYY}}-{{MM}}-{{DD}}` | `Templates/Day` |
 
-Do **not** combine patterns inline (e.g., `{{YYYY-MM-DD}}`).
-Use `{{YYYY}}-{{MM}}-{{DD}}` instead.
+1. Create the notes *Year* and *Day* in the folder *Templates* of your vault, or leave the
+   field **Template** empty in the next steps.
+2. Open **Settings → Daily Note Structure** and select **Add folder**. Enter the name and
+   the template of the first row, and close the dialog.
+3. Select **+** in the row of the new folder, and enter the next row of the table. Repeat
+   this for the other rows, each time with the **+** of the folder that you have added
+   last.
+4. Close the settings and click the icon **Create a daily note with folder structure** in
+   the ribbon.
 
-**`template`** {string} – *optional*
-Path to a markdown file used as a template.
+## Usage
 
-* For `type: "file"`, the generated file’s content will match the template.
-* For `type: "folder"`, a folder note is created **only if a `template` is specified**.
-  The folder note will be created inside the folder, containing the template content.
-  In this case, the folder note is always a Markdown file (`.md`).
+Click the icon in the ribbon once a day. The plugin goes through your structure with the
+date of today, and creates what does not exist yet. On most days, this is only the daily
+note; on the first day of a month, it is also the folder of the month.
 
-  The file name is derived directly from the folder name;
-  both the file name and the `.md` suffix are **implicit and not configurable**.  
+A second click on the same day does no harm: what exists stays as it is, also if you
+have changed it.
 
-  For best results, install a folder note plugin.
+If something cannot be created, a notice names the file or folder. The plugin skips it
+and goes on with the rest.
 
-**`description`** {string} – *optional*
-Optional description of the folder or file. Currently not used by the plugin.
+### Weeks in two months
 
-**`children`** {Array<FolderStructure>} – *optional*
-Array of child `FolderStructure` nodes. Only applicable for folders.
-Ignored if specified on a file.
+A week can begin in one month and end in the next. With the example above, such a week
+has a folder in both months, each with the days of its own month. In the picture, week 31
+is such a week: July 30 and 31 are in `07 - Jul 2026`, August 1 is in `08 - Aug 2026`.
+
+## Configuration
+
+Open **Settings → Daily Note Structure**.
+
+### Structure
+
+![The settings page: the structure as a tree, with the name that every entry has today](docs/images/settings.png)
+
+The tree shows your folders and files. The column **Today** shows the name that an entry has
+today.
+
+- **Add folder** and **Add file** add an entry at the top level of your vault.
+- **+** adds an entry to a folder.
+- The arrows move an entry up or down within its folder.
+- The pencil opens an entry for editing.
+- The trash can removes an entry from the structure at once. Folders and files in your
+  vault stay. A folder that contains entries cannot be removed.
+
+An entry opens in a window of its own:
+
+![The dialog for an entry with the fields Type, Name and Template](docs/images/settings.dialog.png)
+
+- **Closing the window saves the entry.** If a value is not valid, the window stays open
+  and shows the problem at its field.
+- **Esc discards your changes.** On phones and tablets, the button **Discard** at the end
+  of the window does the same.
+
+| Field | Values | Effect |
+| --- | --- | --- |
+| Type | Folder, File | A folder can contain other entries. As long as it does, its type cannot be changed. |
+| Name | Text with [placeholders](#placeholders), required | The name of the folder or file, without an extension: every file is a note, and the plugin adds `.md`. The name cannot start with a dot or contain one of the characters `\ / : * ? " < >` and `\|`. |
+| Template | A note of your vault, or empty | The text for a new note. For a folder, see [Folder notes](#folder-notes). |
+
+### Placeholders
+
+A placeholder is a format of [Moment.js](https://momentjs.com/docs/#/displaying/format/)
+in double braces. The buttons below the field insert the most common ones. Examples for
+July 31, 2026:
+
+| Placeholder | Meaning | Result |
+| --- | --- | --- |
+| `{{YYYY}}` | Year | `2026` |
+| `{{MM}}` | Month with two digits | `07` |
+| `{{MMM}}` | Short name of the month | `Jul` |
+| `{{MMMM}}` | Name of the month | `July` |
+| `{{WW}}` | Week with two digits | `31` |
+| `{{DD}}` | Day with two digits | `31` |
+| `{{dddd}}` | Day of the week | `Friday` |
+
+Good to know:
+
+- Every format needs braces of its own: `{{YYYY}}-{{MM}}-{{DD}}`, not `{{YYYY-MM-DD}}`.
+- `{{W}}` and `{{WW}}` count the weeks by ISO 8601: a week begins on Monday, and week 1 is
+  the week with the first Thursday of the year. `{{w}}` and `{{ww}}` count them as it is
+  usual in the language of Obsidian; in English, a week begins on Sunday.
+
+These placeholders are not part of Moment.js. They stand for the month in which the week
+begins, i.e. the month of its Monday. Examples for August 1, 2026, a Saturday; the Monday
+of its week is July 27:
+
+| Placeholder | Result | Instead of |
+| --- | --- | --- |
+| `{{MOW}}` | `7` | `{{M}}`: `8` |
+| `{{MoW}}` | `7th` | `{{Mo}}`: `8th` |
+| `{{MMOW}}` | `07` | `{{MM}}`: `08` |
+| `{{MMMOW}}` | `Jul` | `{{MMM}}`: `Aug` |
+| `{{MMMMOW}}` | `July` | `{{MMMM}}`: `August` |
+
+### Templates
+
+A new note gets the text of its template. The plugin copies this text unchanged. If the
+template does not exist anymore, the note stays empty, and a notice says so.
+
+To fill in dates or other values, use the plugin
+[Templater](https://community.obsidian.md/plugins/templater-obsidian) as well: switch on its
+option **Trigger Templater on new file creation**, and it carries out its commands in the
+new note.
+
+### Folder notes
+
+If a folder has a template, the plugin also creates a note in the folder that has the same
+name, e.g. `2026/2026.md`. A folder without a template gets no note.
+
+The plugin [Folder notes](https://community.obsidian.md/plugins/folder-notes) opens this
+note with a click on the folder.
+
+## What This Plugin Does Not Do
+
+To avoid misunderstandings, this plugin intentionally does **not**:
+
+- change, overwrite, move or delete files and folders that exist,
+- create anything without a click, e.g. when Obsidian starts,
+- create folders and notes for another day than today,
+- create files other than notes,
+- rename existing folders and notes when you change the structure.
+
+**Access to your vault:** The plugin reads the text of the templates in your structure, and
+the names of your notes to suggest them as templates. It creates the folders and notes of
+your structure. The plugin makes no network requests.
+
+## Documentation & Resources
+
+- [Changelog](CHANGELOG.md): version history and release notes
+- [License](LICENSE): full license text
+
+## Versioning
+
+This plugin follows [Semantic Versioning](https://semver.org/).
+
+The public interface of the plugin is:
+
+- the settings: their fields, the values they accept and the placeholders, as
+  described under [Configuration](#configuration),
+- the settings you have saved: a new version can read them,
+- what the plugin creates in your vault, and when, as described under
+  [Usage](#usage) and [Configuration](#configuration),
+- the lowest supported version of Obsidian (`minAppVersion` in
+  `manifest.json`).
+
+Not part of the public interface:
+
+- the modules in `src/lib/`,
+- the CSS classes of the settings,
+- the texts and messages of the plugin.
+
+Changes are classified as follows:
+
+- **Major:** removing a setting, an accepted value or a placeholder; changing
+  documented behavior; a version that cannot read saved settings; raising the
+  lowest supported version of Obsidian.
+- **Minor:** new settings, additional accepted values or placeholders; marking a part
+  of the public interface as deprecated without removing it.
+- **Patch:** bug fixes that restore documented behavior; documentation;
+  internal changes that leave the public interface unchanged.
+- In doubt, a change is major.
+
+From version 2.0.0 on, breaking changes are announced: before a major release
+removes or changes a part of the public interface, a minor release marks it as
+deprecated, in this README and in the section "Deprecated" of the
+[CHANGELOG](CHANGELOG.md).
+
+## Contributing
+
+Contributions are welcome! Please open an issue on
+[GitHub](https://github.com/db-developer/ts-notes-daily-note-structure/issues) before you
+start with a change.
+
+[\[TOP\]](#overview) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)

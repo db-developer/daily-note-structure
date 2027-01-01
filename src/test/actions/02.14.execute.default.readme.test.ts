@@ -8,6 +8,7 @@
  *//*
  *  Issues:
  *  - #11 The example of the README creates a wrong folder at the turn of a month
+ *  - #25 Restructure the README
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -26,14 +27,24 @@ import { afterEach,
          vi               } from "vitest";
 import { executeDefault   } from "../../lib/actions/execute.default";
 import { DEFAULT_SETTINGS } from "../../lib/settings";
-import { defined,
-         stub             } from "../helpers";
+import { FILE,
+         FOLDER,
+         FolderStructure  } from "../../lib/types";
+import { stub             } from "../helpers";
 import "moment/locale/de";
 
 // The language that the other tests use.
 const LANGUAGE = moment.locale();
-// The structure that the README shows as an example.
-const EXAMPLE  = defined(/```json\r?\n([\s\S]*?)```/.exec(readFileSync("README.md", "utf8"))?.[1], "the example of the README");
+// A row in the table of the README with the entries of the example: type, name and template.
+const ROW      = /^\| (Folder|File) \| `([^`]+)` \| (?:`([^`]+)`|none) \|\r?$/gm;
+// The entries of the example in the README, each of them inside the one before.
+const ENTRIES  = [...readFileSync("README.md", "utf8").matchAll(ROW)].map(([, type, namepattern = "", template]): FolderStructure => ({
+  type:     type === "File" ? FILE : FOLDER,
+  namepattern,
+  template: template && `${template}.md`
+}));
+// The same entries as the structure that the plugin stores.
+const EXAMPLE  = JSON.stringify(ENTRIES.reduceRight<FolderStructure[]>((children, entry) => [{ ...entry, children }], []));
 
 /**
  *  Creates the structure of the README once per day, as with a click on the icon.
@@ -43,7 +54,7 @@ const EXAMPLE  = defined(/```json\r?\n([\s\S]*?)```/.exec(readFileSync("README.m
  *
  *  @returns The folders of all days and the daily notes, without the folder notes.
  *
- *  @issues #11
+ *  @issues #11, #25 (entries of the table)
  */
 async function create(language: string, days: string[]): Promise<{ folders: string[]; notes: string[] }> {
   const app     = new App();
@@ -70,23 +81,32 @@ describe("Running actions/02.14.execute.default.readme.test.ts", () => {
   });
 
   describe("Testing the example of the README", () => {
+    test("the README has a table with the entries of the example (#25)", () => {
+      expect(ENTRIES.map(({ type, template }) => [type, template])).toEqual([
+        [FOLDER, "Templates/Year.md"],
+        [FOLDER, undefined],
+        [FOLDER, undefined],
+        [FILE,   "Templates/Day.md"],
+      ]);
+    });
+
     test("a week in two months has a folder in each of them (#11)", async () => {
       const { folders, notes } = await create("en", ["2026-07-30", "2026-07-31", "2026-08-01", "2026-08-02", "2026-08-03"]);
 
       expect(folders).toEqual([
         "2026",
         "2026/07 - Jul 2026",
-        "2026/07 - Jul 2026/KW 31 (Jul 2026)",
+        "2026/07 - Jul 2026/Week 31 (Jul 2026)",
         "2026/08 - Aug 2026",
-        "2026/08 - Aug 2026/KW 31 (Aug 2026)",
-        "2026/08 - Aug 2026/KW 32 (Aug 2026)",
+        "2026/08 - Aug 2026/Week 31 (Aug 2026)",
+        "2026/08 - Aug 2026/Week 32 (Aug 2026)",
       ]);
       expect(notes).toEqual([
-        "2026/07 - Jul 2026/KW 31 (Jul 2026)/2026-07-30.md",
-        "2026/07 - Jul 2026/KW 31 (Jul 2026)/2026-07-31.md",
-        "2026/08 - Aug 2026/KW 31 (Aug 2026)/2026-08-01.md",
-        "2026/08 - Aug 2026/KW 31 (Aug 2026)/2026-08-02.md",
-        "2026/08 - Aug 2026/KW 32 (Aug 2026)/2026-08-03.md",
+        "2026/07 - Jul 2026/Week 31 (Jul 2026)/2026-07-30.md",
+        "2026/07 - Jul 2026/Week 31 (Jul 2026)/2026-07-31.md",
+        "2026/08 - Aug 2026/Week 31 (Aug 2026)/2026-08-01.md",
+        "2026/08 - Aug 2026/Week 31 (Aug 2026)/2026-08-02.md",
+        "2026/08 - Aug 2026/Week 32 (Aug 2026)/2026-08-03.md",
       ]);
     });
 
@@ -96,11 +116,11 @@ describe("Running actions/02.14.execute.default.readme.test.ts", () => {
       expect(folders).toEqual([
         "2026",
         "2026/12 - Dec 2026",
-        "2026/12 - Dec 2026/KW 53 (Dec 2026)",
+        "2026/12 - Dec 2026/Week 53 (Dec 2026)",
         "2027",
         "2027/01 - Jan 2027",
-        "2027/01 - Jan 2027/KW 53 (Jan 2027)",
-        "2027/01 - Jan 2027/KW 01 (Jan 2027)",
+        "2027/01 - Jan 2027/Week 53 (Jan 2027)",
+        "2027/01 - Jan 2027/Week 01 (Jan 2027)",
       ]);
     });
 
@@ -110,9 +130,9 @@ describe("Running actions/02.14.execute.default.readme.test.ts", () => {
       expect(folders).toEqual([
         "2026",
         "2026/07 - Juli 2026",
-        "2026/07 - Juli 2026/KW 31 (Juli 2026)",
+        "2026/07 - Juli 2026/Week 31 (Juli 2026)",
         "2026/08 - Aug. 2026",
-        "2026/08 - Aug. 2026/KW 31 (Aug. 2026)",
+        "2026/08 - Aug. 2026/Week 31 (Aug. 2026)",
       ]);
     });
   });
