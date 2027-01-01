@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *  - #16 Cover the settings page and the plugin class with tests
  *
  *  © 2024 - 2027, db-developer.
@@ -22,7 +23,8 @@ import      { I18N                     } from "../../lib/bootstrap";
 import        DailyNoteStructurePlugin   from "../../lib/main";
 import      { DEFAULT_SETTINGS         } from "../../lib/settings";
 import      { CALENDARFOLDSVG          } from "../../lib/utils";
-import      { icons                    } from "../__mocks__/obsidian";
+import      { icons,
+              openPage                 } from "../__mocks__/obsidian";
 import type { Plugin                   } from "../__mocks__/obsidian";
 import      { defined,
               invalid                  } from "../helpers";
@@ -69,7 +71,7 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
       const names = () => Array.from(tab.containerEl.querySelectorAll<HTMLElement>(".plugin-settings-subtab-nav-tab"));
       const open  = (index: number) => { defined(names()[index], "the tab").click(); };
 
-      tab.display();
+      openPage(tab);
       expect(names().map(name => name.textContent)).toEqual([I18N("settings.tab.general"), I18N("settings.tab.structure"), I18N("settings.tab.userinterface")]);
       expect(tab.containerEl.querySelector("h2")?.textContent).toBe("Plugin Name");
 
@@ -84,7 +86,7 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
       const { recorded } = await start();
       const tab = defined(recorded.tabs[0], "the settings page");
 
-      tab.display();
+      openPage(tab);
       defined(tab.containerEl.querySelectorAll<HTMLElement>(".plugin-settings-subtab-nav-tab")[1], "the tab").click();
       defined(tab.containerEl.querySelector<HTMLElement>(".dns-root-controls button"), "the button").click();
 

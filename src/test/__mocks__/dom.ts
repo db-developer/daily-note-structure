@@ -115,6 +115,16 @@ export function installDomMethods(): void {
     addClass(this: HTMLElement, name: string) { this.classList.add(name); },
 
     /**
+     *  Removes a class from the element.
+     *
+     *  @param this - The element.
+     *  @param name - The name of the class.
+     *
+     *  @issues #14
+     */
+    removeClass(this: HTMLElement, name: string) { this.classList.remove(name); },
+
+    /**
      *  Shows or hides the element.
      *
      *  @param this - The element.

@@ -7,6 +7,7 @@
  *//*
  *  Issues:
  *  - #2 Raise minAppVersion to 1.8.7
+ *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -16,22 +17,47 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import   manifest      from "../../manifest.json";
-import   packageJson   from "../../package.json";
-import   versions      from "../../versions.json";
+import { readFileSync } from "node:fs";
+import   manifest       from "../../manifest.json";
+import   packageJson    from "../../package.json";
+import   versions       from "../../versions.json";
+import { invalid      } from "./helpers";
+
+/**
+ *  Returns a version as a number, so that versions can be compared.
+ *
+ *  @param version - The version, e.g. `1.8.7` or `>=1.8.7`.
+ *
+ *  @returns The number; a later version has a higher one.
+ *
+ *  @issues #14
+ */
+function toNumber(version: string): number {
+  const [major = 0, minor = 0, patch = 0] = version.replace(">=", "").split(".").map(Number);
+  return major * 1e6 + minor * 1e3 + patch;
+}
+
+// The packages that become part of the plugin.
+const PACKAGES = Object.keys(packageJson.devDependencies).filter(name => name.startsWith("ts-obsidian-"));
 
 describe("Running 00.20.manifest.test.ts", () => {
   test("the manifest has the version of package.json (#2)", () => {
     expect(manifest.version).toBe(packageJson.version);
   });
 
-  test("versions.json has the version and the lowest version of Obsidian (#2)", () => {
-    expect(new Map(Object.entries(versions)).get(manifest.version)).toBe(manifest.minAppVersion);
+  /*
+   *  Between two releases the manifest can require a later version of Obsidian than
+   *  the published version of the plugin, but never an earlier one.
+   */
+  test("versions.json has the version, and the manifest requires no earlier version of Obsidian (#2, #14)", () => {
+    const published = new Map(Object.entries(versions)).get(manifest.version);
+
+    expect(published).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(toNumber(manifest.minAppVersion)).toBeGreaterThanOrEqual(toNumber(String(published)));
   });
 
-  // ts-obsidian-log uses "Notice.messageEl", which Obsidian provides since 1.8.7
-  test("the lowest version of Obsidian is at least 1.8.7 (#2)", () => {
-    const [major = 0, minor = 0, patch = 0] = manifest.minAppVersion.split(".").map(Number);
-    expect(major * 1e6 + minor * 1e3 + patch).toBeGreaterThanOrEqual(1_008_007);
+  test.each(PACKAGES)("the lowest version of Obsidian is enough for %s (#2, #14)", name => {
+    const { peerDependencies } = invalid<{ peerDependencies: { obsidian: string } }>(JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8")));
+    expect(toNumber(manifest.minAppVersion)).toBeGreaterThanOrEqual(toNumber(peerDependencies.obsidian));
   });
 });
