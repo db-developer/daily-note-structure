@@ -10,7 +10,9 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- No changes yet
+- Obsidian 1.8.7 or later is required, before it was 1.6.3. Since 1.4.0 the messages of the
+  plugin use a function that older versions do not have, so they ended in an error there.
+  Older versions of Obsidian keep getting 1.1.0 (#2)
 
 ### Fixed
 
