@@ -12,6 +12,7 @@
  *//*
  *  Issues:
  *  - #15 Rework the settings page
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -27,12 +28,13 @@ import      { App,
               Setting,
               TextComponent,
               TFile,
-              moment,
               normalizePath,
               setIcon         } from "obsidian";
 import      { I18N            } from "../bootstrap";
 import      { checkEntry      } from "../structure/check";
 import type { EntryProblems   } from "../structure/check";
+import      { now,
+              OBSIDIAN        } from "../structure/language";
 import      { addExtension,
               removeExtension } from "../structure/names";
 import      { todaysName      } from "../structure/today";
@@ -83,10 +85,11 @@ export class EntryModal extends Modal {
    *  @param app - The app of Obsidian.
    *  @param entry - The entry to edit; it is not changed.
    *  @param onSave - Gets the changed copy of the entry.
+   *  @param language - The language of the names, as it is stored in the settings.
    *
-   *  @issues #15
+   *  @issues #15, #44 (language)
    */
-  constructor(app: App, entry: FolderStructure, private readonly onSave: (result: FolderStructure) => void) {
+  constructor(app: App, entry: FolderStructure, private readonly onSave: (result: FolderStructure) => void, private readonly language: string = OBSIDIAN) {
     super(app);
     this.isLocked = (entry.type === FOLDER) && !!entry.children?.length;
     this.draft    = { ...entry, namepattern: entry.type === FILE ? removeExtension(entry.namepattern) : entry.namepattern };
@@ -215,7 +218,7 @@ export class EntryModal extends Modal {
     return checkEntry(this.draft, path => {
       const file = this.app.vault.getAbstractFileByPath(path);
       return (file instanceof TFile) && (file.extension === "md");
-    });
+    }, now(this.language));
   }
 
   /**
@@ -278,7 +281,7 @@ export class EntryModal extends Modal {
     for (const [format, text] of PLACEHOLDERS) {
       const chip = chips.createEl("button", { text: `+ ${I18N(text)}` });
 
-      chip.title = `{{${format}}}: ${moment().format(format)}`;
+      chip.title = `{{${format}}}: ${now(this.language).format(format)}`;
       chip.addEventListener("click", () => {
         inputEl.setRangeText(`{{${format}}}`, Number(inputEl.selectionStart), Number(inputEl.selectionEnd), "end");
         inputEl.focus();
@@ -292,7 +295,7 @@ export class EntryModal extends Modal {
       extensionEl.toggle(isFile);
       // the extension is removed when the entry is saved, so typing it is not an error
       inputEl.classList.toggle("dns-warning", isFile && (removeExtension(this.draft.namepattern) !== this.draft.namepattern));
-      todayEl.setText(this.draft.namepattern ? `${I18N("structure.today")}: ${todaysName(this.draft)}` : "");
+      todayEl.setText(this.draft.namepattern ? `${I18N("structure.today")}: ${todaysName(this.draft, now(this.language))}` : "");
     });
     this.addProblem("namepattern", setting, inputEl);
   }

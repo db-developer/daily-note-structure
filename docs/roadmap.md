@@ -32,7 +32,7 @@ The plugin does not:
   note can start with the text of a template, and a folder can get a note with its
   own name.
 - The settings page is available in English and German. The names of months and
-  days follow the language of Obsidian as well.
+  days follow the language of Obsidian.
 - The settings say how the plugin works together with Folder notes, Templater and the
   daily notes of Obsidian. The same text is in [Compatibility](compatibility.md).
 
@@ -44,15 +44,17 @@ planned: they follow when a bug is fixed.
 
 | Version | Kind | Topic | State |
 | --- | --- | --- | --- |
-| 2.1.0 | minor | Language for the names of folders and notes | planned |
+| 2.1.0 | minor | Language for the names of folders and notes | implemented, not released |
 
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
+
+📦 implemented, waiting for the release
 
 <!-- volatile end -->
 
 ### 2.1.0: language for the names
 
-- **The language of the names can be selected.** A new setting defines the
+- 📦 **The language of the names can be selected.** A new setting defines the
   language for the names of months and days and for the weeks of `{{w}}` and
   `{{ww}}`. By default, they still follow the language of Obsidian, and the
   settings say what happens if this language changes

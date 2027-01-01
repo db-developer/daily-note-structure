@@ -10,6 +10,7 @@
  *  - #16 Cover the settings page and the plugin class with tests
  *  - #17 Remove unused code and translate the German comments
  *  - #40 Add a tab for compatibility and show the README offline
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -66,11 +67,16 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
       expect(plugin.settings).toEqual({ ...DEFAULT_SETTINGS, structure: "[]" });
     });
 
-    test("has only one setting, and ignores stored ones of older versions (#17)", async () => {
+    test("has only these settings, and ignores stored ones of older versions (#17, #44)", async () => {
       const { plugin } = await start({ hideClassicDailiesIcon: true, hidePluginsDailiesIcon: true, structure: "[]" });
 
-      expect(DEFAULT_SETTINGS).toEqual({ structure: "" });
+      expect(DEFAULT_SETTINGS).toEqual({ structure: "", language: "obsidian" });
       expect(plugin.settings.structure).toBe("[]");
+    });
+
+    test("uses the language of Obsidian if none is stored, and keeps a stored one (#44)", async () => {
+      expect((await start({ structure: "[]" })).plugin.settings.language).toBe("obsidian");
+      expect((await start({ structure: "[]", language: "de" })).plugin.settings.language).toBe("de");
     });
 
     test("shows a page for every tab, the settings first (#16, #40)", async () => {

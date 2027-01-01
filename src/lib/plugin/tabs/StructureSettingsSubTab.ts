@@ -9,6 +9,7 @@
  *  Issues:
  *  - #12 A changed template is lost if nothing else is changed
  *  - #15 Rework the settings page
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -20,11 +21,17 @@
  */
 import      { ExtraButtonComponent,
               Setting,
+              moment,
               setIcon                          } from "obsidian";
 import type { PluginSettingsRenderContext,
               PluginSettingsSubTab             } from "ts-obsidian-ui-settings";
 import      { I18N                             } from "../../bootstrap";
 import type { DailyNoteStructurePluginSettings } from "../../settings";
+import      { languageName,
+              languageOf,
+              languages,
+              now,
+              OBSIDIAN                         } from "../../structure/language";
 import      { removeExtension                  } from "../../structure/names";
 import      { readStructure                    } from "../../structure/read";
 import      { todaysName                       } from "../../structure/today";
@@ -93,12 +100,12 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
-   *  Shows the tree and the buttons for new entries.
+   *  Shows the language of the names, the tree and the buttons for new entries.
    *
    *  @param context - The element of the tab, the settings and how to save them.
    *  @param structure - The entries.
    *
-   *  @issues #15
+   *  @issues #15, #44 (language)
    */
   private renderStructure(context: Context, structure: FolderStructure[]): void {
     const { containerEl } = context;
@@ -106,18 +113,77 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     containerEl.empty();
     containerEl.createEl("p", { cls: "setting-item-description", text: I18N("structure.intro") });
 
-    const treeEl = containerEl.createDiv({ cls: "dns-tree" });
-    const head   = treeEl.createDiv({ cls: "dns-row dns-head" });
-    head.createDiv({ text: I18N("settings.tab.structure") });
-    head.createDiv({ cls: "dns-today", text: I18N("structure.today") });
-
-    const view = { context, structure, treeEl };
-    this.renderEntries(view, structure, 0);
-    if (!structure.length) treeEl.createDiv({ cls: "dns-row dns-empty", text: I18N("structure.empty") });
+    const languageEl = containerEl.createDiv();
+    const view       = { context, structure, treeEl: containerEl.createDiv({ cls: "dns-tree" }) };
+    this.renderLanguage(view, languageEl);
+    this.renderTree(view);
 
     new Setting(containerEl)
       .addButton(button => { button.setButtonText(I18N("button.add.file")).onClick(() => { this.add(view, structure, FILE); }); })
       .addButton(button => { button.setButtonText(I18N("button.add.folder")).setCta().onClick(() => { this.add(view, structure, FOLDER); }); });
+  }
+
+  /**
+   *  Shows the list with the languages for the names. A selected language is saved at once.
+   *  Then only the tree is shown again, so that the list keeps the focus.
+   *
+   *  @param view - What the rows need.
+   *  @param languageEl - The element for the list.
+   *
+   *  @issues #44
+   */
+  private renderLanguage(view: View, languageEl: HTMLElement): void {
+    const { context } = view;
+    const setting  = new Setting(languageEl).setName(I18N("language.name"));
+    const selected = languageOf(context.settings.language);
+    const options  = languages();
+
+    // a stored language without a name can only be shown by its code
+    if ((selected !== OBSIDIAN) && !options.some(({ code }) => code === selected)) options.push({ code: selected, name: selected });
+
+    /**
+     *  Says what the language is used for, and when new folders get other names.
+     *
+     *  @param language - The selected language.
+     *
+     *  @issues #44
+     */
+    const describe = (language: string): void => {
+      setting.setDesc(`${I18N("language.desc")} ${I18N(language === OBSIDIAN ? "language.hint.obsidian" : "language.hint.selected")}`);
+    };
+
+    setting.addDropdown(dropdown => {
+      dropdown.addOption(OBSIDIAN, `${I18N("language.obsidian")} (${languageName(moment.locale()) ?? moment.locale()})`);
+      for (const { code, name } of options) dropdown.addOption(code, name);
+
+      dropdown.setValue(selected).onChange(language => {
+        context.settings.language = language;
+        save(() => context.saveSettings());
+        describe(language);
+        this.renderTree(view);
+      });
+    });
+    describe(selected);
+  }
+
+  /**
+   *  Shows the entries with the names that they have today. What the tree showed before is
+   *  replaced.
+   *
+   *  @param view - What the rows need.
+   *
+   *  @issues #15, #44 (a method of its own)
+   */
+  private renderTree(view: View): void {
+    const { structure, treeEl } = view;
+
+    treeEl.empty();
+    const head = treeEl.createDiv({ cls: "dns-row dns-head" });
+    head.createDiv({ text: I18N("settings.tab.structure") });
+    head.createDiv({ cls: "dns-today", text: I18N("structure.today") });
+
+    this.renderEntries(view, structure, 0);
+    if (!structure.length) treeEl.createDiv({ cls: "dns-row dns-empty", text: I18N("structure.empty") });
   }
 
   /**
@@ -135,7 +201,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
       const entries = (entry.type === FOLDER) ? (entry.children ?? []) : [];
 
       this.renderName(view, row, entry, depth, entries.length > 0);
-      row.createDiv({ cls: "dns-today", text: todaysName(entry) });
+      row.createDiv({ cls: "dns-today", text: todaysName(entry, now(view.context.settings.language)) });
       this.renderButtons(view, row, entry, siblings, entries.length > 0);
 
       if (!this.collapsed.has(entry)) this.renderEntries(view, entries, depth + 1);
@@ -233,7 +299,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
       new EntryModal(context.plugin.app, entry, result => {
         Object.assign(entry, result);
         this.change(context, structure);
-      }).open();
+      }, context.settings.language).open();
     });
     add("trash-2", I18N(hasEntries ? "entry.remove.blocked" : "entry.remove"), () => {
       siblings.splice(index, 1);
@@ -267,7 +333,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     new EntryModal(context.plugin.app, { type, namepattern: "" }, result => {
       siblings.push(result);
       this.change(context, structure);
-    }).open();
+    }, context.settings.language).open();
   }
 
   /**

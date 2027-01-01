@@ -8,6 +8,7 @@
  *  - #12 A changed template is lost if nothing else is changed
  *  - #15 Rework the settings page
  *  - #18 Add file headers and doc comments to all source files
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -60,19 +61,20 @@ const file = (fields: Partial<FolderStructure> = {}): FolderStructure => ({ type
  *  Opens the dialog.
  *
  *  @param entry - The entry to edit.
+ *  @param language - The language of the names.
  *
  *  @returns The dialog, its elements, and everything it has saved.
  *
  *  @issues #15
  */
-function open(entry: FolderStructure) {
+function open(entry: FolderStructure, language?: string) {
   const app   = new App();
   const saved: FolderStructure[] = [];
 
   app.vault.getMarkdownFiles      = () => [...NOTES];
   app.vault.getAbstractFileByPath = path => NOTES.find(note => note.path === path) ?? (path === "picture.md" ? Object.assign(new TFile(), { extension: "png" }) : null);
 
-  const modal = invalid<EntryModal & Reachable>(new EntryModal(app, entry, result => { saved.push(result); }));
+  const modal = invalid<EntryModal & Reachable>(new EntryModal(app, entry, result => { saved.push(result); }, language));
   modal.open();
 
   const all   = <T extends HTMLElement = HTMLElement>(name: string) => Array.from(modal.contentEl.querySelectorAll<T>(name));
@@ -132,8 +134,24 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
     document.body.replaceChildren();
   });
 
-  describe("Testing the fields", () => {
-    test("shows the entry without extensions, and how to save (#15)", () => {
+  describe("Testing the language of the names", () => {
+    test.each([["de", "Freitag"], ["obsidian", "Friday"], [undefined, "Friday"]])("with %s, the name of today and the placeholders show %s (#44)", (language, expected) => {
+      const { all, get } = open(file({ namepattern: "{{dddd}}" }), language);
+
+      expect(get(".dns-preview").textContent).toBe(`${I18N("structure.today")}: ${expected}.md`);
+      expect(all(".dns-placeholders button").map(el => el.title)).toContain(`{{dddd}}: ${expected}`);
+    });
+
+    test("the name is checked in this language (#44)", () => {
+      const { modal, problems, saved } = open(file({ namepattern: "{{Do}}" }), "sv");
+      modal.closeEl.click();
+
+      expect(saved).toEqual([]);
+      expect(problems()).toContain(I18N("problem.name.characters"));
+    });
+  });
+
+  describe("Testing the fields", () => {    test("shows the entry without extensions, and how to save (#15)", () => {
       const { all, get, name, template } = open(file({ namepattern: "{{YYYY}}.md", template: "Templates/daily.md" }));
 
       expect([name.value, template.value]).toEqual(["{{YYYY}}", "Templates/daily"]);

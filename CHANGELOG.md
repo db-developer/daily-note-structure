@@ -30,6 +30,19 @@ All notable changes to this project will be documented in this file.
 
 - No security fixes yet
 
+## [2.1.0] - \<date\>
+
+### Added
+
+- Settings page: the language of the names can be selected. It applies to the names of months
+  and days and to the weeks of `{{w}}` and `{{ww}}`. By default, they follow the language of
+  Obsidian, as before (#44)
+
+### Fixed
+
+- All names that a click creates are for the same time. Before, a click at midnight could mix
+  the names of two days (#44)
+
 ## [2.0.1] - 2027-01-01
 
 ### Changed

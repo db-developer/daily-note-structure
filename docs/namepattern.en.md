@@ -17,6 +17,8 @@ It consists of arbitrary characters and **patterns** enclosed in **double curly 
 - **No inline combinations** are allowed:
   - ❌ Invalid: `{{YYYY-MM-DD}}`
   - ✅ Valid: `{{YYYY}}-{{MM}}-{{DD}}`
+- The names of months and days, and the weeks of `{{w}}` and `{{ww}}`, follow the setting
+  **Language of the names**.
 
 ### File name and extension semantics
 

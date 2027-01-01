@@ -15,6 +15,7 @@
  *  - #18 Add file headers and doc comments to all source files
  *  - #25 Restructure the README
  *  - #40 Add a tab for compatibility and show the README offline
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -53,6 +54,11 @@ export const de: I18NResource<I18NKeyMap> = {
   "structure.today": "Heute",
   "structure.empty": "Noch keine Einträge",
   "structure.damaged": "Die gespeicherte Struktur ist beschädigt und kann nicht angezeigt werden. Kopiere den Text, wenn du ihn noch brauchst, bevor du sie zurücksetzt.",
+  "language.name": "Sprache der Namen",
+  "language.desc": "Gilt für die Namen von Monaten und Tagen und für die Wochen {{w}} und {{ww}}.",
+  "language.obsidian": "Wie Obsidian",
+  "language.hint.obsidian": "Wenn du die Sprache von Obsidian änderst, bekommen neue Ordner und Notizen Namen in der neuen Sprache und entstehen neben den vorhandenen.",
+  "language.hint.selected": "Wenn du hier eine andere Sprache auswählst, bekommen neue Ordner und Notizen Namen in der neuen Sprache und entstehen neben den vorhandenen.",
   "button.add.file": "Datei hinzufügen",
   "button.add.folder": "Ordner hinzufügen",
   "button.reset": "Struktur zurücksetzen",

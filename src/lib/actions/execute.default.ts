@@ -17,6 +17,7 @@
  *  - #15 Rework the settings page
  *  - #18 Add file headers and doc comments to all source files
  *  - #34 Show a notice if a file or a folder cannot be created
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -40,6 +41,7 @@ import { STRINGS,
          SpecialWeekKey,
          SPECIALWEEKMAP                   } from "./constants";
 import { DailyNoteStructurePluginSettings } from "../settings";
+import { now                              } from "../structure/language";
 import { addExtension                     } from "../structure/names";
 import { FILE,
          FOLDER,
@@ -288,17 +290,19 @@ export async function createFileData(
  *  @param app - The app of Obsidian.
  *  @param parents - The names of the folders around it, beginning at the root of the vault.
  *  @param node - The entry of the file.
+ *  @param amoment - The date for the name, in its language; the current time by default.
  *
  *  @returns The new or the existing file; `undefined` if it cannot be created.
  *
- *  @issues initial implementation, #15 (extension), #34 (notice)
+ *  @issues initial implementation, #15 (extension), #34 (notice), #44 (date)
  */
 export async function createFile(
   app: App,
   parents: readonly string[],
-  node: FolderStructure
+  node: FolderStructure,
+  amoment: moment.Moment = moment()
 ): Promise<TFile | undefined> {
-  const filename = addExtension(resolve(node.namepattern));
+  const filename = addExtension(resolve(node.namepattern, amoment));
   const template = await createFileData(app, node);
 
   try {
@@ -317,17 +321,19 @@ export async function createFile(
  *  @param app - The app of Obsidian.
  *  @param parents - The names of the folders around it, beginning at the root of the vault.
  *  @param node - The entry of the folder.
+ *  @param amoment - The date for the names, in their language; the current time by default.
  *
  *  @returns A promise that is fulfilled when everything is created.
  *
- *  @issues initial implementation, #34 (notice)
+ *  @issues initial implementation, #34 (notice), #44 (date)
  */
 export async function createFolder(
   app: App,
   parents: readonly string[],
-  node: FolderStructure
+  node: FolderStructure,
+  amoment: moment.Moment = moment()
 ): Promise<void> {
-  const foldername = resolve(node.namepattern);
+  const foldername = resolve(node.namepattern, amoment);
 
   let newparents: string[];
   try {
@@ -338,11 +344,11 @@ export async function createFolder(
   }
 
   if (node.template) {
-    await createFile(app, newparents, createFolderStructure(node));
+    await createFile(app, newparents, createFolderStructure(node), amoment);
   }
 
   if (node.children) {
-    await build(app, newparents, node.children);
+    await build(app, newparents, node.children, amoment);
   }
 }
 
@@ -353,21 +359,23 @@ export async function createFolder(
  *  @param app - The app of Obsidian.
  *  @param parents - The names of the folders around it, beginning at the root of the vault.
  *  @param structure - The entries.
+ *  @param amoment - The date for the names, in their language; the current time by default.
  *
  *  @returns A promise that is fulfilled when everything is created.
  *
- *  @issues initial implementation, #4 (level of the notice)
+ *  @issues initial implementation, #4 (level of the notice), #44 (date)
  */
 export async function build(
   app: App,
   parents: readonly string[],
-  structure: FolderStructure[]
+  structure: FolderStructure[],
+  amoment: moment.Moment = moment()
 ): Promise<void> {
   for (const node of structure) {
     if (node.type === FILE) {
-      await createFile(app, parents, node);
+      await createFile(app, parents, node, amoment);
     } else if (node.type === FOLDER) {
-      await createFolder(app, parents, node);
+      await createFolder(app, parents, node, amoment);
     } else {
       log.notice(
         `${I18N("error.settings.structure.unknown.type")} '${String(node.type)}'`,
@@ -422,14 +430,15 @@ export function parseStructure(
 
 /**
  *  Creates all files and folders of the structure in the settings that do not exist yet,
- *  with names for today. This is what a click on the icon in the ribbon does.
+ *  with names for today in the selected language. This is what a click on the icon in the
+ *  ribbon does. All names get the same time, even if the day ends meanwhile.
  *
  *  @param app - The app of Obsidian.
  *  @param settings - The settings of the plugin.
  *
  *  @returns A promise that is fulfilled when everything is created.
  *
- *  @issues none (initial implementation)
+ *  @issues initial implementation, #44 (language)
  */
 export async function executeDefault(
   app: App,
@@ -440,5 +449,5 @@ export async function executeDefault(
     return;
   }
 
-  await build(app, [], structure);
+  await build(app, [], structure, now(settings.language));
 }
