@@ -1,6 +1,23 @@
-// src/test/02.05.execute.default.createFolderImpl.test.ts
-
-// imports <for the tests>
+/**
+ *  src/test/actions/02.05.execute.default.createFolderImpl.test.ts: ts-notes-daily-note-structure
+ *
+ *  A folder is created only if it does not exist.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #17 Remove unused code and translate the German comments
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path               from "path";
 import { fileURLToPath    } from "url";
 import { App,
@@ -9,10 +26,6 @@ import { App,
 import { createFolderImpl } from "../../lib/actions/execute.default";
 import { stub             } from "../helpers";
 
-/**
- * Tests for createFolderImpl()
- * Ensures folders are created or returned correctly.
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   describe("Testing createFolderImpl", () => {

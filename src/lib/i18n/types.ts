@@ -1,21 +1,31 @@
+/**
+ *  src/lib/i18n/types.ts: ts-notes-daily-note-structure
+ *
+ *  The keys of the texts. Every language has to have a text for each of them.
+ *
+ *  @module ts-notes-daily-note-structure/i18n/types
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #13 The first click after the installation shows an error
+ *  - #15 Rework the settings page
+ *  - #17 Remove unused code and translate the German comments
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import "ts-obsidian-i18n";
 
 /**
- * Compile-time registry of all valid i18n translation keys.
- *
- * This object lists **all translation keys** used in the plugin.
- * The values are markers (`true`) and have **no runtime meaning**.
- *
- * It is primarily used for:
- * 1. Deriving the TypeScript type `I18NKeyMap` via `typeof I18NKeys`.
- * 2. Ensuring that all i18n resources provide a translation for each key.
- *
- * Example usage:
- * ```ts
- * import type { I18NKeyMap } from './types';
- *
- * type Key = keyof I18NKeyMap; // "error.fail.create.file" | "header.ribbons.and.buttons" | ...
- * ```
+ *  The keys of all texts. Only the keys count; the values are never used.
  */
 export const I18NKeys = {
   "error.fail.create.file": true,
@@ -80,38 +90,13 @@ export const I18NKeys = {
   "tooltip.create.daily.note.structure": true
 } as const;
 
-/**
- * TypeScript type representing all valid i18n translation keys.
- *
- * This type is derived from `I18NKeys` and includes **exactly the same keys**.
- * It is used for compile-time type checking, ensuring that:
- * - all language resources provide translations for every key, and
- * - only valid keys can be passed to translation functions.
- *
- * Example usage:
- * ```ts
- * import type { I18NKeyMap } from './types';
- * type Key = keyof I18NKeyMap; // "error.fail.create.file" | "header.ribbons.and.buttons" | ...
- * ```
- */
+// The keys of all texts, in the form `ts-obsidian-i18n` expects.
 export type I18NKeyMap = typeof I18NKeys;
 
 /**
- * Module augmentation for `ts-obsidian-i18n` to register the plugin's translation keys.
- *
- * This declares that the external module now includes the `I18NKeyMap` type,
- * which corresponds to all keys defined in `I18NKeys`.
- * It enables TypeScript to enforce key-safety when using i18n functions
- * provided by `ts-obsidian-i18n`.
- *
- * Example usage:
- * ```ts
- * import type { I18NKey, I18NResourcesByLang } from 'ts-obsidian-i18n';
- *
- * const key: I18NKey<I18NKeyMap> = "error.fail.create.file"; // ✅ allowed
- * const wrong: I18NKey<I18NKeyMap> = "not.a.key";            // ❌ TypeScript error
- * ```
+ *  Tells `ts-obsidian-i18n` the keys, so that TypeScript reports an unknown key.
  */
 declare module "ts-obsidian-i18n" {
+  // The keys of all texts.
   type I18NKeyMap = typeof I18NKeys;
 }

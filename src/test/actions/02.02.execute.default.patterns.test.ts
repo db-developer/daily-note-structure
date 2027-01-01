@@ -1,31 +1,27 @@
-// imports <for the tests>
+/**
+ *  src/test/actions/02.02.execute.default.patterns.test.ts: ts-notes-daily-note-structure
+ *
+ *  All patterns in a name are found: none, one, several, and the same one several times, in
+ *  their order. Whether a pattern is known is not checked here.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path            from "path";
 import { fileURLToPath } from "url";
 import { patterns      } from "../../lib/actions/execute.default";
 
-/**
- * Test suite for extracting all {{format}} patterns from a namepattern string.
- *
- * This suite verifies:
- * - that the function is exported and callable
- * - correct handling of strings without any patterns
- * - detection of a single {{format}} pattern
- * - detection of multiple different patterns in correct left-to-right order
- * - detection of repeated identical patterns without collapsing or deduplication
- * - full coverage and ordering guarantees in complex mixed strings
- *
- * Design assumptions validated by these tests:
- * - every syntactic occurrence of {{...}} must be detected independently
- * - pattern extraction must be lossless and preserve positional order
- *
- * Explicitly not tested here:
- * - semantic validity of the extracted format keys
- * - resolution of patterns via moment.js or custom logic
- * - interaction with resolve(), resolved(), or any filesystem-related behavior
- *
- * The tests are pure black-box tests and intentionally avoid side effects,
- * external dependencies, or temporal state.
- */
 describe( `Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   describe("Testing patterns", () => {

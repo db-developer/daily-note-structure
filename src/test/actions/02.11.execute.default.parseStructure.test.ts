@@ -1,5 +1,23 @@
-// src/test/02.11.execute.default.parseStructure.test.ts
-
+/**
+ *  src/test/actions/02.11.execute.default.parseStructure.test.ts: ts-notes-daily-note-structure
+ *
+ *  The structure is read from the settings. Text that is no JSON or no list gives an empty
+ *  structure.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path            from "path";
 import { fileURLToPath } from "url";
 import { vi,
@@ -7,13 +25,6 @@ import { vi,
          afterEach     } from "vitest";
 import * as Execute from "../../lib/actions/execute.default";
 
-/**
- * Tests for parseStructure
- * Focus is on:
- *  - Correctly parsing valid JSON strings
- *  - Returning empty array on invalid JSON
- *  - Returning empty array if parsed object is not an array
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   beforeEach(() => {
@@ -47,7 +58,8 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     });
 
     test("should return empty array if parsed object is not an array", () => {
-      const json = '{"namepattern":"file1.md","type":"FILE"}'; // Object instead of array
+      // an entry without the list around it
+      const json = '{"namepattern":"file1.md","type":"FILE"}';
       const result = Execute.parseStructure(json);
       expect(result).toEqual([]);
     });

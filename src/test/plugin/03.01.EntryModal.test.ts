@@ -7,6 +7,7 @@
  *  Issues:
  *  - #12 A changed template is lost if nothing else is changed
  *  - #15 Rework the settings page
+ *  - #18 Add file headers and doc comments to all source files
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -44,7 +45,15 @@ interface Reachable { isOpen: boolean; bgEl: HTMLElement; closeEl: HTMLElement }
 // The parts of the suggestions that Obsidian calls.
 interface Suggestions { getSuggestions(query: string): TFile[]; isClosed: boolean }
 
-// A file without a problem.
+/**
+ *  Returns the entry of a file without a problem.
+ *
+ *  @param fields - The fields that differ.
+ *
+ *  @returns The entry.
+ *
+ *  @issues #15
+ */
 const file = (fields: Partial<FolderStructure> = {}): FolderStructure => ({ type: "file", namepattern: "note", ...fields });
 
 /**

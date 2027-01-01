@@ -1,3 +1,24 @@
+/**
+ *  src/test/__setup__/globals.ts: ts-notes-daily-note-structure
+ *
+ *  Runs before the tests: gives the names their values that Rollup replaces in the plugin.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #16 Cover the settings page and the plugin class
+ *  - #17 Remove unused code and translate the German comments
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 // Rollup replaces these names in the bundle; the tests get them from here.
 Object.assign(globalThis, {
   __PLUGIN_NAME__:                           "Plugin Name",

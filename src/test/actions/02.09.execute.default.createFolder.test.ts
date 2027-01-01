@@ -1,5 +1,24 @@
-// src/test/02.09.execute.default.createFolder.test.ts
-
+/**
+ *  src/test/actions/02.09.execute.default.createFolder.test.ts: ts-notes-daily-note-structure
+ *
+ *  The folder of an entry is created unless it exists, with its name for today, its note and
+ *  everything inside.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #17 Remove unused code and translate the German comments
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path              from "path";
 import { fileURLToPath   } from "url";
 import { App,
@@ -13,10 +32,9 @@ import { FOLDER,
 import { stub            } from "../helpers";
 import * as Execute from "../../lib/actions/execute.default";
 
-// ------------------------
-// Mock ts-obsidian-log; Vitest runs this before the imports
-// ------------------------
+// The notices that the code under test shows.
 const noticeMock = vi.fn();
+// Vitest runs this before the imports.
 vi.mock("ts-obsidian-log", () => ({
   Log: {
     init: () => ({
@@ -28,15 +46,6 @@ vi.mock("ts-obsidian-log", () => ({
   },
 }));
 
-/**
- * Tests for createFolder
- * Focus is on:
- *  - Folder creation
- *  - Handling existing folders
- *  - Creating optional folder note (template file)
- *  - Recursively creating children folders
- *  - Proper namepattern resolution
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   beforeEach(() => {

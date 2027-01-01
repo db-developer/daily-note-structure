@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #6 Build with Grunt and add scripts to clean and deploy
+ *  - #18 Add file headers and doc comments to all source files
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -16,8 +17,9 @@
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 
-// An image, e.g. ![text](address), and the same image with a link around it.
+// An image, e.g. ![text](address).
 const IMAGE  = /!\[[^\]]*\]\([^)]*\)/.source;
+// The same image with a link around it.
 const LINKED = `\\[${ IMAGE }\\]\\([^)]*\\)`;
 
 /*

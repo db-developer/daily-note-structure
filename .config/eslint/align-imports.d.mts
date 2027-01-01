@@ -8,6 +8,7 @@
  *//*
  *  Issues:
  *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -83,4 +84,5 @@ export declare const alignImportsRule: Rule.RuleModule;
 
 // The plugin with the rule `align-imports`.
 declare const plugin: ESLint.Plugin;
+// ESLint gets the plugin as the default export.
 export default plugin;

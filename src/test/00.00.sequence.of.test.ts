@@ -1,4 +1,33 @@
-// ensure tests will be run in the right order
+/**
+ *  src/test/00.00.sequence.of.test.ts: ts-notes-daily-note-structure
+ *
+ *  Runs all tests in their order: first the tools and the test environment, then the plugin
+ *  from its smallest parts to the settings page. A new test has to be added here.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #2 Raise minAppVersion to 1.8.7
+ *  - #3 Upgrade ts-obsidian-log to ^2.0.0 and remove error casts
+ *  - #5 Enforce 100 % coverage thresholds in the Vitest configuration
+ *  - #6 Build with Grunt and add scripts to clean and deploy
+ *  - #8 Add ESLint and a type check
+ *  - #11 The example of the README creates a wrong folder at the turn of a month
+ *  - #12 A changed template is lost if nothing else is changed
+ *  - #13 The first click after the installation shows an error
+ *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
+ *  - #15 Rework the settings page
+ *  - #16 Cover the settings page and the plugin class
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import "./@config/eslint/00.05.align-imports.test";
 import "./@config/rollup/00.05.markdown.test";
 import "./00.10.mocktest.for.moment.test";

@@ -1,13 +1,33 @@
 /**
- *  String constants for reuse.
+ *  src/lib/actions/constants.ts: ts-notes-daily-note-structure
+ *
+ *  The patterns that can be used in names, and texts for paths.
+ *
+ *  @module ts-notes-daily-note-structure/actions/constants
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+// Texts for paths: the separator, and the extension of a note.
 export const STRINGS: {[ key: string ]: string } = {
   FSLASH:   "/",
   MDSUFFIX: ".md"
 } as const;
 
-/**
- *  A listing of format options available by moment.js
+/*
+ *  The formats of Moment.js that can be used as a pattern, e.g. `YYYY` as `{{YYYY}}`.
+ *  Related formats stand in one line.
  */
 export const FORMATKEYS = [
   "M", "Mo", "MM", "MMM",         "MMMM",
@@ -36,30 +56,10 @@ export const FORMATKEYS = [
   "X"
 ];
 
-/**
- * Mapping of special weekly format keys to their corresponding Moment.js
- * format strings.
- *
- * This object is the single source of truth for all supported
- * "special week" placeholders (e.g. {{MOW}}, {{MMMOW}}).
- *
- * Typing rationale:
- * - Declared as a `const` object with `as const` to preserve literal key
- *   and value types.
- * - `keyof typeof SPECIALWEEKMAP` is used to derive the `SpecialWeekKey`
- *   union type, ensuring at compile time that every supported key has
- *   a corresponding format entry.
- * - No index signature (`{ [key: string]: string }`) is used on purpose,
- *   as it would erase literal key information and break the completeness
- *   guarantee.
- *
- * Any change to this map automatically propagates to:
- * - the `SpecialWeekKey` type
- * - the `SPECIALWEEKKEYS` list
- * - all consumers relying on these keys
- *
- * This design makes missing or mismatched special week formats
- * impossible at compile time.
+/*
+ *  The patterns for the month in which the week begins, e.g. `{{MMOW}}`, and the format of
+ *  Moment.js for each of them. Type and list of these patterns are derived from here, so a
+ *  new one is added only here. `as const` keeps the keys for the type.
  */
 export const SPECIALWEEKMAP = {
   MOW:    "M",
@@ -69,35 +69,9 @@ export const SPECIALWEEKMAP = {
   MMMMOW: "MMMM"
 } as const;
 
-/**
- * Union type of all supported special week format keys.
- *
- * This type is derived directly from {@link SPECIALWEEKMAP} using
- * `keyof typeof`, making the map the single source of truth.
- *
- * As a result:
- * - Only keys that actually exist in `SPECIALWEEKMAP` are allowed.
- * - Adding or removing entries in the map automatically updates this type.
- * - Mismatches between declared keys and available formats are impossible
- *   at compile time.
- */
-
+// A pattern for the month in which the week begins, without its braces.
 export type SpecialWeekKey = keyof typeof SPECIALWEEKMAP;
 
-/**
- * Runtime list of all supported special week format keys.
- *
- * This array is derived from {@link SPECIALWEEKMAP} and therefore always
- * reflects its current set of keys.
- *
- * Typing notes:
- * - The array is typed as `SpecialWeekKey[]` to restrict its elements to
- *   valid keys of `SPECIALWEEKMAP`.
- * - The type assertion is required because `Object.keys()` returns `string[]`
- *   and cannot preserve literal key types.
- *
- * This constant is intended for runtime checks (e.g. `includes()`) while
- * keeping compile-time guarantees in sync with the underlying map.
- */
+// All patterns for the month in which the week begins, without their braces.
 // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Object.keys() returns string[]
 export const SPECIALWEEKKEYS = Object.keys( SPECIALWEEKMAP ) as SpecialWeekKey[];
