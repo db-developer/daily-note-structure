@@ -7,6 +7,7 @@
  *//*
  *  Issues:
  *  - #12 A changed template is lost if nothing else is changed
+ *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *

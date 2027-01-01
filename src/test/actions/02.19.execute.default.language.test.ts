@@ -109,6 +109,7 @@ describe("Running actions/02.19.execute.default.language.test.ts", () => {
 
     test("checkEntry finds a character that only one language adds (#44)", () => {
       vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-08-01T12:00:00") });
+      // The problems of a name that only contains the day, in a language.
       const check = (language: string) => checkEntry({ type: "file", namepattern: "{{Do}}" }, () => true, now(language));
 
       expect(check("en")).toEqual({});

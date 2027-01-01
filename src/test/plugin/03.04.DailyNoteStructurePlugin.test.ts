@@ -5,6 +5,7 @@
  *
  *//*
  *  Issues:
+ *  - #13 The first click after the installation shows an error
  *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
@@ -84,7 +85,9 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
     test("shows a page for every tab, the settings first (#16, #40)", async () => {
       const { recorded } = await start();
       const tab   = defined(recorded.tabs[0], "the settings page");
+      // The elements with the names of the tabs.
       const names = () => Array.from(tab.containerEl.querySelectorAll<HTMLElement>(".plugin-settings-subtab-nav-tab"));
+      // Opens a tab by its position.
       const open  = (index: number) => { defined(names()[index], "the tab").click(); };
 
       openPage(tab);

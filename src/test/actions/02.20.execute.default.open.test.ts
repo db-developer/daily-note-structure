@@ -59,6 +59,7 @@ function createApp(open: (string | null)[] = [], existing: string[] = []) {
 
   const openFile = vi.fn(async (note: TFile) => { steps.push(`open ${note.path}`); });
   const leaves   = open.map((path, index) => ({ name: `tab ${index}`, getViewState: () => ({ type: "markdown", state: path ? { file: path } : undefined }) }));
+  // The name by which the steps mention a tab.
   const nameOf   = (leaf: unknown) => invalid<{ name: string }>(leaf).name;
 
   Object.assign(app.vault, {

@@ -18,6 +18,8 @@
  *  - #18 Add file headers and doc comments to all source files
  *  - #34 Show a notice if a file or a folder cannot be created
  *  - #44 Select the language for the names of folders and notes
+ *  - #57 Select the daily note of the structure
+ *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #66 Open the daily note after a click on the icon
  *
  *  © 2024 - 2027, db-developer.

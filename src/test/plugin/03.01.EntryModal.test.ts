@@ -7,6 +7,7 @@
  *  Issues:
  *  - #12 A changed template is lost if nothing else is changed
  *  - #15 Rework the settings page
+ *  - #16 Cover the settings page and the plugin class with tests
  *  - #18 Add file headers and doc comments to all source files
  *  - #44 Select the language for the names of folders and notes
  *  - #61 Use the template folder of Templater or Obsidian
@@ -93,8 +94,11 @@ function open(entry: FolderStructure, language?: string, sources: TemplateSource
   const modal = invalid<EntryModal & Reachable>(new EntryModal(app, entry, result => { saved.push(result); }, language));
   modal.open();
 
+  // All elements of the dialog that match a selector.
   const all   = <T extends HTMLElement = HTMLElement>(name: string) => Array.from(modal.contentEl.querySelectorAll<T>(name));
+  // One of these elements, the first one by default; it has to exist.
   const get   = <T extends HTMLElement = HTMLElement>(name: string, index = 0) => defined(all<T>(name)[index], `${name} ${index}`);
+  // The input of a setting by the key of its name.
   const field = (key: "field.name.name" | "field.template.name") => get<HTMLInputElement>(`[data-name='${I18N(key)}'] input`);
 
   return {
@@ -208,6 +212,7 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
 
     test.each(["a.md", "a.MD", " a.md "])("marks the extension in %j while it is typed, but only for a file (#15)", text => {
       const { get, name } = open(file());
+      // Whether the field for the name is marked.
       const isMarked = () => name.classList.contains("dns-warning");
       expect(isMarked()).toBe(false);
 
@@ -226,6 +231,7 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
 
     test("turns a file into a folder (#15)", () => {
       const { all, get, modal, saved } = open(file());
+      // The description of the field for the template.
       const descriptions = () => get(`[data-name='${I18N("field.template.name")}']`).dataset["desc"];
       expect(descriptions()).toBe(I18N("field.template.desc.file"));
 
@@ -384,6 +390,7 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
   describe("Testing the suggestions for the template", () => {
     test("finds notes by name and folder, first those that begin with the text (#15)", () => {
       const { suggest } = open(file());
+      // The paths that are suggested for a text.
       const paths = (query: string) => suggest.getSuggestions(query).map(({ path }) => path);
 
       expect(paths(" DAI ")).toEqual(["Templates/daily.md", "Templates/daily short.md", "Templates/My daily.md"]);
