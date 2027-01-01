@@ -20,6 +20,7 @@
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
  *  - #65 Say in the settings if Templater ignores new notes
+ *  - #66 Open the daily note after a click on the icon
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -47,6 +48,7 @@ export const de: I18NResource<I18NKeyMap> = {
   "error.fail.create.file.content": "Eine Datei wurde ohne Inhalt erstellt.",
   "error.fail.create.folder": "Der folgende Ordner konnte nicht erzeugt werden:",
   "error.fail.parse.settings.structure": "Das Parsen der in den Plugin-Settings festgelegten Struktur schlug fehl.",
+  "error.fail.open.file": "Die folgende Datei konnte nicht geöffnet werden:",
   "error.missing.template.file": "Das folgende Template fehlt:",
   "error.settings.structure.unknown.type": "Die Eigenschaft 'structure' in den Plugin-Einstellungen enthält einen unbekannten 'type'.",
   "error.settings.structure.must.be.array": "Die Eigenschaft 'structure' in den Plugin-Einstellungen muss ein Array enthalten.",

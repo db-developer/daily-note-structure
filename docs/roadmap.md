@@ -73,6 +73,9 @@ planned: they follow when a bug is fixed.
 - 📦 **The settings say if Templater ignores new notes.** Then the commands of a template
   would stay in the note as text. An update of Templater can switch off the option for it
   ([#65](https://github.com/db-developer/ts-notes-daily-note-structure/issues/65)).
+- 📦 **A click on the icon opens the daily note.** This applies to the note that is selected in
+  the settings. Without a selection, the click only creates the structure, as before
+  ([#66](https://github.com/db-developer/ts-notes-daily-note-structure/issues/66)).
 
 ## Known limits
 

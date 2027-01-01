@@ -1,8 +1,8 @@
 /**
  *  src/lib/actions/execute.default.ts: ts-notes-daily-note-structure
  *
- *  Creates the files and folders of the structure in the settings. Only what is missing is
- *  created; existing files and folders are never changed.
+ *  Creates the files and folders of the structure in the settings, and opens the daily note.
+ *  Only what is missing is created; existing files and folders are never changed.
  *
  *  @module ts-notes-daily-note-structure/actions/execute.default
  *
@@ -18,6 +18,7 @@
  *  - #18 Add file headers and doc comments to all source files
  *  - #34 Show a notice if a file or a folder cannot be created
  *  - #44 Select the language for the names of folders and notes
+ *  - #66 Open the daily note after a click on the icon
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -41,6 +42,7 @@ import { STRINGS,
          SpecialWeekKey,
          SPECIALWEEKMAP                   } from "./constants";
 import { DailyNoteStructurePluginSettings } from "../settings";
+import { findDaily                        } from "../structure/daily";
 import { now                              } from "../structure/language";
 import { addExtension                     } from "../structure/names";
 import { FILE,
@@ -429,16 +431,79 @@ export function parseStructure(
 }
 
 /**
+ *  Returns the path that the daily note has today, as the names of its folders and its own.
+ *
+ *  @param structure - The entries.
+ *  @param amoment - The date for the names, in their language; the current time by default.
+ *
+ *  @returns The names from the outside to the inside, the one of the note with its
+ *    extension; an empty list if no daily note is selected.
+ *  @throws TypeError if the structure is missing.
+ *
+ *  @issues #57, #59 (folder notes), #66 (a function of its own)
+ */
+export function dailyPath(
+  structure: FolderStructure[],
+  amoment: moment.Moment = moment()
+): string[] {
+  const entries = findDaily(structure);
+  const names = entries.map(({ type, namepattern }) => {
+    const name = resolve(namepattern, amoment);
+    return type === FILE ? addExtension(name) : name;
+  });
+
+  // the note of a folder is in the folder and has its name
+  if (entries.at(-1)?.type === FOLDER) {
+    names.push(String(names.at(-1)) + STRINGS.MDSUFFIX);
+  }
+  return names;
+}
+
+/**
+ *  Opens a note and gives it the focus. If it is open already, its tab becomes active,
+ *  otherwise it opens in the current tab, or in a new one if that one is pinned. If the note
+ *  cannot be opened, a notice says so.
+ *
+ *  @param app - The app of Obsidian.
+ *  @param file - The note.
+ *
+ *  @returns A promise that is fulfilled when the note is open.
+ *
+ *  @issues #66
+ */
+async function openNote(
+  app: App,
+  file: TFile
+): Promise<void> {
+  const { workspace } = app;
+
+  try {
+    // a tab in the background may not be loaded yet, so only its state names the file
+    let leaf = workspace.getLeavesOfType("markdown").find(tab => tab.getViewState().state?.["file"] === file.path);
+
+    if (!leaf) {
+      leaf = workspace.getLeaf(false);
+      await leaf.openFile(file);
+    }
+    await workspace.revealLeaf(leaf);
+    workspace.setActiveLeaf(leaf, { focus: true });
+  } catch (error) {
+    log.notice(`${I18N("error.fail.open.file")} '${file.path}'`, error ?? NoticeLevels.ERROR);
+  }
+}
+
+/**
  *  Creates all files and folders of the structure in the settings that do not exist yet,
- *  with names for today in the selected language. This is what a click on the icon in the
- *  ribbon does. All names get the same time, even if the day ends meanwhile.
+ *  with names for today in the selected language, and then opens the daily note, if one is
+ *  selected. This is what a click on the icon in the ribbon does. All names get the same
+ *  time, even if the day ends meanwhile.
  *
  *  @param app - The app of Obsidian.
  *  @param settings - The settings of the plugin.
  *
- *  @returns A promise that is fulfilled when everything is created.
+ *  @returns A promise that is fulfilled when everything is created and the note is open.
  *
- *  @issues initial implementation, #44 (language)
+ *  @issues initial implementation, #44 (language), #66 (daily note)
  */
 export async function executeDefault(
   app: App,
@@ -449,5 +514,12 @@ export async function executeDefault(
     return;
   }
 
-  await build(app, [], structure, now(settings.language));
+  const amoment = now(settings.language);
+  await build(app, [], structure, amoment);
+
+  // without a selection, or if the note could not be created, there is nothing to open
+  const file = app.vault.getFileByPath(normalizePath(dailyPath(structure, amoment).join(STRINGS.FSLASH)));
+  if (file) {
+    await openNote(app, file);
+  }
 }

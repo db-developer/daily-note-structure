@@ -14,6 +14,7 @@
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
  *  - #65 Say in the settings if Templater ignores new notes
+ *  - #66 Open the daily note after a click on the icon
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -30,10 +31,10 @@ import      { ExtraButtonComponent,
               setTooltip                       } from "obsidian";
 import type { PluginSettingsRenderContext,
               PluginSettingsSubTab             } from "ts-obsidian-ui-settings";
+import      { dailyPath                        } from "../../actions/execute.default";
 import      { I18N                             } from "../../bootstrap";
 import type { DailyNoteStructurePluginSettings } from "../../settings";
 import      { canBeDaily,
-              findDaily,
               selectDaily                      } from "../../structure/daily";
 import      { languageName,
               languageOf,
@@ -219,12 +220,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
    */
   private renderDaily(view: View): void {
     const { context, structure, dailyEl } = view;
-    const amoment = now(context.settings.language);
-    const entries = findDaily(structure);
-    const names   = entries.map(entry => todaysName(entry, amoment));
-
-    // the note of a folder is in the folder and has its name
-    if (entries.at(-1)?.type === FOLDER) names.push(`${String(names.at(-1))}.md`);
+    const names = dailyPath(structure, now(context.settings.language));
 
     dailyEl.empty();
     const setting = new Setting(dailyEl).setName(I18N("daily.name")).setDesc(names.join(" / ") || I18N("daily.missing"));

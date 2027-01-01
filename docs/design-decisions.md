@@ -400,9 +400,9 @@ a note by itself.
 Stored at the entry, the selection follows it when it is moved or gets another name.
 
 **Consequences:** After an update, nothing is selected, and the settings say so. A click on the
-icon creates the whole structure, with or without a selection. The daily note of the core
-plugin is not read or changed. If a damaged structure contains several selections, the first
-one counts.
+icon creates the whole structure, with or without a selection, and then opens the selected
+note. Without a selection, it opens nothing. The daily note of the core plugin is not read or
+changed. If a damaged structure contains several selections, the first one counts.
 
 ### An entry that fails does not stop the others
 
