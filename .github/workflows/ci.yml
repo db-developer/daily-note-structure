@@ -1,8 +1,8 @@
 # CI workflow.
 # Runs on every push and pull request to master, and by hand
 # (workflow_dispatch). It installs the dependencies and runs lint, type
-# check, tests with coverage and build, and uploads the coverage report to
-# Codecov. It never publishes anything.
+# check, tests with coverage (100 % thresholds) and build, and uploads the
+# coverage report to Codecov. It never publishes anything.
 
 name: CI
 

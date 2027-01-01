@@ -17,7 +17,9 @@ import { FILE,
 
 
 /* configure moment *//* TODO! */
-moment.locale(I18NService.language || /* istanbul ignore next */ undefined);
+// the language is missing only before "../bootstrap" is loaded, so "undefined" cannot be reached
+/* v8 ignore next -- @preserve */
+moment.locale(I18NService.language || undefined);
 
 /* configure Log */
 const log = Log.init();
@@ -410,7 +412,6 @@ export async function createFileData(
   }
 
   const file = app.vault.getAbstractFileByPath(node.template);
-  /* c8 ignore start: cannot be tested due to ts-obsidian-log import */
   if (!(file instanceof TFile)) {
     const error = new Error(
       `${I18N("error.missing.template.file")} '${node.template}'`
@@ -418,7 +419,6 @@ export async function createFileData(
     log.notice(I18N("error.fail.create.file.content"), error);
     return undefined;
   }
-  /* c8 ignore end */
   return app.vault.read(file);
 }
 

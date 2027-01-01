@@ -279,7 +279,6 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
       up.disabled = true;
     } else {
       up.onclick = () => {
-        if (index === 0) return;
         siblings.splice(index - 1, 0, ...siblings.splice(index, 1));
         this.save(context, containerEl, rootStructure);
         this.render(context);
@@ -340,7 +339,6 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
       down.disabled = true;
     } else {
       down.onclick = () => {
-        if (index >= siblings.length - 1) return;
         siblings.splice(index + 1, 0, ...siblings.splice(index, 1));
         this.save(context, containerEl, rootStructure);
         this.render(context);
@@ -390,14 +388,8 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   private addStyling(containerEl: HTMLElement): void {
-    const STYLE_ID = "daily-note-structure-settings-style";
-
-    if (containerEl.querySelector(`#${STYLE_ID}`)) {
-      return;
-    }
-
     const styleEl = containerEl.createEl("style");
-    styleEl.id = STYLE_ID;
+    styleEl.id = "daily-note-structure-settings-style";
     styleEl.textContent = getSettingsTabCSS();
   }
 }
