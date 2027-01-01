@@ -14,7 +14,7 @@
 
 <!-- rollup:hide -->
 
-[\[BOTTOM\]](#contributing) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 [Overview](#overview) • [Features](#features) • [Quick Start](#quick-start) • [Usage](#usage) • [Configuration](#configuration) • [Scope](#what-this-plugin-does-not-do) • [Versioning](#versioning)
 
@@ -257,6 +257,7 @@ your structure. The plugin makes no network requests.
 - [Obsidian vault](docs/obsidian.md): why this repository is a vault, and which plugins it
   contains
 - [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a change
+- [AI report](AI.md): about AI-assisted development in this repository
 - [License](LICENSE): full license text
 
 ## Versioning
@@ -303,6 +304,6 @@ Contributions are welcome! Please read the
 
 <!-- rollup:hide -->
 
-[\[TOP\]](#overview) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[TOP\]](#overview) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
 
 <!-- rollup:end -->

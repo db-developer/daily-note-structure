@@ -1,6 +1,6 @@
 # Contributing guidelines
 
-[\[BOTTOM\]](#feedback) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[BOTTOM\]](#feedback) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 ## Certificate of origin
 
@@ -62,6 +62,6 @@ Do you feel these guidelines are missing essential information? Found a
 typo? Please file an issue on
 [GitHub](https://github.com/db-developer/ts-notes-daily-note-structure/issues).
 
-[\[TOP\]](#contributing-guidelines) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[TOP\]](#contributing-guidelines) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 <!-- template version: 2026-12-30 05:53 -->
