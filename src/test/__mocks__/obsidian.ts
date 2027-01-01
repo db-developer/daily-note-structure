@@ -14,6 +14,7 @@
  *  - #16 Cover the settings page and the plugin class
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -566,6 +567,70 @@ class ButtonComponent {
 }
 
 /**
+ *  A list in which the user selects one option.
+ *
+ *  @issues #44
+ */
+class DropdownComponent {
+  // The element of the component.
+  selectEl: HTMLSelectElement;
+
+  /**
+   *  Adds the list.
+   *
+   *  @param container - The element that gets the component.
+   *
+   *  @issues #44
+   */
+  constructor(container: HTMLElement) { this.selectEl = container.appendChild(document.createElement("select")); }
+
+  /**
+   *  Adds an option at the end.
+   *
+   *  @param value - The value of the option.
+   *  @param text - What the user sees.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #44
+   */
+  addOption(value: string, text: string): this {
+    const option = this.selectEl.appendChild(document.createElement("option"));
+    option.value       = value;
+    option.textContent = text;
+    return this;
+  }
+
+  /**
+   *  Selects an option.
+   *
+   *  @param value - The value of the option.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #44
+   */
+  setValue(value: string): this {
+    this.selectEl.value = value;
+    return this;
+  }
+
+  /**
+   *  Calls the callback whenever the user selects an option.
+   *
+   *  @param callback - Gets the value of the option.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #44
+   */
+  onChange(callback: (value: string) => void): this {
+    this.selectEl.addEventListener("change", () => callback(this.selectEl.value));
+    return this;
+  }
+}
+
+/**
  *  A row of a settings page.
  *
  *  @issues #12
@@ -627,6 +692,20 @@ export class Setting {
    */
   addText(callback: (component: TextComponent) => void): this {
     callback(new TextComponent(this.controlEl));
+    return this;
+  }
+
+  /**
+   *  Adds a list to the row.
+   *
+   *  @param callback - Gets the list.
+   *
+   *  @returns The row itself.
+   *
+   *  @issues #44
+   */
+  addDropdown(callback: (component: DropdownComponent) => void): this {
+    callback(new DropdownComponent(this.controlEl));
     return this;
   }
 

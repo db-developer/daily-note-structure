@@ -59,8 +59,8 @@ plugin **Daily notes** of Obsidian is enough.
 - **Folder notes:** a folder can get a note with its own name.
 - **Nothing gets lost:** the plugin creates only what is missing. It never changes,
   overwrites or deletes anything.
-- **English and German:** the settings, and the names of months and days, follow the
-  language of Obsidian.
+- **Your language:** the settings are in English or German. The names of months and days
+  follow the language of Obsidian, or the language that you select.
 
 ## Quick Start
 
@@ -175,6 +175,20 @@ An entry opens in a window of its own:
 | Name | Text with [placeholders](#placeholders), required | The name of the folder or file, without an extension: every file is a note, and the plugin adds `.md`. The name cannot start with a dot or contain one of the characters `\ / : * ? " < >` and `\|`. |
 | Template | A note of your vault, or empty | The text for a new note. For a folder, see [Folder notes](#folder-notes). |
 
+### Language of the names
+
+This setting defines the language for the names of months and days, and how `{{w}}` and
+`{{ww}}` count the weeks. It does not change the language of the settings page.
+
+| Value | Effect |
+| --- | --- |
+| Like Obsidian (default) | The names follow the language of Obsidian. |
+| A language | The names stay in this language, also if you change the language of Obsidian. |
+
+If the language of the names changes, in Obsidian or here, a click creates new folders and
+notes with names in the new language, e.g. `07 - July` next to `07 - Juli`. The existing ones
+stay as they are.
+
 ### Placeholders
 
 A placeholder is a format of [Moment.js](https://momentjs.com/docs/#/displaying/format/)
@@ -196,7 +210,8 @@ Good to know:
 - Every format needs braces of its own: `{{YYYY}}-{{MM}}-{{DD}}`, not `{{YYYY-MM-DD}}`.
 - `{{W}}` and `{{WW}}` count the weeks by ISO 8601: a week begins on Monday, and week 1 is
   the week with the first Thursday of the year. `{{w}}` and `{{ww}}` count them as it is
-  usual in the language of Obsidian; in English, a week begins on Sunday.
+  usual in the [language of the names](#language-of-the-names); in English, a week begins on
+  Sunday.
 
 These placeholders are not part of Moment.js. They stand for the month in which the week
 begins, i.e. the month of its Monday. Examples for August 1, 2026, a Saturday; the Monday

@@ -354,6 +354,23 @@ character that is not allowed, e.g. a colon in a time zone.
 **Consequences:** A structure from an older version is not checked until the entry is
 edited. If such a name cannot be created, a notice says so.
 
+### The names follow the language of Obsidian by default
+
+**Context:** The names of months and days depend on a language. If the language of Obsidian
+changes, a click creates new folders next to the existing ones.
+
+**Decision:** A setting selects the language of the names. Its default is the language of
+Obsidian, stored as the word `obsidian`. A missing or unknown value counts as the default.
+
+**Reason:** The default keeps the names that existing users have. A word of its own says in
+`data.json` what applies, which an empty value does not.
+
+**Consequences:** With the default, a change of the language still leads to new folders; the
+settings say so. The list offers every language that Moment.js knows and that has a name.
+The plugin sets the language for its own dates only, because Obsidian and other plugins
+share Moment.js. Some languages write numbers with digits of their own, also the year; the
+column "Today" shows this.
+
 ### An entry that fails does not stop the others
 
 **Context:** A folder or note may not be created, e.g. because its name is not valid.

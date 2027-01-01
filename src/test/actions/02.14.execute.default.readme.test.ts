@@ -31,7 +31,7 @@ import { FILE,
          FOLDER,
          FolderStructure  } from "../../lib/types";
 import { stub             } from "../helpers";
-import "moment/locale/de";
+import "moment/min/locales";
 
 // The language that the other tests use.
 const LANGUAGE = moment.locale();

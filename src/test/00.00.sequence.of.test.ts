@@ -20,6 +20,7 @@
  *  - #16 Cover the settings page and the plugin class
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #18 Add file headers and doc comments to all source files
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -37,6 +38,7 @@ import "./utils/01.01.utils.test";
 import "./i18n/01.02.resources.test";
 import "./structure/01.03.names.test";
 import "./structure/01.04.read.test";
+import "./structure/01.05.language.test";
 import "./actions/02.01.execute.default.isSpecialWeekKey.test";
 import "./actions/02.02.execute.default.patterns.test";
 import "./actions/02.03.execute.default.resolve.test";
@@ -55,6 +57,7 @@ import "./actions/02.15.execute.default.missing.test";
 import "./actions/02.16.execute.default.errors.test";
 import "./structure/02.17.check.test";
 import "./structure/02.18.today.test";
+import "./actions/02.19.execute.default.language.test";
 import "./plugin/03.01.EntryModal.test";
 import "./plugin/03.02.StructureSettingsSubTab.test";
 import "./plugin/03.03.InfoSettingsSubTab.test";

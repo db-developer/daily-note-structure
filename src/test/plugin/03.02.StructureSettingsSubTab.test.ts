@@ -8,6 +8,7 @@
  *  Issues:
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
+ *  - #44 Select the language for the names of folders and notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -17,6 +18,7 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+import      { moment                  } from "obsidian";
 import      { afterEach,
               beforeEach,
               vi                      } from "vitest";
@@ -56,13 +58,16 @@ function describeNodes(nodes: FolderStructure[]): string[] {
  *
  *  @param structure - The stored structure, as entries or as text.
  *  @param saveSettings - Called when the page saves the settings.
+ *  @param language - The stored language of the names.
  *
  *  @returns The page, its elements, and what is stored.
  *
  *  @issues #15, #16
  */
-function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async () => {})) {
+function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async () => {}), language = "obsidian") {
   const context = pageContext(typeof structure === "string" ? structure : JSON.stringify(structure), saveSettings);
+  context.settings.language = language;
+
   const all     = (name: string) => Array.from(context.containerEl.querySelectorAll<HTMLElement>(name));
   const get     = (name: string, index = 0) => defined(all(name)[index], `${name} ${index}`);
 
@@ -75,6 +80,7 @@ function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async 
     get,
     names:    () => all(".dns-text > :first-child").map(el => el.textContent),
     saveSettings,
+    settings: context.settings,
     stored:   () => describeNodes(invalid<FolderStructure[]>(JSON.parse(context.settings.structure)))
   };
 }
@@ -95,16 +101,22 @@ function finishDialog(name: string): void {
   modal.closeEl.click();
 }
 
+// The language that the other tests use.
+const LANGUAGE = moment.locale();
 // Three files next to each other.
 const FILES: FolderStructure[] = ["a", "b", "c"].map(namepattern => ({ type: "file", namepattern }));
 // A folder with two files.
 const TREE: FolderStructure[]  = [{ type: "folder", namepattern: "dir", children: [{ type: "file", namepattern: "a" }, { type: "file", namepattern: "b" }] }];
 
 describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
-  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-07-31T12:00:00") }); });
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-07-31T12:00:00") });
+    moment.locale("en");
+  });
 
   afterEach(() => {
     vi.useRealTimers();
+    moment.locale(LANGUAGE);
     vi.restoreAllMocks();
     document.body.replaceChildren();
   });
@@ -148,8 +160,112 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
     });
   });
 
-  describe("Testing a damaged structure", () => {
-    test("is shown as text and can be reset (#15)", () => {
+  describe("Testing the language of the names", () => {
+    // A folder whose name depends on the language.
+    const DAY: FolderStructure[] = [{ type: "folder", namepattern: "{{dddd}}", children: [{ type: "file", namepattern: "a" }] }];
+
+    // The texts below the setting, with the one for Obsidian and the one for a selected language.
+    const hints = () => ({ obsidian: `${I18N("language.desc")} ${I18N("language.hint.obsidian")}`, selected: `${I18N("language.desc")} ${I18N("language.hint.selected")}` });
+
+    /**
+     *  Opens the page and returns the setting for the language as well.
+     *
+     *  @param language - The stored language.
+     *
+     *  @returns The page, the list of languages, and how to select one.
+     *
+     *  @issues #44
+     */
+    function openLanguage(language?: string) {
+      const page   = open(DAY, undefined, language);
+      const row    = page.get(`[data-name='${I18N("language.name")}']`);
+      const select = defined(row.querySelector("select"), "the list");
+
+      return {
+        ...page,
+        hint:    () => row.dataset["desc"],
+        options: Array.from(select.options),
+        pick:    (value: string) => { select.value = value; select.dispatchEvent(new Event("change")); },
+        select,
+        today:   () => page.get(".dns-folder .dns-today").textContent
+      };
+    }
+
+    test("shows the language of Obsidian first, with its name (#44)", () => {
+      const { hint, options, select, today } = openLanguage();
+
+      expect(select.value).toBe("obsidian");
+      expect([options[0]?.value, options[0]?.text]).toEqual(["obsidian", `${I18N("language.obsidian")} (English)`]);
+      expect(options.map(({ value }) => value)).toEqual(expect.arrayContaining(["de", "en", "fr"]));
+      expect(hint()).toBe(hints().obsidian);
+      expect(today()).toBe("Friday");
+    });
+
+    test("shows the code of the language of Obsidian if it has no name (#44)", () => {
+      // Montenegrin: Moment.js knows it, but the system has no name for this code
+      moment.locale("me");
+
+      expect(openLanguage().options[0]?.text).toBe(`${I18N("language.obsidian")} (me)`);
+    });
+
+    test("shows a stored language (#44)", () => {      const { hint, select, today } = openLanguage("de");
+
+      expect(select.value).toBe("de");
+      expect(hint()).toBe(hints().selected);
+      expect(today()).toBe("Freitag");
+    });
+
+    test("stores a selected language and shows its names at once (#44)", () => {
+      const { get, hint, pick, saveSettings, select, settings, stored, today } = openLanguage();
+      pick("de");
+
+      expect(settings.language).toBe("de");
+      expect(saveSettings).toHaveBeenCalledTimes(1);
+      expect([today(), hint()]).toEqual(["Freitag", hints().selected]);
+      // the list is still the same element, so it keeps the focus
+      expect(get("select")).toBe(select);
+
+      pick("obsidian");
+      expect(settings.language).toBe("obsidian");
+      expect([today(), hint()]).toEqual(["Friday", hints().obsidian]);
+      expect(stored()).toEqual(["folder {{dddd}} [file a]"]);
+    });
+
+    test("keeps hidden entries hidden (#44)", () => {
+      const { click, names, pick } = openLanguage();
+      click("chevron-down");
+      pick("de");
+
+      expect(names()).toEqual(["{{dddd}}"]);
+    });
+
+    test("opens the dialog with the language (#44)", () => {
+      const { click, pick } = openLanguage();
+      pick("de");
+
+      for (const icon of ["pencil", "plus"]) {
+        click(icon);
+        expect(defined(Modal.last, "the dialog").contentEl.querySelector<HTMLElement>(".dns-placeholders button:last-child")?.title).toBe("{{dddd}}: Freitag");
+      }
+    });
+
+    test.each(["", "xx", invalid<string>(null)])("shows %j as the language of Obsidian and does not store anything (#44)", language => {
+      const { saveSettings, select, settings } = openLanguage(language);
+
+      expect(select.value).toBe("obsidian");
+      expect(settings.language).toBe(language);
+      expect(saveSettings).not.toHaveBeenCalled();
+    });
+
+    test("shows a stored language without a name by its code (#44)", () => {
+      const { options, select } = openLanguage("x-pseudo");
+
+      expect(select.value).toBe("x-pseudo");
+      expect(options.at(-1)?.text).toBe("x-pseudo");
+    });
+  });
+
+  describe("Testing a damaged structure", () => {    test("is shown as text and can be reset (#15)", () => {
       const { all, get, names, saveSettings, stored } = open("{ invalid");
 
       expect(get("p").textContent).toBe(I18N("structure.damaged"));
