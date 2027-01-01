@@ -14,7 +14,7 @@
 
 <!-- rollup:hide -->
 
-[\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[BOTTOM\]](#contributing) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)
 
 [Overview](#overview) • [Features](#features) • [Quick Start](#quick-start) • [Usage](#usage) • [Configuration](#configuration) • [Scope](#what-this-plugin-does-not-do) • [Versioning](#versioning)
 
@@ -253,6 +253,8 @@ your structure. The plugin makes no network requests.
 - [Compatibility](docs/compatibility.md): which other plugins were tested, and what is better
   avoided
 - [Changelog](CHANGELOG.md): version history and release notes
+- [Design decisions](docs/design-decisions.md): why the plugin is built the way it is
+- [Roadmap](docs/roadmap.md): goal, planned releases, known limits and ideas
 - [Grunt tasks](docs/grunt.md): how to test, build and deploy the plugin from its sources
 - [Obsidian vault](docs/obsidian.md): why this repository is a vault, and which plugins it
   contains
@@ -304,6 +306,6 @@ Contributions are welcome! Please read the
 
 <!-- rollup:hide -->
 
-[\[TOP\]](#overview) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE)
+[\[TOP\]](#overview) • [\[AI\]](AI.md) • [\[CHANGELOG\]](CHANGELOG.md) • [\[LICENSE\]](LICENSE) • [\[ROADMAP\]](docs/roadmap.md)
 
 <!-- rollup:end -->
