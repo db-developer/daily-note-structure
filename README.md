@@ -253,6 +253,10 @@ your structure. The plugin makes no network requests.
 - [Compatibility](docs/compatibility.md): which other plugins were tested, and what is better
   avoided
 - [Changelog](CHANGELOG.md): version history and release notes
+- [Grunt tasks](docs/grunt.md): how to test, build and deploy the plugin from its sources
+- [Obsidian vault](docs/obsidian.md): why this repository is a vault, and which plugins it
+  contains
+- [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a change
 - [License](LICENSE): full license text
 
 ## Versioning
@@ -293,9 +297,9 @@ deprecated, in this README and in the section "Deprecated" of the
 
 ## Contributing
 
-Contributions are welcome! Please open an issue on
-[GitHub](https://github.com/db-developer/ts-notes-daily-note-structure/issues) before you
-start with a change.
+Contributions are welcome! Please read the
+[contributing guidelines](CONTRIBUTING.md) or open an issue on
+[GitHub](https://github.com/db-developer/ts-notes-daily-note-structure/issues).
 
 <!-- rollup:hide -->
 
