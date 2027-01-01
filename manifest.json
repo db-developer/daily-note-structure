@@ -4,7 +4,7 @@
 	"version": "1.4.0",
 	"minAppVersion": "1.13.0",
 	"description": "One-Click create a structure for and including your daily notes.",
-	"author": "Dirk Brenckmann",
-	"authorUrl": "https://slashlib.org",
+	"author": "db-developer",
+	"authorUrl": "https://github.com/db-developer",
 	"isDesktopOnly": false
 }

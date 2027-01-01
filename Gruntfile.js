@@ -11,6 +11,7 @@
  *//*
  *  Issues:
  *  - #6 Build with Grunt and add scripts to clean and deploy
+ *  - #37 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -38,7 +39,7 @@ const DEPLOYVAR = "DAILY_NOTE_STRUCTURE_DEPLOY_DIR";
 module.exports = function( grunt ) {
   const options = { DEPLOYDIR: process.env[ DEPLOYVAR ] || "" };
 
-  require( "load-grunt-config" )( grunt, { configPath: path.join( __dirname, ".config", "grunt" ), data: options });
+  require( "load-grunt-config-files" )( grunt, { configPath: path.join( __dirname, ".config", "grunt" ), data: options });
   require( "load-grunt-tasks" )( grunt );
 
   grunt.registerTask( "build",  [ "call_rollup:build", "copy:build" ]);

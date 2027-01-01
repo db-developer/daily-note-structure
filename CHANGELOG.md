@@ -28,6 +28,8 @@ All notable changes to this project will be documented in this file.
 - If no language is set in Obsidian, the texts follow the language of the system, like
   Obsidian itself. Before, they were in English (#14)
 - The search in the settings of Obsidian finds the settings page by the names of its tabs (#14)
+- The plugin names `db-developer` as its author and links to the profile on GitHub. The
+  address before could not be reached (#37)
 
 ### Fixed
 
