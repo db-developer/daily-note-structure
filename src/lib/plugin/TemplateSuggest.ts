@@ -9,6 +9,7 @@
  *  Issues:
  *  - #15 Rework the settings page
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #63 Show while typing which part of a template path exists
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -67,6 +68,17 @@ export class TemplateSuggest extends AbstractInputSuggest<TFile> {
       .filter(file => removeExtension(file.path).toLowerCase().includes(text))
       .sort((a, b) => (rank(a) - rank(b)) || removeExtension(a.path).localeCompare(removeExtension(b.path)));
   }
+
+  /**
+   *  Tells whether the list has a note for the text.
+   *
+   *  @param query - The text in the field.
+   *
+   *  @returns `true` if there is at least one.
+   *
+   *  @issues #63
+   */
+  hasMatch(query: string): boolean { return this.getSuggestions(query).length > 0; }
 
   /**
    *  Shows a note as its name and its folder. Obsidian calls this for every suggestion.

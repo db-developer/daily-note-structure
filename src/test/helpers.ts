@@ -9,6 +9,7 @@
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #63 Show while typing which part of a template path exists
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -67,6 +68,34 @@ export function setTemplates(app: App, sources: TemplateSources, paths: string[]
     const children = paths.filter(path => path.startsWith(`${folder}/`)).map(path => Object.assign(new TFile(), { path, extension: path.slice(path.lastIndexOf(".") + 1) }));
     return children.length ? Object.assign(new TFolder(), { path: folder, children }) : null;
   };
+}
+
+/**
+ *  Returns the root folder of a vault with some files.
+ *
+ *  @param paths - The paths of the files. Their folders are created as well.
+ *
+ *  @returns The folder.
+ *
+ *  @issues #63
+ */
+export function rootOf(paths: string[]): TFolder {
+  const root = new TFolder();
+
+  for (const path of paths) {
+    const names = path.split("/").slice(0, -1);
+    let folder  = root;
+
+    names.forEach((name, index) => {
+      const found = folder.children.find((child): child is TFolder => (child instanceof TFolder) && (child.name === name));
+      const next  = found ?? Object.assign(new TFolder(), { path: names.slice(0, index + 1).join("/"), children: [] });
+
+      if (!found) folder.children.push(next);
+      folder = next;
+    });
+    folder.children.push(Object.assign(new TFile(), { path, extension: path.slice(path.lastIndexOf(".") + 1) }));
+  }
+  return root;
 }
 
 /**

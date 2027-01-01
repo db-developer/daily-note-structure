@@ -263,6 +263,10 @@ The field **Template** suggests the notes of this folder and its subfolders. If 
 such folder, the settings say **Missing!** in red, and no template can be selected. Templates
 that you have selected before stay, also if they are in another folder.
 
+You can also type the path of any other note of the vault. The text is red until the note
+exists. A line below the field shows in yellow which part of the path fits, and in red what is
+wrong. Upper and lower case matter.
+
 To fill in dates or other values, use the plugin
 [Templater](https://community.obsidian.md/plugins/templater-obsidian) as well: switch on its
 option **Trigger Templater on new file creation**, and it carries out its commands in the

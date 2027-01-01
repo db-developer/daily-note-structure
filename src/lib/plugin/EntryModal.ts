@@ -14,6 +14,7 @@
  *  - #15 Rework the settings page
  *  - #44 Select the language for the names of folders and notes
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #63 Show while typing which part of a template path exists
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -42,6 +43,7 @@ import      { addExtension,
               addSlash,
               removeExtension } from "../structure/names";
 import      { findTemplates,
+              fittingPart,
               isNote,
               notesIn         } from "../structure/templates";
 import type { TemplateFolder  } from "../structure/templates";
@@ -307,27 +309,40 @@ export class EntryModal extends Modal {
 
   /**
    *  Adds the field for the template. It suggests the notes of the template folder. Without
-   *  such notes, no template can be selected.
+   *  such notes, no template can be selected. The text is red until the note exists, and a
+   *  line below the field shows which part of it fits.
    *
-   *  @issues #15, #61 (template folder)
+   *  @issues #15, #61 (template folder), #63 (line below the field)
    */
   private addTemplate(): void {
     const setting   = new Setting(this.contentEl).setName(I18N("field.template.name"));
+    const column    = setting.controlEl.createDiv({ cls: "dns-column" });
+    const line      = column.createDiv({ cls: "dns-input" });
+    const text      = new TextComponent(line).setValue(removeExtension(this.draft.template)).onChange(value => { this.changeTemplate(value); });
+    const pathEl    = column.createDiv({ cls: "dns-path" });
     const templates = findTemplates(this.app);
     const notes     = notesIn(templates?.folder);
+    const suggest   = notes.length ? new TemplateSuggest(this.app, text.inputEl, notes, path => { this.changeTemplate(path); }) : null;
 
-    setting.addText(text => {
-      text.setValue(removeExtension(this.draft.template)).onChange(value => { this.changeTemplate(value); });
-      this.addProblem("template", setting, text.inputEl);
+    if (suggest) text.setPlaceholder(I18N("field.template.placeholder"));
+    else         this.lockTemplate(line, text, templates);
 
-      if (notes.length) {
-        text.setPlaceholder(I18N("field.template.placeholder"));
-        new TemplateSuggest(this.app, text.inputEl, notes, path => { this.changeTemplate(path); });
-      } else {
-        this.lockTemplate(setting, text, templates);
+    this.updates.push(() => {
+      const typed   = text.inputEl.value.trim();
+      const isWrong = !!this.draft.template && !isNote(this.app, this.draft.template);
+
+      setting.setDesc(I18N(this.draft.type === FILE ? "field.template.desc.file" : "field.template.desc.folder"));
+      text.inputEl.classList.toggle("dns-wrong", isWrong);
+      pathEl.empty();
+      if (!isWrong) return;
+
+      // a text that the list can complete is not wrong, also if no path begins with it
+      const fits = suggest?.hasMatch(typed) ? typed : fittingPart(this.app, typed);
+      for (const [cls, part] of [["dns-fits", fits], ["dns-unfit", typed.slice(fits.length)]] as const) {
+        if (part) pathEl.createSpan({ cls, text: part });
       }
     });
-    this.updates.push(() => { setting.setDesc(I18N(this.draft.type === FILE ? "field.template.desc.file" : "field.template.desc.folder")); });
+    this.addProblem("template", setting, text.inputEl);
   }
 
   /**
@@ -335,13 +350,13 @@ export class EntryModal extends Modal {
    *  on it shows a notice with the reason. The template that the entry has already can be
    *  kept, or removed with a button.
    *
-   *  @param setting - The setting that holds the field.
+   *  @param line - The element that holds the field.
    *  @param text - The field.
    *  @param templates - The template folder, or `null` if there is none.
    *
    *  @issues #61
    */
-  private lockTemplate(setting: Setting, text: TextComponent, templates: TemplateFolder | null): void {
+  private lockTemplate(line: HTMLElement, text: TextComponent, templates: TemplateFolder | null): void {
     text.setPlaceholder(I18N("field.template.placeholder.none"));
     text.inputEl.readOnly = true;
     text.inputEl.addEventListener("click", () => {
@@ -353,7 +368,7 @@ export class EntryModal extends Modal {
 
     if (!this.draft.template) return;
 
-    const button = new ExtraButtonComponent(setting.controlEl).setIcon("x").setTooltip(I18N("field.template.remove"));
+    const button = new ExtraButtonComponent(line).setIcon("x").setTooltip(I18N("field.template.remove"));
     button.onClick(() => {
       text.setValue("");
       this.changeTemplate("");
@@ -400,6 +415,7 @@ export class EntryModal extends Modal {
 
     this.draft.template = path ? normalizePath(addExtension(path)) : undefined;
     this.clearProblem("template");
+    this.update();
   }
 
   /**
