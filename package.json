@@ -1,7 +1,7 @@
 {
 	"name": "daily-note-structure",
 	"version": "2.0.1",
-	"description": "One-Click create a structure for and including your daily notes.",
+	"description": "Create the folders and notes for your day with one click, in a structure that you define.",
 	"author": "db-developer",
 	"license": "MIT",
 	"main": "build/lib/main.js",

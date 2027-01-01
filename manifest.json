@@ -3,7 +3,7 @@
 	"name": "Daily Note Structure",
 	"version": "2.0.1",
 	"minAppVersion": "1.13.0",
-	"description": "One-Click create a structure for and including your daily notes.",
+	"description": "Create the folders and notes for your day with one click, in a structure that you define.",
 	"author": "db-developer",
 	"authorUrl": "https://github.com/db-developer",
 	"isDesktopOnly": false
