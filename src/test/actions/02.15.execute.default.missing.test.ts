@@ -6,6 +6,7 @@
  *
  *//*
  *  Issues:
+ *  - #4 Add CSS rules for the notice-* classes
  *  - #13 The first click after the installation shows an error
  *
  *  © 2024 - 2027, db-developer.
@@ -63,10 +64,10 @@ describe("Running actions/02.15.execute.default.missing.test.ts", () => {
       expect(notice.mock.calls).toEqual([[I18N("error.fail.parse.settings.structure"), expect.any(SyntaxError)]]);
     });
 
-    test("reports JSON that is no list (#13)", async () => {
+    test("reports JSON that is no list as an error (#4, #13)", async () => {
       await executeDefault(new App(), { ...DEFAULT_SETTINGS, structure: "{}" });
 
-      expect(notice.mock.calls).toEqual([[I18N("error.settings.structure.must.be.array")]]);
+      expect(notice.mock.calls).toEqual([[I18N("error.settings.structure.must.be.array"), "error"]]);
     });
   });
 });

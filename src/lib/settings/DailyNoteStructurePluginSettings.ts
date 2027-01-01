@@ -3,8 +3,6 @@
  *  defines which plugin settings are expected to be available.
  */
 export interface DailyNoteStructurePluginSettings {
-  hideClassicDailiesIcon: boolean;
-  hidePluginsDailiesIcon: boolean;
   structure: string;
 }
 
@@ -13,7 +11,5 @@ export interface DailyNoteStructurePluginSettings {
  *  all properties defined by DailyNoteStructurePluginSettings.
  */
 export const DEFAULT_SETTINGS: DailyNoteStructurePluginSettings = {
-	hideClassicDailiesIcon: false,
-  hidePluginsDailiesIcon: false,
   structure: ""
 };

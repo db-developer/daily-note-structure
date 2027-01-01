@@ -27,7 +27,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       const parents = ["parent"];
       const foldername = "existingFolder";
 
-      // Simuliere bestehenden Ordner
+      // simulate an existing folder
       const folderPath = normalizePath([...parents, foldername].join("/"));
       app.vault.getFolderByPath = (p: string) => (p === folderPath ? stub<TFolder>({}) : null);
 

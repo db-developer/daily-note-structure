@@ -94,7 +94,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
       await Execute.createFolder(app, parents, node);
 
-      // Prüfen, dass die Folder-Note erstellt wurde
+      // check that the folder note was created
       expect(createdFiles.length).toBe(1);
       expect(createdFiles[0]).toMatch(/folderWithNote\/folderWithNote\.md$/);
     });
@@ -111,7 +111,7 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
 
       await Execute.createFolder(app, parents, node);
 
-      // parent und child erstellt
+      // parent and child were created
       expect(createdFolders).toEqual(["parent", "parent/child"]);
     });
 

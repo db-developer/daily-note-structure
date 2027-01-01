@@ -514,3 +514,32 @@
 .dns-plugin-html > :last-child {
   margin-bottom: 0;
 }
+
+/* ==========================================================================
+   Notices: a colored bar shows how serious a message is. The text keeps its
+   color, because notices are black in the light mode as well.
+   ========================================================================== */
+
+.notice-error,
+.notice-warn,
+.notice-info,
+.notice-success {
+  padding-inline-start: 10px;
+  border-inline-start: 4px solid;
+}
+
+.notice-error {
+  border-color: var(--color-red);
+}
+
+.notice-warn {
+  border-color: var(--color-yellow);
+}
+
+.notice-info {
+  border-color: var(--color-blue);
+}
+
+.notice-success {
+  border-color: var(--color-green);
+}

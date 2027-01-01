@@ -1,6 +1,6 @@
 // mocks
 
-// imports <für das erste describe>
+// imports for the first describe
 import        path             from "path";
 import      { fileURLToPath  } from "url";
 import      { moment         } from "obsidian";

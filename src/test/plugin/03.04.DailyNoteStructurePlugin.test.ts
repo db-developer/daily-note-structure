@@ -8,6 +8,7 @@
  *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
+ *  - #17 Remove unused code and translate the German comments
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -23,9 +24,7 @@ import      { vi                       } from "vitest";
 import      { I18N                     } from "../../lib/bootstrap";
 import        DailyNoteStructurePlugin   from "../../lib/main";
 import      { DEFAULT_SETTINGS         } from "../../lib/settings";
-import      { CALENDARFOLDSVG          } from "../../lib/utils";
-import      { icons,
-              openPage                 } from "../__mocks__/obsidian";
+import      { openPage                 } from "../__mocks__/obsidian";
 import type { Plugin                   } from "../__mocks__/obsidian";
 import      { defined,
               invalid                  } from "../helpers";
@@ -66,6 +65,13 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
       expect(plugin.settings).toEqual({ ...DEFAULT_SETTINGS, structure: "[]" });
     });
 
+    test("has only one setting, and ignores stored ones of older versions (#17)", async () => {
+      const { plugin } = await start({ hideClassicDailiesIcon: true, hidePluginsDailiesIcon: true, structure: "[]" });
+
+      expect(DEFAULT_SETTINGS).toEqual({ structure: "" });
+      expect(plugin.settings.structure).toBe("[]");
+    });
+
     test("shows a page for every tab (#16)", async () => {
       const { recorded } = await start();
       const tab   = defined(recorded.tabs[0], "the settings page");
@@ -92,14 +98,12 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
   });
 
   describe("Testing the icon", () => {
-    test("adds the icon with its attributes (#16)", async () => {
+    test("adds the icon of Obsidian (#16, #17)", async () => {
       const { plugin } = await start();
-      const svg = defined(plugin.ribbonElement.querySelector("svg"), "the icon");
 
-      expect(icons.get("calendar-fold")).toBe(CALENDARFOLDSVG);
+      expect(plugin.ribbonElement.dataset["icon"]).toBe("calendar-fold");
       expect(plugin.ribbonElement.title).toBe(I18N("tooltip.create.daily.note.structure"));
       expect(plugin.ribbonElement.classList.contains("dly-nt-strct-action-ribbon-class")).toBe(true);
-      expect(svg.getAttribute("stroke-width")).toBe("2");
     });
 
     test("creates the structure with a click (#16)", async () => {

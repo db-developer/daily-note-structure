@@ -10,3 +10,6 @@ const log = {
 };
 
 export const Log = { init: () => log };
+
+// the levels of a notice that the plugin uses
+export const NoticeLevels = { ERROR: "error" } as const;

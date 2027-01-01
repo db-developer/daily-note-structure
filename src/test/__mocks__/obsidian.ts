@@ -27,19 +27,6 @@ export class App {
  */
 export function getLanguage(): string { return "en"; }
 
-// The icons that the plugin has added, by their name.
-export const icons = new Map<string, string>();
-
-/**
- *  Adds an icon.
- *
- *  @param name - The name of the icon.
- *  @param svg - The content of the icon.
- *
- *  @issues #16
- */
-export function addIcon(name: string, svg: string): void { icons.set(name, svg); }
-
 /**
  *  The base class of a plugin. It records what the plugin registers.
  *
@@ -71,7 +58,7 @@ export class Plugin {
   addSettingTab(tab: PluginSettingTab): void { this.tabs.push(tab); }
 
   /**
-   *  Adds an icon to the left side of the window.
+   *  Adds an icon to the left side of the window; here, it is the attribute `data-icon`.
    *
    *  @param icon - The name of the icon.
    *  @param title - The text that is shown at the mouse pointer.
@@ -84,7 +71,7 @@ export class Plugin {
   addRibbonIcon(icon: string, title: string, callback: () => void): HTMLElement {
     const element = document.createElement("div");
     element.title     = title;
-    element.innerHTML = `<svg>${icons.get(icon)}</svg>`;
+    element.dataset["icon"] = icon;
     element.addEventListener("click", callback);
     return element;
   }

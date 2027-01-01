@@ -2,7 +2,8 @@ import { App,
          TFile,
          moment,
          normalizePath                    } from "obsidian";
-import { Log                              } from "ts-obsidian-log";
+import { Log,
+         NoticeLevels                     } from "ts-obsidian-log";
 import { I18N,
          I18NService                      } from "../bootstrap";
 import { STRINGS,
@@ -456,8 +457,7 @@ export async function createFile(
   try {
     return await createFileImpl(app, parents, filename, template);
   } catch (error) {
-    log.error(error,
-              `${I18N("error.fail.create.file")} '${filename}'.`);
+    log.notice(`${I18N("error.fail.create.file")} '${filename}'`, error ?? NoticeLevels.ERROR);
     return undefined;
   }
 }
@@ -493,8 +493,7 @@ export async function createFolder(
   try {
     newparents = await createFolderImpl(app, parents, foldername);
   } catch (error) {
-    log.error(error,
-              `${I18N("error.fail.create.folder")} '${foldername}'`);
+    log.notice(`${I18N("error.fail.create.folder")} '${foldername}'`, error ?? NoticeLevels.ERROR);
     return;
   }
 
@@ -540,7 +539,8 @@ export async function build(
       await createFolder(app, parents, node);
     } else {
       log.notice(
-        `${I18N("error.settings.structure.unknown.type")} '${String(node.type)}'`
+        `${I18N("error.settings.structure.unknown.type")} '${String(node.type)}'`,
+        NoticeLevels.ERROR
       );
     }
   }
@@ -584,7 +584,7 @@ export function parseStructure(
   }
 
   if (!Array.isArray(obj)) {
-    log.notice(I18N("error.settings.structure.must.be.array"));
+    log.notice(I18N("error.settings.structure.must.be.array"), NoticeLevels.ERROR);
     return [];
   }
 

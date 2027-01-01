@@ -8,6 +8,7 @@
  *//*
  *  Issues:
  *  - #15 Rework the settings page
+ *  - #17 Remove unused code and translate the German comments
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -63,40 +64,28 @@ export class InfoSettingsSubTab implements PluginSettingsSubTab<DailyNoteStructu
   }
 
   /**
-   *  Shows name, description, version, author and repository of the plugin.
+   *  Shows name, description, version and author of the plugin.
    *
    *  @param el - The element for the details.
    *
-   *  @issues #15
+   *  @issues #15, #17
    */
   private renderDetails(el: HTMLElement): void {
     const description = rollupReplace(__PLUGIN_DESCRIPTION__, "");
     const author      = rollupReplace(__PLUGIN_AUTHOR__,      "");
-    const repository  = rollupReplace(__PLUGIN_REPOSITORY__,  "");
+    const href        = rollupReplace(__PLUGIN_AUTHOR_URL__,  "");
 
     el.createEl("h2", { text: rollupReplace(__PLUGIN_NAME__, "Plugin") });
     if (description) el.createEl("p", { text: description });
 
     const list = el.createEl("ul");
     list.createEl("li", { text: `${I18N("info.version")}: ${rollupReplace(__PLUGIN_VERSION__, "?")}` });
-    if (author)     this.renderLink(list, I18N("info.author"),     author,     rollupReplace(__PLUGIN_AUTHOR_URL__, ""));
-    if (repository) this.renderLink(list, I18N("info.repository"), repository, repository);
-  }
 
-  /**
-   *  Adds a line with a link.
-   *
-   *  @param list - The list that gets the line.
-   *  @param name - The text before the link.
-   *  @param text - The text of the link.
-   *  @param href - The target; without one, the line shows only the text.
-   *
-   *  @issues #15
-   */
-  private renderLink(list: HTMLElement, name: string, text: string, href: string): void {
-    const item = list.createEl("li", { text: `${name}: ` });
+    if (author) {
+      const item = list.createEl("li", { text: `${I18N("info.author")}: ` });
 
-    if (href) item.createEl("a", { text, href });
-    else      item.appendText(text);
+      if (href) item.createEl("a", { text: author, href });
+      else      item.appendText(author);
+    }
   }
 }
