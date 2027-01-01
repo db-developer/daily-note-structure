@@ -135,6 +135,11 @@ note; on the first day of a month, it is also the folder of the month.
 A second click on the same day does no harm: what exists stays as it is, also if you
 have changed it.
 
+Then the plugin opens your [daily note](#daily-note), also if it exists already. If it is open
+in a tab, this tab becomes active. Otherwise, the note opens in the current tab, or in a new
+one if the current tab is pinned. As long as you have not selected a daily note, the plugin
+opens nothing.
+
 If something cannot be created, a notice names the file or folder. The plugin skips it
 and goes on with the rest.
 
@@ -192,9 +197,9 @@ in the tree, and above the tree, the settings show the path that it has today.
 - The selection stays if you move or edit the entry. It is gone if you remove the entry, or if
   the entry is a folder and has no template anymore.
 
-The selection does not change what a click on the icon creates: this is always the whole
-structure. It also does not change the daily note of the core plugin **Daily notes**, which has
-settings of its own.
+A click on the icon [opens this note](#usage). The selection does not change what the click
+creates: this is always the whole structure. It also does not change the daily note of the core
+plugin **Daily notes**, which has settings of its own.
 
 ### Language and formatting
 
@@ -271,6 +276,11 @@ To fill in dates or other values, use the plugin
 [Templater](https://community.obsidian.md/plugins/templater-obsidian) as well: switch on its
 option **Trigger Templater on new file creation**, and it carries out its commands in the
 new note.
+
+If the commands stay in the new note as text, this option is off. It applies only to the device
+on which you set it, and an update of Templater can switch it off. As long as it is off, the
+settings say so in yellow below the template folder. For the other options that matter, see
+[settings of Templater](docs/compatibility.md#settings-of-templater).
 
 ### Folder notes
 

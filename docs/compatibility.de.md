@@ -15,7 +15,7 @@ Getestet mit Obsidian 1.16.2:
 | Plugin | Version | Zusammen mit diesem Plugin |
 | --- | --- | --- |
 | [Folder notes](https://community.obsidian.md/plugins/folder-notes) | 1.8.33 | Ein Klick auf einen Ordner öffnet seine Notiz, z. B. `2026/2026.md`. Die Option **Storage location** muss auf **Inside the folder** stehen. |
-| [Templater](https://community.obsidian.md/plugins/templater-obsidian) | 2.27.0 | Führt die Befehle einer Vorlage in der neuen Notiz aus. Dafür braucht es die richtigen [Einstellungen von Templater](#einstellungen-von-templater). |
+| [Templater](https://community.obsidian.md/plugins/templater-obsidian) | 2.27.0 | Führt die Befehle einer Vorlage in der neuen Notiz aus. Seine Option **Trigger Templater on new file creation** muss an sein, auch nach einem Update, siehe [Einstellungen von Templater](#einstellungen-von-templater). |
 
 ## Gut zu wissen
 
@@ -34,7 +34,8 @@ bleiben sie als Text in der Notiz stehen:
 - **Trigger Templater on new file creation** ist an. Diese Option gilt nur für das Gerät, auf
   dem du sie einstellst. Schalte sie deshalb auf jedem deiner Geräte ein. Prüfe sie nach einem
   Update von einer älteren Version von Templater: Sie kann dann aus sein, obwohl sie vorher an
-  war.
+  war. Solange sie aus ist, steht das gelb in den Einstellungen dieses Plugins unter dem
+  Vorlagenordner.
 - **Only trigger for files matching a template rule** ist aus.
 - **Template matching mode** steht auf **None**, falls eine deiner Vorlagen nur aus
   Eigenschaften besteht. In den anderen Modi behandelt Templater eine solche Notiz als leer.

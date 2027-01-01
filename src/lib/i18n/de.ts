@@ -19,6 +19,8 @@
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #65 Say in the settings if Templater ignores new notes
+ *  - #66 Open the daily note after a click on the icon
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -46,6 +48,7 @@ export const de: I18NResource<I18NKeyMap> = {
   "error.fail.create.file.content": "Eine Datei wurde ohne Inhalt erstellt.",
   "error.fail.create.folder": "Der folgende Ordner konnte nicht erzeugt werden:",
   "error.fail.parse.settings.structure": "Das Parsen der in den Plugin-Settings festgelegten Struktur schlug fehl.",
+  "error.fail.open.file": "Die folgende Datei konnte nicht geöffnet werden:",
   "error.missing.template.file": "Das folgende Template fehlt:",
   "error.settings.structure.unknown.type": "Die Eigenschaft 'structure' in den Plugin-Einstellungen enthält einen unbekannten 'type'.",
   "error.settings.structure.must.be.array": "Die Eigenschaft 'structure' in den Plugin-Einstellungen muss ein Array enthalten.",
@@ -68,6 +71,7 @@ export const de: I18NResource<I18NKeyMap> = {
   "language.hint.selected": "Wenn du hier eine andere Sprache auswählst, bekommen neue Ordner und Notizen Namen in der neuen Sprache und entstehen neben den vorhandenen.",
   "templates.name": "Vorlagenordner",
   "templates.missing": "Fehlt!",
+  "templates.templater.off": "Templater ist für neue Notizen ausgeschaltet. Schalte in seinen Einstellungen 'Trigger Templater on new file creation' ein.",
   "templates.problem.none": "Es gibt keinen Vorlagenordner. Bitte lege ihn in den Einstellungen von Templater oder des Obsidian-Plugins 'Vorlagen' fest.",
   "templates.problem.missing": "Den folgenden Vorlagenordner gibt es nicht:",
   "templates.problem.empty": "Der folgende Vorlagenordner enthält keine Notiz:",

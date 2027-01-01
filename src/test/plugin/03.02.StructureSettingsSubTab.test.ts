@@ -12,6 +12,7 @@
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #65 Say in the settings if Templater ignores new notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -205,6 +206,17 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
       const { isMissing, text } = openFolder(sources);
 
       expect([text, isMissing]).toEqual([expected(), expectedMissing]);
+    });
+
+    test.each([
+      [{ templater: "T" },                                             true],
+      [{ obsidian: "T" },                                              false],
+      [{ templater: "T", local: { trigger_on_file_creation: true } },  false],
+      [{},                                                             false]
+    ] as [TemplateSources, boolean][])("says for %j whether Templater ignores new notes: %j (#65)", (sources, isShown) => {
+      const { all } = open([], undefined, undefined, sources);
+
+      expect(all(".dns-templater-off").map(el => el.textContent)).toEqual(isShown ? [I18N("templates.templater.off")] : []);
     });
 
     test("does not show entries of a file, but keeps them (#15)", () => {

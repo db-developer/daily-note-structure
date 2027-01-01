@@ -23,6 +23,7 @@
  *  - #44 Select the language for the names of folders and notes
  *  - #57 Select the daily note of the structure
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #66 Open the daily note after a click on the icon
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -62,6 +63,7 @@ import "./actions/02.16.execute.default.errors.test";
 import "./structure/02.17.check.test";
 import "./structure/02.18.today.test";
 import "./actions/02.19.execute.default.language.test";
+import "./actions/02.20.execute.default.open.test";
 import "./plugin/03.01.EntryModal.test";
 import "./plugin/03.02.StructureSettingsSubTab.test";
 import "./plugin/03.03.InfoSettingsSubTab.test";

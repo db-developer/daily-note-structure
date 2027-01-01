@@ -16,6 +16,7 @@
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
  *  - #63 Show while typing which part of a template path exists
+ *  - #65 Say in the settings if Templater ignores new notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -160,6 +161,11 @@
 .dns-template.dns-missing,
 .dns-templates-missing .setting-item-description {
   color: var(--text-error);
+}
+
+/* Templater does not carry out the commands in new notes */
+.dns-templater-off {
+  color: var(--color-yellow);
 }
 
 .dns-row:not(.dns-head) .dns-today {

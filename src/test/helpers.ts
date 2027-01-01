@@ -10,6 +10,7 @@
  *  - #16 Cover the settings page and the plugin class with tests
  *  - #61 Use the template folder of Templater or Obsidian
  *  - #63 Show while typing which part of a template path exists
+ *  - #65 Say in the settings if Templater ignores new notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -45,8 +46,11 @@ export function pageContext(structure = "", saveSettings = async () => {}): Plug
   };
 }
 
-// What Templater and the core plugin have stored as their template folder.
-export interface TemplateSources { templater?: unknown; obsidian?: unknown }
+/*
+ *  What Templater and the core plugin have stored as their template folder, and what Templater
+ *  has stored for new files: for the device (`local`), and in older versions in its settings.
+ */
+export interface TemplateSources { templater?: unknown; obsidian?: unknown; local?: unknown; older?: unknown }
 
 /**
  *  Gives the app other plugins with a template folder, and the folders of some notes.
@@ -60,8 +64,9 @@ export interface TemplateSources { templater?: unknown; obsidian?: unknown }
  */
 export function setTemplates(app: App, sources: TemplateSources, paths: string[] = []): void {
   Object.assign(app, {
-    plugins:         { plugins: "templater" in sources ? { "templater-obsidian": { settings: { templates_folder: sources.templater } } } : {} },
-    internalPlugins: { getEnabledPluginById: (id: string) => ((id === "templates") && ("obsidian" in sources) ? { options: { folder: sources.obsidian } } : null) }
+    plugins:         { plugins: "templater" in sources ? { "templater-obsidian": { settings: { templates_folder: sources.templater, trigger_on_file_creation: sources.older } } } : {} },
+    internalPlugins: { getEnabledPluginById: (id: string) => ((id === "templates") && ("obsidian" in sources) ? { options: { folder: sources.obsidian } } : null) },
+    loadLocalStorage: (key: string) => (key === "templater-local-settings" ? sources.local ?? null : null)
   });
 
   app.vault.getFolderByPath = folder => {

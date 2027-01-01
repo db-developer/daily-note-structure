@@ -45,6 +45,10 @@ All notable changes to this project will be documented in this file.
 - The dialog of an entry shows while you type whether the template exists: the text is red until
   it does. A line below the field shows which part of the path fits, in yellow, and from where
   on it is wrong, in red (#63)
+- Settings page: if Templater is enabled, but does not carry out the commands in new notes, a
+  yellow text says so and names the option of Templater (#65)
+- A click on the icon opens the daily note, if one is selected, and gives it the focus. If it is
+  open already, its tab becomes active (#66)
 
 ### Changed
 

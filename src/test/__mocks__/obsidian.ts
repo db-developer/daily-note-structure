@@ -38,6 +38,8 @@ installDomMethods();
  *  @issues none (initial implementation)
  */
 export class App {
+  // What a plugin has stored for this device; here, nothing.
+  loadLocalStorage: (key: string) => any = () => null;
   // The vault: nothing exists in it, and what is created is returned, but not kept.
   vault: any = {
     getRoot: () => new TFolder(),
