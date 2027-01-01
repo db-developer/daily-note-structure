@@ -244,9 +244,27 @@ To avoid misunderstandings, this plugin intentionally does **not**:
 - create files other than notes,
 - rename existing folders and notes when you change the structure.
 
-**Access to your vault:** The plugin reads the text of the templates in your structure, and
-the names of your notes to suggest them as templates. It creates the folders and notes of
-your structure. The plugin makes no network requests.
+## Access to Your Vault
+
+The plugin reads the text of the templates in your structure, and it creates the folders and
+notes of your structure. It makes no network requests.
+
+### Vault Enumeration
+
+In the community directory of Obsidian, the scorecard of this plugin contains this note:
+
+> **Vault Enumeration:** Enumerates all files in the vault (`vault.getFiles`, `getMarkdownFiles`, etc.). Gives the plugin access to every file path in the vault.
+
+That is true, and there is one reason for it: **the suggestions for templates.** When you edit
+an entry of your structure in the settings, the field for the template suggests the notes of
+your vault. To do so, the plugin has to ask Obsidian for the list of all notes
+(`getMarkdownFiles`).
+
+- The plugin uses only the names and paths in this list, not the text of the notes.
+- It asks for the list only while you use this field, not when Obsidian starts and not when
+  you click on the icon.
+- It does not store the list and does not send it anywhere. Only the path of the note that
+  you select becomes part of your settings.
 
 ## Documentation & Resources
 
