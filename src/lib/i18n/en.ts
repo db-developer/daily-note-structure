@@ -13,6 +13,7 @@
  *  - #15 Rework the settings page
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
+ *  - #25 Restructure the README
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -90,6 +91,8 @@ export const en: I18NResource<I18NKeyMap> = {
   "problem.template.missing": "This note does not exist. Please select one from the list, or clear the field.",
   "info.version": "Version",
   "info.author": "By",
+  "info.documentation": "Documentation",
+  "info.readme": "README on GitHub",
   "help.namepattern": NAMEPATTERN_CTXHLP,
   "help.type": TYPE_CTXHLP,
   "help.template": TEMPLATE_CTXHLP,

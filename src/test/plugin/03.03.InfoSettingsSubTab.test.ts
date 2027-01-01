@@ -1,12 +1,13 @@
 /**
  *  src/test/plugin/03.03.InfoSettingsSubTab.test.ts: ts-notes-daily-note-structure
  *
- *  Tests of the page with the details of the plugin, the help and the README.
+ *  Tests of the page with the details of the plugin, the link to the README and the help.
  *
  *//*
  *  Issues:
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
+ *  - #25 Restructure the README
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -48,6 +49,8 @@ function open(): HTMLElement {
  */
 const texts = (page: HTMLElement, name: string): (string | null)[] => Array.from(page.querySelectorAll(name)).map(el => el.textContent);
 
+// The address of the README.
+const README = "https://github.com/db-developer/ts-notes-daily-note-structure#readme";
 // The help texts in their order.
 const HELP = ["help.namepattern", "help.type", "help.template", "help.ribbons"] as const;
 
@@ -58,13 +61,13 @@ describe("Running plugin/03.03.InfoSettingsSubTab.test.ts", () => {
     expect(new InfoSettingsSubTab().header).toBe(I18N("settings.tab.info"));
   });
 
-  test("shows the details of the plugin, the help and the README (#15, #16)", () => {
+  test("shows the details of the plugin, the link to the README and the help (#15, #16, #25)", () => {
     const page = open();
 
     expect(texts(page, "h2, p")).toEqual(["Plugin Name", "Plugin Description"]);
-    expect(texts(page, "li")).toEqual(["Version: 1.2.3", "By: Plugin Author"]);
-    expect(Array.from(page.querySelectorAll("a")).map(link => link.href)).toEqual(["https://author.example/"]);
-    expect(texts(page, ".dns-help")).toEqual([...HELP.map(key => I18N(key)), "# Plugin README"]);
+    expect(texts(page, "li")).toEqual(["Version: 1.2.3", "By: Plugin Author", "Documentation: README on GitHub"]);
+    expect(Array.from(page.querySelectorAll("a")).map(link => link.href)).toEqual(["https://author.example/", README]);
+    expect(texts(page, ".dns-help")).toEqual(HELP.map(key => I18N(key)));
   });
 
   test("shows an author without an address as text (#15)", () => {
@@ -72,16 +75,16 @@ describe("Running plugin/03.03.InfoSettingsSubTab.test.ts", () => {
     const page = open();
 
     expect(texts(page, "li")[1]).toBe("By: Plugin Author");
-    expect(texts(page, "a")).toEqual([]);
+    expect(texts(page, "a")).toEqual(["README on GitHub"]);
   });
 
   test("leaves out what is missing (#16)", () => {
-    for (const name of ["NAME", "DESCRIPTION", "VERSION", "AUTHOR", "AUTHOR_URL", "README_MD"]) {
+    for (const name of ["NAME", "DESCRIPTION", "VERSION", "AUTHOR", "AUTHOR_URL"]) {
       vi.stubGlobal(`__PLUGIN_${name}__`, undefined);
     }
     const page = open();
 
-    expect(texts(page, "h2, p, li, a")).toEqual(["Plugin", "Version: ?"]);
+    expect(texts(page, "h2, p, li, a")).toEqual(["Plugin", "Version: ?", "Documentation: README on GitHub", "README on GitHub"]);
     expect(texts(page, ".dns-help")).toHaveLength(HELP.length);
   });
 });

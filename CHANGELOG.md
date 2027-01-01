@@ -34,6 +34,8 @@ All notable changes to this project will be documented in this file.
   address before could not be reached (#37)
 - README: rewritten for the new settings page, with pictures. It also says what the plugin
   reads and creates in the vault, and which changes lead to a new major version (#25)
+- Settings page: the tab "Info" links to the README on GitHub. Before, it showed the whole
+  text (#25)
 
 ### Fixed
 
