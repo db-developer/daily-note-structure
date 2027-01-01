@@ -40,6 +40,7 @@ installDomMethods();
 export class App {
   // The vault: nothing exists in it, and what is created is returned, but not kept.
   vault: any = {
+    getRoot: () => new TFolder(),
     getFolderByPath: () => undefined,
     createFolder: async (path: string) => ({ path }),
     getFileByPath: () => undefined,
@@ -220,6 +221,15 @@ export class TFolder {
   path: string = "";
   // What is in the folder.
   children: (TFile | TFolder)[] = [];
+
+  /**
+   *  Returns the name of the folder.
+   *
+   *  @returns The last part of the path.
+   *
+   *  @issues #63
+   */
+  get name(): string { return this.path.slice(this.path.lastIndexOf("/") + 1); }
 }
 
 /**

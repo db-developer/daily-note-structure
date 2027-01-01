@@ -42,6 +42,9 @@ All notable changes to this project will be documented in this file.
   they say so (#57, #59)
 - Settings page: the settings show the template folder. It is the one of Templater, otherwise
   the one of the core plugin Templates (#61)
+- The dialog of an entry shows while you type whether the template exists: the text is red until
+  it does. A line below the field shows which part of the path fits, in yellow, and from where
+  on it is wrong, in red (#63)
 
 ### Changed
 

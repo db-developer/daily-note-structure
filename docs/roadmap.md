@@ -67,6 +67,9 @@ planned: they follow when a bug is fixed.
   folder that is set in Templater or in the core plugin Templates, no longer all notes of
   the vault. Templates that do not exist anymore are red
   ([#61](https://github.com/db-developer/ts-notes-daily-note-structure/issues/61)).
+- 📦 **The path of a template is checked while you type.** The text is red until the note
+  exists, and a line below the field shows which part of the path fits
+  ([#63](https://github.com/db-developer/ts-notes-daily-note-structure/issues/63)).
 
 ## Known limits
 

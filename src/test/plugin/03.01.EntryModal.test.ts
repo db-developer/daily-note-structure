@@ -10,6 +10,7 @@
  *  - #18 Add file headers and doc comments to all source files
  *  - #44 Select the language for the names of folders and notes
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #63 Show while typing which part of a template path exists
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -33,6 +34,7 @@ import type { FolderStructure      } from "../../lib/types";
 import      { AbstractInputSuggest } from "../__mocks__/obsidian";
 import      { defined,
               invalid,
+              rootOf,
               setTemplates         } from "../helpers";
 import type { TemplateSources      } from "../helpers";
 
@@ -85,6 +87,7 @@ function open(entry: FolderStructure, language?: string, sources: TemplateSource
   const saved: FolderStructure[] = [];
 
   setTemplates(app, sources, NOTES.map(({ path }) => path));
+  app.vault.getRoot = () => rootOf(NOTES.map(({ path }) => path));
   app.vault.getAbstractFileByPath = path => NOTES.find(note => note.path === path) ?? (path === "picture.md" ? Object.assign(new TFile(), { extension: "png" }) : null);
 
   const modal = invalid<EntryModal & Reachable>(new EntryModal(app, entry, result => { saved.push(result); }, language));
@@ -415,6 +418,56 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
       modal.closeEl.click();
 
       expect(saved[0]?.template).toBe("Notes/daily.md");
+    });
+  });
+
+  describe("Testing the path of the template while it is typed", () => {
+    /**
+     *  Returns what the dialog shows for the path.
+     *
+     *  @param dialog - The dialog.
+     *
+     *  @returns Whether the field is red, and the parts of the line below it with their class.
+     *
+     *  @issues #63
+     */
+    const shown = ({ all, template }: ReturnType<typeof open>) => [template.classList.contains("dns-wrong"), ...all(".dns-path span").map(el => [el.className, el.textContent])];
+
+    test.each([
+      ["Notes/daily",       false, []],
+      [" Notes/daily.md ",  false, []],
+      ["",                  false, []],
+      ["  ",                false, []],
+      ["Notes/da",          true,  [["dns-fits", "Notes/da"]]],
+      [" Notes/x ",         true,  [["dns-fits", "Notes/"], ["dns-unfit", "x"]]],
+      ["Note/daily",        true,  [["dns-unfit", "Note/daily"]]],
+      // no path begins with it, but the list suggests a note
+      ["dai",               true,  [["dns-fits", "dai"]]]
+    ])("for %j, the field is red: %j, and the line below it shows %j (#63)", (text, isRed, parts) => {
+      const dialog = open(file({ template: "Templates/year.md" }));
+      expect(shown(dialog)).toEqual([false]);
+
+      enter(dialog.template, text);
+      expect(shown(dialog)).toEqual([isRed, ...parts]);
+    });
+
+    test("a selected suggestion is not red (#63)", () => {
+      const dialog = open(file());
+      enter(dialog.template, "dai");
+      dialog.suggest.selectSuggestion(defined(NOTES[1], "the note"));
+
+      expect(shown(dialog)).toEqual([false]);
+    });
+
+    test.each([[{ templater: "Templates" }], [{}]] as [TemplateSources][])("a template that is gone is red from the beginning, with the folders %j (#63)", sources => {
+      expect(shown(open(file({ template: "Notes/gone.md" }), undefined, sources))).toEqual([true, ["dns-fits", "Notes/"], ["dns-unfit", "gone"]]);
+    });
+
+    test("the button that removes the template also removes the line (#63)", () => {
+      const dialog = open(file({ template: "gone.md" }), undefined, {});
+      dialog.get("[data-icon='x']").click();
+
+      expect(shown(dialog)).toEqual([false]);
     });
   });
 

@@ -1,7 +1,8 @@
 /**
  *  src/lib/structure/templates.ts: ts-notes-daily-note-structure
  *
- *  The template folder: the one of Templater, or the one of the core plugin "Templates".
+ *  The template folder: the one of Templater, or the one of the core plugin "Templates"; and
+ *  the check of the path of a template.
  *
  *  Both plugins offer no way to ask for their folder, so this module reads their settings.
  *  Neither these settings nor the way to them is documented. Everything is checked, and
@@ -12,6 +13,7 @@
  *//*
  *  Issues:
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #63 Show while typing which part of a template path exists
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -112,4 +114,39 @@ export function isNote(app: App, path: string | null | undefined): boolean {
 
   const file = path ? app.vault.getAbstractFileByPath(path) : null;
   return (file instanceof TFile) && (file.extension === "md");
+}
+
+/**
+ *  Returns the beginning of a path that fits to the vault: the folders that exist, and the
+ *  last part if a folder or a note begins with it. The rest of the path is wrong.
+ *
+ *  @param app - The app of Obsidian.
+ *  @param path - The path as the user types it, complete or not.
+ *
+ *  @returns The part that fits, the whole path if nothing is wrong so far; an empty text if
+ *    the path is missing.
+ *  @throws TypeError if the app is missing.
+ *
+ *  @issues #63
+ */
+export function fittingPart(app: App, path: string | null | undefined): string {
+  if (!app)  throw new TypeError(`fittingPart: expected an app, got ${String(app)}`);
+  if (!path) return "";
+
+  let folder = app.vault.getRoot();
+  let start  = 0;
+
+  // Obsidian treats both slashes alike, and several of them like one
+  for (const { index } of path.matchAll(/[\\/]/g)) {
+    const name = path.slice(start, index);
+    const next = name ? folder.children.find(child => (child instanceof TFolder) && (child.name === name)) : folder;
+
+    if (!(next instanceof TFolder)) return path.slice(0, start);
+    folder = next;
+    start  = index + 1;
+  }
+
+  const rest = path.slice(start);
+  const fits = folder.children.some(child => child.name.startsWith(rest) && ((child instanceof TFolder) || ((child instanceof TFile) && (child.extension === "md"))));
+  return (fits || !rest) ? path : path.slice(0, start);
 }

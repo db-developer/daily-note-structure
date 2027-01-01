@@ -13,6 +13,10 @@ Das Feld schlägt die Notizen deines Vorlagenordners vor: des Ordners von Templa
 Ordners des Obsidian-Plugins **Vorlagen**. Ohne einen solchen Ordner lässt sich keine Vorlage
 auswählen.
 
+Du kannst auch den Pfad jeder anderen Notiz eintippen. Der Text ist rot, bis es die Notiz gibt.
+Die Zeile unter dem Feld zeigt gelb, welcher Teil des Pfads passt, und rot, was falsch ist.
+Groß- und Kleinschreibung zählen.
+
 ### Verwendung
 
 - **Für Dateien**  

@@ -1,11 +1,13 @@
 /**
  *  src/test/structure/01.07.templates.test.ts: ts-notes-daily-note-structure
  *
- *  Tests of the template folder: which plugin it comes from, and which notes are in it.
+ *  Tests of the template folder: which plugin it comes from, and which notes are in it; and
+ *  of the check of a path.
  *
  *//*
  *  Issues:
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #63 Show while typing which part of a template path exists
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -19,9 +21,11 @@ import      { App,
               TFile,
               TFolder         } from "obsidian";
 import      { findTemplates,
+              fittingPart,
               isNote,
               notesIn         } from "../../lib/structure/templates";
 import      { invalid,
+              rootOf,
               setTemplates    } from "../helpers";
 import type { TemplateSources } from "../helpers";
 
@@ -109,6 +113,49 @@ describe("Running structure/01.07.templates.test.ts", () => {
 
     test.each([null, undefined])("throws for the app %j (#61)", app => {
       expect(() => isNote(invalid(app), "a.md")).toThrow(new TypeError(`isNote: expected an app, got ${String(app)}`));
+    });
+  });
+
+  describe("Testing fittingPart", () => {
+    // The files of the vault.
+    const PATHS = ["root.md", "picture.png", "Family/Dirk/2027-01-01.md", "Family/notes.md", "Familie/Dirk/other.md", "Familie/photo.png"];
+
+    test.each([
+      // at the root of the vault
+      ["",                         "",                         ""],
+      ["roo",                      "roo",                      ""],
+      ["root.m",                   "root.m",                   ""],
+      ["Fam",                      "Fam",                      ""],
+      ["fam",                      "",                         "fam"],
+      ["pic",                      "",                         "pic"],
+      ["x",                        "",                         "x"],
+      // in folders
+      ["Family/",                  "Family/",                  ""],
+      ["Family/Di",                "Family/Di",                ""],
+      ["Family/Dirk/2027-01-01",   "Family/Dirk/2027-01-01",   ""],
+      ["Family/Dirk/2028",         "Family/Dirk/",             "2028"],
+      ["Familie/Dirk/2027-01-01",  "Familie/Dirk/",            "2027-01-01"],
+      ["Familie/ph",               "Familie/",                 "ph"],
+      ["Fam/Dirk/2027-01-01",      "",                         "Fam/Dirk/2027-01-01"],
+      ["Family/x/Dirk",            "Family/",                  "x/Dirk"],
+      ["root.md/x",                "",                         "root.md/x"],
+      // slashes that Obsidian corrects
+      ["/Family//Dirk/2027",       "/Family//Dirk/2027",       ""],
+      ["Family\\Dirk\\x",          "Family\\Dirk\\",           "x"]
+    ])("divides %j into %j and %j (#63)", (text, fits, rest) => {
+      const app = new App();
+      app.vault.getRoot = () => rootOf(PATHS);
+
+      expect(fittingPart(app, text)).toBe(fits);
+      expect(text.slice(fits.length)).toBe(rest);
+    });
+
+    test.each([null, undefined])("returns an empty text for %j (#63)", text => {
+      expect(fittingPart(new App(), text)).toBe("");
+    });
+
+    test.each([null, undefined])("throws for the app %j (#63)", app => {
+      expect(() => fittingPart(invalid(app), "a")).toThrow(new TypeError(`fittingPart: expected an app, got ${String(app)}`));
     });
   });
 });
