@@ -253,6 +253,7 @@ your structure. The plugin makes no network requests.
 - [Compatibility](docs/compatibility.md): which other plugins were tested, and what is better
   avoided
 - [Changelog](CHANGELOG.md): version history and release notes
+- [Grunt tasks](docs/grunt.md): how to test, build and deploy the plugin from its sources
 - [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a change
 - [License](LICENSE): full license text
 
