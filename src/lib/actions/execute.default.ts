@@ -569,7 +569,8 @@ export async function build(
  *
  * Notes:
  * - Expects a valid JSON string representing an array of folder/file nodes.
- * - Throws an error if the JSON is malformed or does not match the expected structure.
+ * - Shows a message and returns an empty array if there is no structure yet, if the JSON is
+ *   malformed or if it is no array.
  * - Useful for deserializing stored or user-provided folder templates.
  * - ✅ 1.3.0 fully tested (02.11.execute.default.parseStructure.test.ts)
  *
@@ -583,6 +584,12 @@ export function parseStructure(
 ): FolderStructure[] {
   let obj: unknown;
 
+  // no structure yet, e.g. right after the installation
+  if (!structure?.trim()) {
+    log.notice(I18N("info.settings.structure.missing"));
+    return [];
+  }
+
   try {
     obj = JSON.parse(structure);
   } catch (error) {
@@ -593,6 +600,11 @@ export function parseStructure(
   if (!Array.isArray(obj)) {
     log.notice(I18N("error.settings.structure.must.be.array"));
     return [];
+  }
+
+  // all entries were deleted in the settings
+  if (!obj.length) {
+    log.notice(I18N("info.settings.structure.missing"));
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- build() reports nodes of an unknown type

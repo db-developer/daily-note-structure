@@ -26,6 +26,7 @@ export const I18NKeys = {
   "error.settings.structure.unknown.type": true,
   "error.settings.structure.must.be.array": true,
   "error.settings.structure.invalid": true,
+  "info.settings.structure.missing": true,
   "settings.tab.general": true,
   "settings.tab.general.heading": true,
   "settings.tab.general.infotext.1": true,

@@ -301,12 +301,14 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
       if (!value) {
         node.template = undefined;
         this.setTemplateClass(template, "dns-node-template");
+        this.save(context, containerEl, rootStructure);
         return;
       }
 
       if (this.isTemplate(value)) {
         node.template = value;
         this.setTemplateClass(template, "dns-node-template-valid");
+        this.save(context, containerEl, rootStructure);
       } else {
         this.setTemplateClass(template, "dns-node-template-error");
       }

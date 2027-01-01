@@ -34,6 +34,7 @@ export const de: I18NResource<I18NKeyMap> = {
   "error.settings.structure.unknown.type": "Die Eigenschaft 'structure' in den Plugin-Einstellungen enthält einen unbekannten 'type'.",
   "error.settings.structure.must.be.array": "Die Eigenschaft 'structure' in den Plugin-Einstellungen muss ein Array enthalten.",
   "error.settings.structure.invalid": "Fehlerhafte JSON structure",
+  "info.settings.structure.missing": "Es ist noch keine Struktur festgelegt. Bitte lege sie zuerst in den Einstellungen des Plugins an.",
   "settings.tab.general": "Allgemein",
   "settings.tab.general.heading": "Daily Notes Struktur",
   "settings.tab.general.infotext.1": "Technische Beschreibung des 'daily notes structure' formats mittels JSON",
