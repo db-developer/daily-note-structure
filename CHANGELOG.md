@@ -1,6 +1,6 @@
 # Changelog
 
-[\[BOTTOM\]](#100---2021-06-18-1900) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[BOTTOM\]](#100---2021-06-18-1900) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 All notable changes to this project will be documented in this file.
 
@@ -146,6 +146,6 @@ Reorganized and Refactored
 - Create a structure for 'daily notes'
 - Toggle 'daily note' and 'daily note structure' buttons
 
-[\[TOP\]](#changelog) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+[\[TOP\]](#changelog) • [\[AI\]](AI.md) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
 
 <!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->

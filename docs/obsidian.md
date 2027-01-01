@@ -1,6 +1,6 @@
 # Obsidian
 
-[\[BOTTOM\]](#feedback) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+[\[BOTTOM\]](#feedback) • [\[AI\]](../AI.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 The root folder of this repository is an [Obsidian](https://obsidian.md/)
 vault. Obsidian is the tool of our choice for the project documentation.
@@ -58,6 +58,6 @@ Do you feel this page is missing essential information? Found a typo?
 Please file an issue on
 [GitHub](https://github.com/db-developer/ts-notes-daily-note-structure/issues).
 
-[\[TOP\]](#obsidian) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
+[\[TOP\]](#obsidian) • [\[AI\]](../AI.md) • [\[CHANGELOG\]](../CHANGELOG.md) • [\[LICENSE\]](../LICENSE) • [\[README\]](../README.md)
 
 <!-- template version: 2026-12-30 05:59 -->
