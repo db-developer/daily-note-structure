@@ -30,7 +30,7 @@ All notable changes to this project will be documented in this file.
 
 - No security fixes yet
 
-## [2.0.0] - \<date\>
+## [2.0.0] - 2027-01-01
 
 ### Added
 

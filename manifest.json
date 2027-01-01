@@ -1,7 +1,7 @@
 {
 	"id": "daily-note-structure",
 	"name": "Daily Note Structure",
-	"version": "1.4.0",
+	"version": "2.0.0",
 	"minAppVersion": "1.13.0",
 	"description": "One-Click create a structure for and including your daily notes.",
 	"author": "db-developer",
