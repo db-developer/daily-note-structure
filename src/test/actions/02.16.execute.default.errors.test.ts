@@ -6,6 +6,7 @@
  *
  *//*
  *  Issues:
+ *  - #4 Add CSS rules for the notice-* classes
  *  - #16 Cover the settings page and the plugin class with tests
  *
  *  © 2024 - 2027, db-developer.
@@ -71,9 +72,9 @@ describe("Running actions/02.16.execute.default.errors.test.ts", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  test("reports an entry of an unknown type (#16)", async () => {
+  test("reports an entry of an unknown type as an error (#4, #16)", async () => {
     await build(new App(), [], [invalid({ type: "link", namepattern: "a" })]);
 
-    expect(notice.mock.calls).toEqual([[`${I18N("error.settings.structure.unknown.type")} 'link'`]]);
+    expect(notice.mock.calls).toEqual([[`${I18N("error.settings.structure.unknown.type")} 'link'`, "error"]]);
   });
 });

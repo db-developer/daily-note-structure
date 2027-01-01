@@ -2,7 +2,8 @@ import { App,
          TFile,
          moment,
          normalizePath                    } from "obsidian";
-import { Log                              } from "ts-obsidian-log";
+import { Log,
+         NoticeLevels                     } from "ts-obsidian-log";
 import { I18N,
          I18NService                      } from "../bootstrap";
 import { STRINGS,
@@ -540,7 +541,8 @@ export async function build(
       await createFolder(app, parents, node);
     } else {
       log.notice(
-        `${I18N("error.settings.structure.unknown.type")} '${String(node.type)}'`
+        `${I18N("error.settings.structure.unknown.type")} '${String(node.type)}'`,
+        NoticeLevels.ERROR
       );
     }
   }
@@ -584,7 +586,7 @@ export function parseStructure(
   }
 
   if (!Array.isArray(obj)) {
-    log.notice(I18N("error.settings.structure.must.be.array"));
+    log.notice(I18N("error.settings.structure.must.be.array"), NoticeLevels.ERROR);
     return [];
   }
 

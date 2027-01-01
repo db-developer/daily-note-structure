@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - The files of a release carry an artifact attestation (#9)
+- Notices have a colored bar: blue for information, yellow for warnings, red for errors, green
+  for success (#4)
 
 ### Changed
 
