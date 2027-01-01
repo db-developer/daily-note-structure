@@ -11,6 +11,7 @@
  *  - #15 Rework the settings page
  *  - #44 Select the language for the names of folders and notes
  *  - #57 Select the daily note of the structure
+ *  - #59 Reset the daily note and select a folder note as the daily note
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -28,7 +29,8 @@ import type { PluginSettingsRenderContext,
               PluginSettingsSubTab             } from "ts-obsidian-ui-settings";
 import      { I18N                             } from "../../bootstrap";
 import type { DailyNoteStructurePluginSettings } from "../../settings";
-import      { findDaily,
+import      { canBeDaily,
+              findDaily,
               selectDaily                      } from "../../structure/daily";
 import      { languageName,
               languageOf,
@@ -173,19 +175,29 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
-   *  Shows the daily note with the path that it has today, or says that none is selected.
+   *  Shows the daily note with the path that it has today and a button to reset it, or says
+   *  that none is selected.
    *
    *  @param view - What the rows need.
    *
-   *  @issues #57
+   *  @issues #57, #59 (button, folder notes)
    */
-  private renderDaily({ context, structure, dailyEl }: View): void {
+  private renderDaily(view: View): void {
+    const { context, structure, dailyEl } = view;
     const amoment = now(context.settings.language);
-    const path    = findDaily(structure).map(entry => todaysName(entry, amoment)).join(" / ");
+    const entries = findDaily(structure);
+    const names   = entries.map(entry => todaysName(entry, amoment));
+
+    // the note of a folder is in the folder and has its name
+    if (entries.at(-1)?.type === FOLDER) names.push(`${String(names.at(-1))}.md`);
 
     dailyEl.empty();
-    new Setting(dailyEl).setName(I18N("daily.name")).setDesc(path || I18N("daily.missing"))
-      .settingEl.addClass(path ? "dns-daily-path" : "dns-daily-missing");
+    const setting = new Setting(dailyEl).setName(I18N("daily.name")).setDesc(names.join(" / ") || I18N("daily.missing"));
+    setting.settingEl.addClass(names.length ? "dns-daily-path" : "dns-daily-missing");
+
+    if (names.length) {
+      new ExtraButtonComponent(setting.descEl).setIcon("x").setTooltip(I18N("daily.reset")).onClick(() => { this.select(view, null); });
+    }
   }
 
   /**
@@ -272,18 +284,18 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
-   *  Adds the radio button that makes a file the daily note; for a folder, its place stays
-   *  empty. The selection is saved at once.
+   *  Adds the radio button that makes a file or a folder note the daily note; for a folder
+   *  without a note, its place stays empty.
    *
    *  @param view - What the rows need.
    *  @param row - The row of the entry.
    *  @param entry - The entry.
    *
-   *  @issues #57
+   *  @issues #57, #59 (folder notes)
    */
   private renderSelect(view: View, row: HTMLElement, entry: FolderStructure): void {
     const selectEl = row.createDiv({ cls: "dns-select" });
-    if (entry.type !== FILE) return;
+    if (!canBeDaily(entry)) return;
 
     const radioEl = selectEl.createEl("input", { type: "radio" });
     radioEl.name    = "dns-daily";
@@ -291,12 +303,24 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     radioEl.setAttribute("aria-label", I18N("daily.select"));
 
     radioEl.addEventListener("change", () => {
-      selectDaily(view.structure, entry);
-      this.store(view.context, view.structure);
-      this.renderTree(view);
+      this.select(view, entry);
       // the tree has new elements now; without this line, the arrow keys would stop working
       view.treeEl.querySelector<HTMLElement>(".dns-daily input")?.focus();
     });
+  }
+
+  /**
+   *  Changes the daily note, saves this at once and shows it.
+   *
+   *  @param view - What the rows need.
+   *  @param entry - The new daily note, or `null` to reset the selection.
+   *
+   *  @issues #59
+   */
+  private select(view: View, entry: FolderStructure | null): void {
+    selectDaily(view.structure, entry);
+    this.store(view.context, view.structure);
+    this.renderTree(view);
   }
 
   /**
@@ -352,8 +376,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     add("pencil",     I18N("entry.edit"), () => {
       new EntryModal(context.plugin.app, entry, result => {
         Object.assign(entry, result);
-        // a folder cannot be the daily note
-        if (entry.type === FOLDER) delete entry.daily;
+        if (!canBeDaily(entry)) delete entry.daily;
         this.change(context, structure);
       }, context.settings.language).open();
     });

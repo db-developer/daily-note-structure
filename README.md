@@ -152,7 +152,7 @@ Open **Settings → Daily Note Structure**.
 ![The settings page: the structure as a tree, with the name that every entry has today](docs/images/settings.png)
 
 The tree shows your folders and files. The column **Today** shows the name that an entry has
-today. The column **Daily note** has a radio button for every file, see
+today. The column **Daily note** has a radio button for every note, see
 [Daily note](#daily-note).
 
 - **Add folder** and **Add file** add an entry at the top level of your vault.
@@ -179,15 +179,17 @@ An entry opens in a window of its own:
 
 ### Daily note
 
-Your structure can contain several files, e.g. one for the day and one for the tasks of the
+Your structure can contain several notes, e.g. one for the day and one for the tasks of the
 month. The **daily note** is the one that you select in the column **Daily note**. It is blue
 in the tree, and above the tree, the settings show the path that it has today.
 
-- Only one file can be the daily note. A folder cannot be selected.
-- As long as no file is selected, a yellow text says so. The plugin does not select a file by
+- Only one note can be the daily note: a file, or the [folder note](#folder-notes) of a
+  folder. A folder without a template has no note, so it cannot be selected.
+- The red **✕** behind the path resets the selection.
+- As long as nothing is selected, a yellow text says so. The plugin does not select a note by
   itself.
-- The selection stays if you move or edit the file. If you remove it from the structure, or
-  change it to a folder, select another one.
+- The selection stays if you move or edit the entry. It is gone if you remove the entry, or if
+  the entry is a folder and has no template anymore.
 
 The selection does not change what a click on the icon creates: this is always the whole
 structure. It also does not change the daily note of the core plugin **Daily notes**, which has

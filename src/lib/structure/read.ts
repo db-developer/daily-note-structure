@@ -41,7 +41,7 @@ export function readStructure(text: string | null | undefined): FolderStructure[
   try {
     const structure = toEntries(JSON.parse(text));
 
-    // a damaged text can select several files, or a folder
+    // a damaged text can select several entries, or a folder without a note
     if (structure) selectDaily(structure, findDaily(structure).at(-1));
     return structure;
   } catch {

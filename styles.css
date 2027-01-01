@@ -13,6 +13,7 @@
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #49 Avoid column-gap
  *  - #57 Select the daily note of the structure
+ *  - #59 Reset the daily note and select a folder note as the daily note
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -162,7 +163,7 @@
   white-space: nowrap;
 }
 
-/* the radio button that makes a file the daily note */
+/* the radio button that makes a file or a folder note the daily note */
 .dns-select {
   display: flex;
   justify-content: center;
@@ -186,6 +187,19 @@
 .dns-daily .dns-name .dns-icon,
 .dns-daily.dns-row:not(.dns-head) .dns-today {
   color: var(--color-blue);
+}
+
+/* the button behind the path resets the selection */
+.dns-daily-path .setting-item-description {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
+}
+
+.dns-daily-path .clickable-icon {
+  flex: none;
+  padding: 2px;
+  color: var(--color-red);
 }
 
 .dns-daily-missing .setting-item-description {
