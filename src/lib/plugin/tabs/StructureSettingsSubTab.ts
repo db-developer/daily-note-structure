@@ -13,6 +13,7 @@
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #65 Say in the settings if Templater ignores new notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -44,6 +45,7 @@ import      { addSlash,
               shortenPath                      } from "../../structure/names";
 import      { readStructure                    } from "../../structure/read";
 import      { findTemplates,
+              ignoresNewNotes,
               isNote                           } from "../../structure/templates";
 import type { TemplateFolder                   } from "../../structure/templates";
 import      { todaysName                       } from "../../structure/today";
@@ -131,7 +133,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
 
     const languageEl = containerEl.createDiv();
     const templates  = findTemplates(context.plugin.app);
-    this.renderTemplates(containerEl, templates);
+    this.renderTemplates(containerEl, templates, ignoresNewNotes(context.plugin.app));
 
     const view = { context, structure, templates, dailyEl: containerEl.createDiv(), treeEl: containerEl.createDiv({ cls: "dns-tree" }) };
     this.renderLanguage(view, languageEl);
@@ -186,14 +188,16 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
-   *  Shows the template folder and whose it is, or says that it is missing.
+   *  Shows the template folder and whose it is, or says that it is missing. Another line says if
+   *  Templater does not carry out the commands in new notes.
    *
    *  @param containerEl - The element of the tab.
    *  @param templates - The template folder, or `null` if there is none.
+   *  @param isTemplaterOff - Whether Templater ignores new notes.
    *
-   *  @issues #61
+   *  @issues #61, #65 (Templater)
    */
-  private renderTemplates(containerEl: HTMLElement, templates: TemplateFolder | null): void {
+  private renderTemplates(containerEl: HTMLElement, templates: TemplateFolder | null, isTemplaterOff: boolean): void {
     const texts   = templates ? [`${templates.name}: ${addSlash(templates.path)}`] : [];
     const setting = new Setting(containerEl.createDiv()).setName(I18N("templates.name"));
 
@@ -202,6 +206,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
       setting.settingEl.addClass("dns-templates-missing");
     }
     setting.setDesc(texts.join(" "));
+    if (isTemplaterOff) setting.descEl.createDiv({ cls: "dns-templater-off", text: I18N("templates.templater.off") });
   }
 
   /**

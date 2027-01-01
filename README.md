@@ -272,6 +272,11 @@ To fill in dates or other values, use the plugin
 option **Trigger Templater on new file creation**, and it carries out its commands in the
 new note.
 
+If the commands stay in the new note as text, this option is off. It applies only to the device
+on which you set it, and an update of Templater can switch it off. As long as it is off, the
+settings say so in yellow below the template folder. For the other options that matter, see
+[settings of Templater](docs/compatibility.md#settings-of-templater).
+
 ### Folder notes
 
 If a folder has a template, the plugin also creates a note in the folder that has the same

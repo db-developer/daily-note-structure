@@ -70,6 +70,9 @@ planned: they follow when a bug is fixed.
 - 📦 **The path of a template is checked while you type.** The text is red until the note
   exists, and a line below the field shows which part of the path fits
   ([#63](https://github.com/db-developer/ts-notes-daily-note-structure/issues/63)).
+- 📦 **The settings say if Templater ignores new notes.** Then the commands of a template
+  would stay in the note as text. An update of Templater can switch off the option for it
+  ([#65](https://github.com/db-developer/ts-notes-daily-note-structure/issues/65)).
 
 ## Known limits
 
@@ -82,7 +85,8 @@ planned: they follow when a bug is fixed.
   or to refuse a swipe on phones. The plugin relies on undocumented methods for
   both ([design decision](design-decisions.md#the-dialog-of-an-entry-has-no-save-button)).
 - Templater and the core plugin Templates do not document how to read their template folder.
-  If one of them changes this, its folder counts as missing until the plugin is adapted
+  If one of them changes this, its folder counts as missing until the plugin is adapted. The
+  same is true for the option of Templater for new notes: it would count as switched off
   ([design decision](design-decisions.md#templates-come-from-the-template-folder-of-the-user)).
 
 ## Ideas and open questions

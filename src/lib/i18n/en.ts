@@ -19,6 +19,7 @@
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #65 Say in the settings if Templater ignores new notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -68,6 +69,7 @@ export const en: I18NResource<I18NKeyMap> = {
   "language.hint.selected": "If you select another language here, new folders and notes get names in the new language, next to the existing ones.",
   "templates.name": "Template folder",
   "templates.missing": "Missing!",
+  "templates.templater.off": "Templater is switched off for new notes. Switch on 'Trigger Templater on new file creation' in its settings.",
   "templates.problem.none": "There is no template folder. Please set it in the settings of Templater or of the core plugin 'Templates'.",
   "templates.problem.missing": "The following template folder does not exist:",
   "templates.problem.empty": "The following template folder contains no note:",

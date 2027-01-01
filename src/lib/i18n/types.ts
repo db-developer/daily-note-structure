@@ -19,6 +19,7 @@
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
  *  - #61 Use the template folder of Templater or Obsidian
+ *  - #65 Say in the settings if Templater ignores new notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -60,6 +61,7 @@ export const I18NKeys = {
   "language.hint.selected": true,
   "templates.name": true,
   "templates.missing": true,
+  "templates.templater.off": true,
   "templates.problem.none": true,
   "templates.problem.missing": true,
   "templates.problem.empty": true,

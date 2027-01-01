@@ -14,6 +14,7 @@
  *  Issues:
  *  - #61 Use the template folder of Templater or Obsidian
  *  - #63 Show while typing which part of a template path exists
+ *  - #65 Say in the settings if Templater ignores new notes
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -46,9 +47,12 @@ export interface TemplateFolder {
  *  document them, so each of them can be missing. Only enabled plugins are in `plugins`.
  */
 interface UndocumentedApp {
-  plugins?:         { plugins?: Record<string, { settings?: { templates_folder?: unknown } } | undefined> } | null;
+  plugins?:         { plugins?: Record<string, { settings?: { templates_folder?: unknown; trigger_on_file_creation?: unknown } } | undefined> } | null;
   internalPlugins?: { getEnabledPluginById?: (id: string) => { options?: { folder?: unknown } } | null } | null;
 }
+
+// The name under which Templater stores its settings for the device.
+const LOCAL_SETTINGS = "templater-local-settings";
 
 /**
  *  Returns the template folder: the one of Templater if it is enabled and has one, otherwise
@@ -78,6 +82,30 @@ export function findTemplates(app: App): TemplateFolder | null {
     return { name, path, folder: app.vault.getFolderByPath(path) };
   }
   return null;
+}
+
+/**
+ *  Tells whether Templater is enabled, but does not carry out the commands in new notes. Its
+ *  option "Trigger Templater on new file creation" belongs to the device and is off by
+ *  default. Versions before 2.27.0 have it in their settings.
+ *
+ *  @param app - The app of Obsidian.
+ *
+ *  @returns `true` if the option is off, `false` also if Templater is disabled.
+ *  @throws TypeError if the app is missing.
+ *
+ *  @issues #65
+ */
+export function ignoresNewNotes(app: App): boolean {
+  if (!app) throw new TypeError(`ignoresNewNotes: expected an app, got ${String(app)}`);
+
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- every part is optional and checked below
+  const templater = (app as unknown as UndocumentedApp).plugins?.plugins?.["templater-obsidian"];
+  if (!templater) return false;
+
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the value is only compared
+  const local = app.loadLocalStorage(LOCAL_SETTINGS) as { trigger_on_file_creation?: unknown } | null;
+  return (templater.settings?.trigger_on_file_creation ?? local?.trigger_on_file_creation) !== true;
 }
 
 /**
