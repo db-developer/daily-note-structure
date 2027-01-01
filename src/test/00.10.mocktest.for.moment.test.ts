@@ -1,18 +1,27 @@
-// src/test/00.10.mocktest.for.moment.test.ts
-
-// imports <for the tests>
+/**
+ *  src/test/00.10.mocktest.for.moment.test.ts: ts-notes-daily-note-structure
+ *
+ *  The `moment` of the test environment works like the one of Obsidian: it creates dates,
+ *  formats them and calculates with them.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path            from "path";
 import { fileURLToPath } from "url";
 import { moment        } from "obsidian";
 
-/**
- * Tests for verifying that the moment import (mock or real) behaves correctly.
- * Focus:
- *  - The import produces an object that can be called as a function.
- *  - Instances can be created using moment("datestring").
- *  - Instances have a working .format() method.
- *  - Optional: check basic date manipulation methods like .day() and .add().
- */
 describe( `Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   describe("Testing moment mock / import", () => {
@@ -21,16 +30,6 @@ describe( `Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").s
       expect(moment).toBeDefined();
       expect(typeof moment).toBe("function");
     });
-
-/*
-    test("should expose moment.Moment type on moment", () => {
-      expect(moment.Moment).toBeDefined();
-      expect(typeof moment.Moment).toBe("function");
-
-      const m = moment("2026-01-17");
-      expect(m instanceof moment.Moment).toBe(true);
-    });
-*/
 
     test("should create a moment instance from a date string", () => {
       const m = moment("2026-01-17");

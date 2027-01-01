@@ -1,11 +1,41 @@
-// src/test/__mocks__/obsidian.ts
+/**
+ *  src/test/__mocks__/obsidian.ts: ts-notes-daily-note-structure
+ *
+ *  Hand-written replacement for the API of Obsidian, which exists only in the app. The
+ *  components create real elements, so that tests can use the settings page like a user.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #12 A changed template is lost if nothing else is changed
+ *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
+ *  - #15 Rework the settings page
+ *  - #16 Cover the settings page and the plugin class
+ *  - #17 Remove unused code and translate the German comments
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   momentCJS           from "moment";
 import { installDomMethods } from "./dom";
 import { invalid           } from "../helpers";
 
 installDomMethods();
 
+/**
+ *  The app with an empty vault. A test replaces the methods of the vault that it needs.
+ *
+ *  @issues none (initial implementation)
+ */
 export class App {
+  // The vault: nothing exists in it, and what is created is returned, but not kept.
   vault: any = {
     getFolderByPath: () => undefined,
     createFolder: async (path: string) => ({ path }),
@@ -147,8 +177,15 @@ export const MarkdownRenderer = {
   render: async (_app: unknown, markdown: string, el: HTMLElement): Promise<void> => { el.textContent = markdown; }
 };
 
+/**
+ *  A file in the vault.
+ *
+ *  @issues none (initial implementation)
+ */
 export class TFile {
+  // The path, beginning at the root of the vault.
   path: string = "";
+  // The extension without its dot.
   extension: string = "md";
 
   /**
@@ -610,13 +647,16 @@ export class Setting {
   }
 }
 
+/**
+ *  Returns a path as Obsidian writes it; here, it stays as it is.
+ *
+ *  @param p - The path.
+ *
+ *  @returns The same path.
+ *
+ *  @issues none (initial implementation)
+ */
 export const normalizePath = (p: string) => p;
 
-/**
- * Re-export real moment as provided by Obsidian.
- *
- * - moment is a callable function
- * - moment(...) returns a real Moment instance
- * - moment.Moment exists as a type/runtime reference
- */
+// Obsidian exports the real Moment.js as well.
 export const moment = momentCJS;

@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #6 Build with Grunt and add scripts to clean and deploy
+ *  - #18 Add file headers and doc comments to all source files
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -19,8 +20,9 @@ import { readFileSync  } from "node:fs";
 import { withoutImages } from "../../../../.config/rollup/markdown.mjs";
 import { invalid       } from "../../helpers";
 
-// A badge with a link and one without.
+// A badge with a link.
 const BADGE = "[![codecov](https://codecov.io/badge.svg)](https://codecov.io/gh/a/b)";
+// A badge without a link.
 const PLAIN = "![Build & Test](https://github.com/a/b/badge.svg)";
 
 describe("Running @config/rollup/00.05.markdown.test.ts", () => {

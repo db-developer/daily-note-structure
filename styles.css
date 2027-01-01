@@ -1,4 +1,24 @@
-/* obsidian daily note structure plugin */
+/*
+ *  styles.css: ts-notes-daily-note-structure
+ *
+ *  Styles of the settings page, of the dialog for an entry and of the notices.
+ *
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #4 Add CSS rules for the notice-* classes
+ *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
+ *  - #15 Rework the settings page
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
+
 /* the settings page without the card that Obsidian draws under groups of settings */
 .plugin-settings-subtabs-group {
   --setting-items-background: transparent;
@@ -290,10 +310,11 @@
 .dns-help {
   margin-top: var(--size-4-6);
 }
-/* ==========================================================================
-   GitHub-like Markdown styling for plugin README
-   Scoped to .dns-plugin-html to avoid global side effects
-   ========================================================================== */
+
+/*
+ *  The README and the help texts in the settings look like Markdown on GitHub. Every rule
+ *  begins with `.dns-plugin-html`, so that nothing else in Obsidian changes.
+ */
 
 .dns-plugin-html {
   font-family: var(--font-text, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -515,10 +536,10 @@
   margin-bottom: 0;
 }
 
-/* ==========================================================================
-   Notices: a colored bar shows how serious a message is. The text keeps its
-   color, because notices are black in the light mode as well.
-   ========================================================================== */
+/*
+ *  Notices: a colored bar shows how serious a message is. The text keeps its color, because
+ *  notices are black in the light mode as well.
+ */
 
 .notice-error,
 .notice-warn,

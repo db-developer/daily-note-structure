@@ -1,5 +1,22 @@
-// src/test/02.10.execute.default.build.test.ts
-
+/**
+ *  src/test/actions/02.10.execute.default.build.test.ts: ts-notes-daily-note-structure
+ *
+ *  The files and folders of a structure are created, also nested ones.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path              from "path";
 import { fileURLToPath   } from "url";
 import { App,
@@ -14,14 +31,6 @@ import { FILE,
 import { stub            } from "../helpers";
 import * as Execute from "../../lib/actions/execute.default";
 
-/**
- * Tests for build
- * Focus is on:
- *  - Correctly creating files and folders based on type
- *  - Handling nested structures (children)
- *  - Proper namepattern resolution
- *  - Integration with Vault mocks
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   beforeEach(() => {

@@ -1,5 +1,23 @@
-// src/test/02.07.execute.default.createFileData.test.ts
-
+/**
+ *  src/test/actions/02.07.execute.default.createFileData.test.ts: ts-notes-daily-note-structure
+ *
+ *  The content for a new file is the text of its template. There is none without a template,
+ *  and a notice if the template is missing.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path              from "path";
 import { fileURLToPath   } from "url";
 import { App,
@@ -10,11 +28,10 @@ import { FolderStructure } from "../../lib/types";
 import { invalid,
          stub            } from "../helpers";
 
-// ------------------------
-// Mock ts-obsidian-log; Vitest runs this before the imports
-// ------------------------
+// The notices that the code under test shows.
 const noticeMock = vi.fn();
 
+// Vitest runs this before the imports.
 vi.mock("ts-obsidian-log", () => ({
   Log: {
     init: () => ({
@@ -26,13 +43,6 @@ vi.mock("ts-obsidian-log", () => ({
   },
 }));
 
-/**
- * Tests for createFileData
- * Focus is on handling template files:
- * - Returns file content if template exists
- * - Returns undefined and logs notice if template file is missing
- * - Handles node without template gracefully
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   describe("Testing createFileData", () => {

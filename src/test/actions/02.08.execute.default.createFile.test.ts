@@ -1,5 +1,24 @@
-// src/test/02.08.execute.default.createFile.test.ts
-
+/**
+ *  src/test/actions/02.08.execute.default.createFile.test.ts: ts-notes-daily-note-structure
+ *
+ *  The file of an entry is created with its name for today and the content of its template;
+ *  a missing template does not prevent it.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #15 Rework the settings page
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path              from "path";
 import { fileURLToPath   } from "url";
 import { App,
@@ -11,10 +30,9 @@ import { FolderStructure } from "../../lib/types";
 import { stub            } from "../helpers";
 import * as Execute from "../../lib/actions/execute.default";
 
-// ------------------------
-// Mock ts-obsidian-log; Vitest runs this before the imports
-// ------------------------
+// The notices that the code under test shows.
 const noticeMock = vi.fn();
+// Vitest runs this before the imports.
 vi.mock("ts-obsidian-log", () => ({
   Log: {
     init: () => ({
@@ -26,21 +44,14 @@ vi.mock("ts-obsidian-log", () => ({
   },
 }));
 
-/**
- * Tests for createFile
- * Focus is on combining template resolution and file creation:
- *  - createFileImpl is called with correct path and data
- *  - Template content is merged correctly
- *  - Handles missing template gracefully
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   beforeEach(() => {
-    vi.clearAllMocks();   // Reset all mocks before each test
+    vi.clearAllMocks();
   });
 
   afterEach(() => {
-    vi.restoreAllMocks(); // Restore spies after each test
+    vi.restoreAllMocks();
   });
 
   describe("Testing createFile", () => {

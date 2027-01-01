@@ -1,6 +1,22 @@
-// src/test/02.06.execute.default.createFileImpl.test.ts
-
-// imports <for the tests>
+/**
+ *  src/test/actions/02.06.execute.default.createFileImpl.test.ts: ts-notes-daily-note-structure
+ *
+ *  A file is created only if it does not exist.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import   path             from "path";
 import { fileURLToPath  } from "url";
 import { App,
@@ -9,10 +25,6 @@ import { App,
 import { createFileImpl } from "../../lib/actions/execute.default";
 import { stub           } from "../helpers";
 
-/**
- * Tests for createFileImpl()
- * Ensures files are returned if existing or created if missing.
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
 
   describe("Testing createFileImpl", () => {

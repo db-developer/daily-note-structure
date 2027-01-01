@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #15 Rework the settings page
+ *  - #18 Add file headers and doc comments to all source files
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -22,7 +23,15 @@ import      { checkEntry      } from "../../lib/structure/check";
 import type { FolderStructure } from "../../lib/types";
 import      { invalid         } from "../helpers";
 
-// The only note in the vault.
+/**
+ *  Returns whether a note exists; here, there is only one.
+ *
+ *  @param path - The path of the note.
+ *
+ *  @returns Whether it exists.
+ *
+ *  @issues #15
+ */
 const isTemplate = (path: string): boolean => path === "Templates/daily.md";
 
 /**

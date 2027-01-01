@@ -1,6 +1,24 @@
-// mocks
-
-// imports for the first describe
+/**
+ *  src/test/actions/02.04.execute.default.resolved.test.ts: ts-notes-daily-note-structure
+ *
+ *  Every pattern gets the text for a date: formats of Moment.js, and the month in which the
+ *  week begins for every day of a week. Unknown patterns get none.
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #17 Remove unused code and translate the German comments
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import        path             from "path";
 import      { fileURLToPath  } from "url";
 import      { moment         } from "obsidian";
@@ -15,12 +33,6 @@ import type { NamePattern    } from "../../lib/actions/execute.default";
 // A pattern for the first day of the week.
 type SpecialWeekPattern = NamePattern & { format: SpecialWeekKey };
 
-/**
- * Test suite for the `resolved` function.
- *
- * Ensures that patterns are correctly transformed into their resolved string
- * representations, for both standard Moment.js formats and special week keys.
- */
 describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").split("/test/")[1] || fileURLToPath(import.meta.url))}`, () => {
   describe("Testing resolved", () => {
     test("Function exists and is callable", () => {
@@ -38,7 +50,8 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     });
 
     test("Resolves SpecialWeekKeys correctly", () => {
-      const now = moment("2026-01-17"); // Saturday
+      // a Saturday
+      const now = moment("2026-01-17");
       const pttrns: SpecialWeekPattern[] = SPECIALWEEKKEYS.map((key) => ({ key: `{{${key}}}`, format: key }));
 
       resolved(now, pttrns);
@@ -76,15 +89,15 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
     });
 
     test("SpecialWeekKeys resolve correctly for all weekdays", () => {
-      // map of weekday numbers to moment dates in the same week
+      // the days of one week by their number, beginning with Sunday
       const weekdays = {
-        0: "2026-01-18", // Sunday
-        1: "2026-01-12", // Monday
-        2: "2026-01-13", // Tuesday
-        3: "2026-01-14", // Wednesday
-        4: "2026-01-15", // Thursday
-        5: "2026-01-16", // Friday
-        6: "2026-01-17", // Saturday
+        0: "2026-01-18",
+        1: "2026-01-12",
+        2: "2026-01-13",
+        3: "2026-01-14",
+        4: "2026-01-15",
+        5: "2026-01-16",
+        6: "2026-01-17",
       };
 
       Object.values(weekdays).forEach((date) => {

@@ -1,3 +1,31 @@
+/**
+ *  src/lib/actions/execute.default.ts: ts-notes-daily-note-structure
+ *
+ *  Creates the files and folders of the structure in the settings. Only what is missing is
+ *  created; existing files and folders are never changed.
+ *
+ *  @module ts-notes-daily-note-structure/actions/execute.default
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #3 Upgrade ts-obsidian-log to ^2.0.0 and remove error casts
+ *  - #4 Add CSS rules for the notice-* classes
+ *  - #5 Enforce 100 % coverage thresholds in the Vitest configuration
+ *  - #8 Add ESLint and a type check
+ *  - #13 The first click after the installation shows an error
+ *  - #15 Rework the settings page
+ *  - #18 Add file headers and doc comments to all source files
+ *  - #34 Show a notice if a file or a folder cannot be created
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import { App,
          TFile,
          moment,
@@ -17,16 +45,17 @@ import { FILE,
          FOLDER,
          FolderStructure                  } from "../types";
 
-
-/* configure moment *//* TODO! */
-// the language is missing only before "../bootstrap" is loaded, so "undefined" cannot be reached
+/*
+ *  The names of months and days appear in the language of Obsidian. It is missing only
+ *  before "../bootstrap" is loaded, so "undefined" cannot be reached.
+ */
 /* v8 ignore next -- @preserve */
 moment.locale(I18NService.language || undefined);
 
-/* configure Log */
+// The log of the plugin; it shows the notices.
 const log = Log.init();
 
-/* Setup a regular expression for matching '{{format}}' patterns */
+// A pattern in a name, e.g. {{YYYY}}.
 const reg = new RegExp( "{{(\\w+)}}", "gm" );
 
 /**
@@ -44,25 +73,14 @@ export interface NamePattern {
 }
 
 /**
- * Type guard to determine whether a given string is a valid `SpecialWeekKey`.
+ *  Returns whether a text is a pattern for the month in which the week begins. TypeScript
+ *  then knows it as a key of {@link SPECIALWEEKMAP}.
  *
- * This function checks if the input `key` exists in the {@link SPECIALWEEKKEYS}
- * array. If true, TypeScript will narrow the type of `key` to `SpecialWeekKey`,
- * allowing safe access to {@link SPECIALWEEKMAP} without casts or runtime errors.
+ *  @param key - The pattern without its braces.
  *
- * Note:
- *   - ✅ 1.3.0 fully tested (02.01.execute.default.isSpecialWeekKey.test.ts)
+ *  @returns Whether it is such a pattern.
  *
- * @param key - The string to check.
- * @returns `true` if `key` is a valid `SpecialWeekKey`, otherwise `false`.
- *
- * Usage example:
- * ```ts
- * if (isSpecialWeekKey(pattern.format)) {
- *   // pattern.format is now typed as SpecialWeekKey
- *   const format = SPECIALWEEKMAP[pattern.format];
- * }
- * ```
+ *  @issues none (initial implementation)
  */
 export function isSpecialWeekKey(key: string): key is SpecialWeekKey {
   const keys: readonly string[] = SPECIALWEEKKEYS;
@@ -70,53 +88,16 @@ export function isSpecialWeekKey(key: string): key is SpecialWeekKey {
 }
 
 /**
- * Resolves template patterns into actual string values based on a Moment.js date.
+ *  Adds the text for a date to every pattern.
  *
- * This function iterates over an array of pattern objects (each with a `format` key),
- * and adds a `resolved` property to each object representing the computed string value.
+ *  A format of Moment.js gives the text of the date itself. A pattern such as `MOW` gives
+ *  the month of the Monday of the same week, which can be the month before. An unknown
+ *  pattern stays as it is, without a text.
  *
- * Resolution logic:
- * 1. **Standard Moment.js formats**:
- *    If `pattern.format` is included in `FORMATKEYS`, the value is computed using
- *    `amoment.format(pattern.format)`.
+ *  @param amoment - The date.
+ *  @param patterns - The patterns; they are changed in place.
  *
- * 2. **Special week keys**:
- *    If `pattern.format` is included in `SPECIALWEEKKEYS`, it represents a week-based
- *    pattern (like "MOW", "MMMOW"). The function computes the **first day of the current
- *    week (Monday)** relative to the given date `amoment`, then formats it using the
- *    corresponding entry in `SPECIALWEEKMAP`.
- *
- *    Calculation:
- *      - `cday = amoment.day()`  // 0=Sunday, 1=Monday, …, 6=Saturday
- *      - `delta = cday < 1 ? 6 : cday - 1`  // days to subtract to reach Monday
- *      - `frstday = amoment.clone().add(-delta, "days")`
- *      - `pattern.resolved = frstday.format(SPECIALWEEKMAP[pattern.format])`
- *
- * 3. **Unknown patterns**:
- *    If `pattern.format` is neither in `FORMATKEYS` nor `SPECIALWEEKKEYS`, the
- *    `resolved` property is left `undefined`.
- *
- * Note:
- *   - ✅ 1.3.0 fully tested (02.01.execute.default.resolved.test.ts)
- *   - TypeScript considerations:
- *     - The `patterns` array is expected to contain objects with at least:
- *       ```ts
- *         { key: string; format: string; resolved?: string }
- *       ```
- *     - `resolved` is added in-place, so no return value is produced.
- *
- * Example usage:
- * ```ts
- * const now = moment("2026-01-17");
- * const pttrns = patterns("{{YYYY}}-{{MOW}}");
- * resolved(now, pttrns);
- * // pttrns[0].resolved = "2026"
- * // pttrns[1].resolved = "1"  // first day of the week formatted as "M"
- * ```
- *
- * @param {moment.Moment} amoment - The Moment.js date (from obsidian import) used for pattern resolution.
- * @param {NamePattern[]} patterns -
- *   Array of pattern objects to resolve. Each object will be mutated to include `resolved`.
+ *  @issues none (initial implementation)
  */
 export function resolved(
   amoment: moment.Moment,
@@ -136,36 +117,14 @@ export function resolved(
 }
 
 /**
- * Extract all template patterns from a name pattern string.
+ *  Returns all patterns in a name, in their order. A pattern that occurs several times is
+ *  returned as often. Unknown patterns are included; {@link resolved} adds the texts.
  *
- * This function scans a given string for placeholders wrapped in double curly braces,
- * e.g., `{{YYYY}}`, `{{MM}}`, `{{DD}}`, which are intended to be replaced with dynamic
- * values such as date components or custom formats. It returns an array of objects
- * representing each found pattern, including its original key (the string matched
- * including braces) and the raw format identifier inside the braces.
+ *  @param namepattern - The name, e.g. `{{YYYY}}-{{MM}}`.
  *
- * The order of patterns in the returned array corresponds to the order of appearance
- * in the input string. Duplicate patterns are preserved, enabling repeated replacements
- * if necessary.
+ *  @returns The patterns; an empty list if there are none.
  *
- * This function does **not** resolve the patterns to actual values; it only detects
- * and lists them. Use the `resolved()` function in conjunction with `patterns()` to
- * compute the actual string replacements.
- *
- * Completeness:
- *  - Detects all {{format}} placeholders, including all standard Moment.js formats.
- *  - Detects special weekly placeholders like {{MOW}}, {{MMMOW}}, which are mapped
- *    to the first day of the week for the specified month format.
- *  - Preserves the original order for sequential replacement to avoid accidental
- *    overwrites in multi-pattern strings.
- *
- * Note:
- *   - ✅ 1.3.0 fully tested (02.01.execute.default.patterns.test.ts)
- *
- * @param {string} namepattern - A string potentially containing one or more template patterns.
- * @returns {NamePattern[]} An array of objects, each containing:
- *   - `key`: the exact matched substring including `{{` and `}}`
- *   - `format`: the inner pattern identifier (e.g., "YYYY", "MM", "MOW")
+ *  @issues none (initial implementation)
  */
 export function patterns(namepattern: string): NamePattern[] {
   reg.lastIndex = 0;
@@ -180,51 +139,21 @@ export function patterns(namepattern: string): NamePattern[] {
 }
 
 /**
- * Resolves all template patterns in a string into their corresponding string values.
+ *  Replaces all patterns in a name by the text for a date. An unknown pattern stays in the
+ *  name.
  *
- * This function scans the provided `namepattern` string for placeholders of the form
- * `{{format}}` and replaces them with the computed values based on a given Moment.js date.
- * It handles both standard Moment.js date formats and custom special week keys.
+ *  @example
+ *  ```ts
+ *  // 2026-01-17 is a Saturday, and the Monday of its week is in January, too
+ *  resolve("{{YYYY}}-{{MOW}} {{UNKNOWN}}", moment("2026-01-17"));   // "2026-1 {{UNKNOWN}}"
+ *  ```
  *
- * Resolution logic:
- * 1. Extracts all patterns using `patterns(namepattern)` → returns an array of objects:
- *      { key: "{{format}}", format: "format" }
- * 2. Calls `resolved(amoment, pttrns)` which computes `pattern.resolved` for:
- *      - Standard Moment.js formats (contained in `FORMATKEYS`)
- *      - Special week keys (contained in `SPECIALWEEKKEYS` and mapped via `SPECIALWEEKMAP`)
- * 3. Replaces each pattern in the string sequentially, using:
- *      ```ts
- *      const rplce = pattern.resolved ?? pattern.key;
- *      namepattern = namepattern.replace(pattern.key, rplce);
- *      ```
- *      - If `pattern.resolved` is undefined (unknown pattern), the original `pattern.key` remains in the string.
+ *  @param namepattern - The name with its patterns.
+ *  @param amoment - The date; the current time by default.
  *
- * Note:
- *   - Multiple patterns in the string are replaced **in order of appearance**.
- *   - Repeated patterns are replaced multiple times.
- *   - Unknown patterns are left unchanged (fallback to `pattern.key`).
- *   - Special week keys (e.g., "MOW", "MMMOW") are resolved to the **first day of the current week**
- *     using `SPECIALWEEKMAP` formatting.
- *   - ✅ 1.3.0 fully tested (02.01.execute.default.resolve.test.ts)
+ *  @returns The name for this date.
  *
- * Example usage:
- * ```ts
- * const now = moment("2026-01-17");
- * const result = resolve("week-{{MOW}}-{{YYYY}}.md", now);
- * // result => "week-1-2026.md"
- *
- * const unknown = resolve("note-{{UNKNOWN}}.md", now);
- * // unknown => "note-{{UNKNOWN}}.md"  // fallback to original pattern key
- * ```
- *
- * TypeScript considerations:
- * - `namepattern` is a string potentially containing any number of `{{format}}` placeholders.
- * - `amoment` is a Moment.js object used to compute date-based values.
- * - Returns a string with all recognized patterns replaced.
- *
- * @param {string} namepattern - The input string containing template patterns.
- * @param {moment.Moment} [amoment=moment()] - Moment.js date used for resolution. Defaults to current date/time.
- * @returns {string} - The resolved string with all recognized patterns replaced.
+ *  @issues none (initial implementation)
  */
 export function resolve(
   namepattern: string,
@@ -242,30 +171,17 @@ export function resolve(
 }
 
 /**
- * Creates a folder inside an Obsidian vault using the provided parameters.
+ *  Creates a folder, unless it exists.
  *
- * This function is a low-level implementation for folder creation. It handles
- * the actual folder path construction based on parent directories, ensures
- * that intermediate folders exist, and returns the full path of the created folder.
+ *  @param app - The app of Obsidian.
+ *  @param parents - The names of the folders around it, beginning at the root of the vault.
+ *  @param foldername - The name of the folder.
  *
- * Notes:
- * - It does **not** perform high-level validations beyond path concatenation.
- * - Errors are propagated to the caller, so any failure in folder creation
- *   must be handled externally.
- * - Designed to be used internally by higher-level functions like `createFolder`,
- *   which add logging, template handling, and additional workflow logic.
- * - ✅ 1.3.0 fully tested (02.01.execute.default.createFolderImpl.test.ts)
+ *  @returns The names of all folders down to this one, for the entries in it.
  *
- * @param {App} app
- *   The Obsidian `App` instance, used to access the vault and its methods.
- * @param {readonly string[]} parents
- *   An array of parent folder names. The folder will be created under this
- *   hierarchy, relative to the vault root.
- * @param {string} foldername
- *   The name of the folder to create.
- * @returns {Promise<string[]>}
- *   Resolves with an array containing the full path(s) of the created folder(s).
- *   Rejects if folder creation fails for any reason.
+ *  @throws What Obsidian throws if the folder cannot be created.
+ *
+ *  @issues none (initial implementation)
  */
 export async function createFolderImpl(
   app: App,
@@ -285,33 +201,18 @@ export async function createFolderImpl(
 }
 
 /**
- * Creates a file inside an Obsidian vault with the specified parameters.
+ *  Creates a file, unless it exists. An existing file is never changed.
  *
- * This function performs the low-level operation of constructing the full
- * file path based on the provided parent directories and filename, checks
- * if the file already exists, and creates it with the given content if it does not.
+ *  @param app - The app of Obsidian.
+ *  @param parents - The names of the folders around it, beginning at the root of the vault.
+ *  @param filename - The name of the file with its extension.
+ *  @param filedata - The content of a new file; empty by default.
  *
- * Notes:
- * - If the file already exists at the target path, the existing file is returned
- *   without modification.
- * - Errors during file creation are propagated to the caller, allowing higher-level
- *   functions to handle logging or retries.
- * - Designed to be used by higher-level workflow functions (e.g., `createFile`)
- *   that may include template processing, logging, or additional business logic.
- * - ✅ 1.3.0 fully tested (02.06.execute.default.createFileImpl.test.ts)
+ *  @returns The new or the existing file.
  *
- * @param {App} app
- *   The Obsidian `App` instance, which provides access to the vault APIs.
- * @param {readonly string[]} parents
- *   An array of parent folder names representing the directory hierarchy under
- *   which the file will be created.
- * @param {string} filename
- *   The name of the file to create.
- * @param {string} filedata
- *   The initial content to write into the file. Defaults to an empty string if not provided.
- * @returns {Promise<TFile>}
- *   Resolves with the `TFile` instance representing the created or existing file.
- *   Rejects if the file could not be created for any reason.
+ *  @throws What Obsidian throws if the file cannot be created.
+ *
+ *  @issues none (initial implementation)
  */
 export async function createFileImpl(
   app: App,
@@ -328,37 +229,16 @@ export async function createFileImpl(
 }
 
 /**
- * Generates a new `FolderStructure` object representing a folder note
- * derived from an existing folder node.
+ *  Returns the entry for the note of a folder: a file with the name of the folder and its
+ *  template. The extension is always added, because a folder can have a name that ends in
+ *  `.md`.
  *
- * This function converts a folder node into a file node suitable for
- * creating a *folder note*. It enforces the folder-note convention by
- * implicitly defining both the file name and the file type.
+ *  @param node - The entry of the folder.
  *
- * Folder note invariants:
- *  - Folder notes are **always files**, never folders.
- *  - Folder notes are **always Markdown files** and therefore always
- *    carry the `.md` suffix.
- *  - The file name is derived directly from the parent folder’s
- *    `namepattern`; both file name and suffix are **implicit and not
- *    user-configurable**.
+ *  @returns The entry of its note.
  *
- * Notes:
- *  - This function performs **no I/O**; it only creates an in-memory
- *    representation of the folder note.
- *  - It is intended to be used exclusively by `createFolder` as part of
- *    a folder-note workflow.
- *  - The enforced `.md` suffix is added via `STRINGS.MDSUFFIX` and must
- *    not be removed or overridden.
- *
- * @param {FolderStructure} node
- *   The source folder node from which the folder note structure
- *   is derived.
- * @returns {FolderStructure}
- *   A new `FolderStructure` object of type `FILE`, representing the
- *   folder note to be created.
+ *  @issues none (initial implementation)
  */
-
 export function createFolderStructure(
   node: FolderStructure
 ): FolderStructure {
@@ -370,27 +250,15 @@ export function createFolderStructure(
 }
 
 /**
- * Generates the content for a file based on a `FolderStructure` node's `template` property.
+ *  Returns the content for a new file: the text of its template. If the template is
+ *  missing in the vault, a notice says so.
  *
- * This function reads the template file specified in the `node.template` path
- * and returns its contents as a string. If no template is defined or the file
- * does not exist, it logs a notice and returns `undefined`.
+ *  @param app - The app of Obsidian.
+ *  @param node - The entry of the file.
  *
- * Key behaviors:
- * - Reads from the Obsidian vault using `app.vault.read`.
- * - Returns `undefined` if `node.template` is not set or the file cannot be found.
- * - Logs informative messages via `ts-obsidian-log` for missing templates or errors.
+ *  @returns The content; `undefined` if the entry has no template or the template is missing.
  *
- * Note:
- *  - ✅ 1.3.0 fully tested (02.07.execute.default.createFileData.test.ts)
- *
- * @param {App} app
- *   The Obsidian `App` instance used to access the vault.
- * @param {FolderStructure} node
- *   The folder structure node that may contain a `template` property.
- * @returns {Promise<string|undefined>}
- *   The content of the template file as a string, or `undefined` if no template exists
- *   or an error occurs during reading.
+ *  @issues none (initial implementation)
  */
 export async function createFileData(
   app: App,
@@ -412,39 +280,18 @@ export async function createFileData(
 }
 
 /**
- * Combines provided file content with information from a `FolderStructure` node
- * and creates the resulting file inside the vault.
+ *  Creates the file of an entry with the content of its template, unless it exists. The
+ *  extension `.md` is added to the name; a name that already ends in it stays as it is, so
+ *  that structures of older versions keep working. If the file cannot be created, a notice
+ *  says so.
  *
- * This high-level function orchestrates file creation by:
- *  - Determining the target file name by resolving `node.namepattern`.
- *  - Generating file content using `createFileData`.
- *  - Invoking `createFileImpl` to actually write the file to the vault.
- *  - Handling errors gracefully and returning `undefined` if file creation fails.
+ *  @param app - The app of Obsidian.
+ *  @param parents - The names of the folders around it, beginning at the root of the vault.
+ *  @param node - The entry of the file.
  *
- * File naming and extension rules:
- *  - Every file is a note: `.md` is added to its name.
- *  - A `node.namepattern` that already ends in `.md` stays as it is, so that
- *    structures of older versions keep working.
+ *  @returns The new or the existing file; `undefined` if it cannot be created.
  *
- * Notes:
- *  - If the file already exists, the existing file may be returned without overwriting.
- *  - Designed to work seamlessly with folder-note workflows and template-driven
- *    file creation.
- *  - Folder notes are **not** handled here; they are created via
- *    `createFolderStructure`, which implicitly enforces a `.md` suffix.
- *  - Any logging for errors or notices is handled internally via `ts-obsidian-log`.
- *  - ✅ 1.3.0 fully tested (02.08.execute.default.createFile.test.ts)
- *
- * @param {App} app
- *   The Obsidian `App` instance, providing access to vault operations.
- * @param {readonly string[]} parents
- *   Array of parent folder names representing the hierarchy in which the file
- *   will be created.
- * @param {FolderStructure} node
- *   The folder structure node containing file metadata, including `namepattern`
- *   and an optional `template`.
- * @returns {Promise<TFile|undefined>}
- *   Resolves with the created `TFile` instance, or `undefined` if creation fails.
+ *  @issues initial implementation, #15 (extension), #34 (notice)
  */
 export async function createFile(
   app: App,
@@ -463,24 +310,17 @@ export async function createFile(
 }
 
 /**
- * Creates a folder inside the vault using a name derived from a folder node's pattern.
+ *  Creates the folder of an entry, unless it exists, then its note, if the entry has a
+ *  template, and everything inside. If the folder cannot be created, a notice says so, and
+ *  its content is skipped.
  *
- * This high-level function performs the following steps:
- *  - Resolves the folder name from `node.namepattern`, applying any date or special patterns.
- *  - Calls `createFolderImpl` to create the actual folder in the vault under the specified `parents` path.
- *  - Optionally creates a folder note or associated files based on the node's structure and templates.
+ *  @param app - The app of Obsidian.
+ *  @param parents - The names of the folders around it, beginning at the root of the vault.
+ *  @param node - The entry of the folder.
  *
- * Notes:
- * - Errors during folder creation are propagated to the caller; higher-level logging may be applied externally.
- * - Designed to be used within folder-note workflows, enabling recursive or template-driven folder structures.
- * - ✅ 1.3.0 fully tested (02.09.execute.default.createFolder.test.ts)
+ *  @returns A promise that is fulfilled when everything is created.
  *
- * @param {App} app
- *   The Obsidian `App` instance used to access vault methods.
- * @param {readonly string[]} parents
- *   An array of parent folder names representing the hierarchy under which the folder will be created.
- * @param {FolderStructure} node
- *   The folder structure node containing the `namepattern` and optional template information.
+ *  @issues initial implementation, #34 (notice)
  */
 export async function createFolder(
   app: App,
@@ -507,25 +347,16 @@ export async function createFolder(
 }
 
 /**
- * Constructs a folder and file hierarchy based on an array of `FolderStructure` nodes.
+ *  Creates the files and folders of a structure one after another, in their order. An entry
+ *  of an unknown type is skipped, and a notice says so.
  *
- * This function iterates over the provided `structure` array and performs the following:
- *  - For each node of type "FOLDER", it creates the folder under the given `parents` path
- *    and recursively processes any children nodes.
- *  - For each node of type "FILE", it creates the file using `createFile`, applying templates
- *    and resolving patterns as necessary.
+ *  @param app - The app of Obsidian.
+ *  @param parents - The names of the folders around it, beginning at the root of the vault.
+ *  @param structure - The entries.
  *
- * Notes:
- * - Designed to orchestrate the creation of complex vault structures in a consistent order.
- * - Handles both folders and files, recursively processing nested structures.
- * - Errors during creation of individual nodes are propagated; higher-level error handling
- *   or logging should be applied externally.
- * - ✅ 1.3.0 fully tested (02.10.execute.default.build.test.ts)
+ *  @returns A promise that is fulfilled when everything is created.
  *
- * @param {readonly string[]} parents
- *   Array of parent folder names representing the current path in the vault hierarchy.
- * @param {FolderStructure[]} structure
- *   Array of folder structure nodes that define the folders and files to be created.
+ *  @issues initial implementation, #4 (level of the notice)
  */
 export async function build(
   app: App,
@@ -547,23 +378,15 @@ export async function build(
 }
 
 /**
- * Parses a JSON string into an array of `FolderStructure` objects.
+ *  Reads the structure from the text in the settings. A notice says if there is no
+ *  structure yet, or if the text cannot be read. The entries themselves are not checked;
+ *  {@link build} reports those of an unknown type.
  *
- * This function converts a serialized folder structure representation into
- * usable `FolderStructure` nodes that can be processed by functions like `build`
- * or `executeDefault`.
+ *  @param structure - The entries as JSON.
  *
- * Notes:
- * - Expects a valid JSON string representing an array of folder/file nodes.
- * - Shows a message and returns an empty array if there is no structure yet, if the JSON is
- *   malformed or if it is no array.
- * - Useful for deserializing stored or user-provided folder templates.
- * - ✅ 1.3.0 fully tested (02.11.execute.default.parseStructure.test.ts)
+ *  @returns The entries; an empty list if there are none or the text cannot be read.
  *
- * @param {string} structure
- *   A JSON string representing an array of folder structure nodes.
- * @returns {FolderStructure[]}
- *   An array of `FolderStructure` objects parsed from the JSON string.
+ *  @issues initial implementation, #4 (level of the notice), #13 (missing structure)
  */
 export function parseStructure(
   structure: string
@@ -598,27 +421,15 @@ export function parseStructure(
 }
 
 /**
- * Executes the default action of the plugin, creating folders and files
- * according to the provided daily note structure settings.
+ *  Creates all files and folders of the structure in the settings that do not exist yet,
+ *  with names for today. This is what a click on the icon in the ribbon does.
  *
- * This high-level function orchestrates the plugin workflow:
- *  - Parses the folder structure from the plugin settings.
- *  - Resolves all name patterns and templates.
- *  - Calls `build` to create the folders and files in the vault.
+ *  @param app - The app of Obsidian.
+ *  @param settings - The settings of the plugin.
  *
- * Notes:
- * - Designed as the main entry point for the plugin's automated folder-note creation.
- * - Handles both standard files and special folder structures, applying templates and
- *   name pattern resolution.
- * - Any errors during creation are propagated; logging is handled internally or via higher-level
- *   plugin mechanisms.
- * - ✅ 1.3.0 fully tested (02.12.execute.default.executeDefault.test.ts)
+ *  @returns A promise that is fulfilled when everything is created.
  *
- * @param {App} app
- *   The Obsidian `App` instance, providing access to the vault and its APIs.
- * @param {DailyNoteStructurePluginSettings} settings
- *   Plugin settings containing the folder structure definitions, naming patterns,
- *   and any template configuration.
+ *  @issues none (initial implementation)
  */
 export async function executeDefault(
   app: App,

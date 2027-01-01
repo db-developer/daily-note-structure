@@ -1,29 +1,39 @@
+/**
+ *  src/lib/i18n/en.ts: ts-notes-daily-note-structure
+ *
+ *  English texts.
+ *
+ *  @module ts-notes-daily-note-structure/i18n/en
+ *
+ *//*
+ *  Issues:
+ *  - initial implementation (before issues were tracked)
+ *  - #8 Add ESLint and a type check
+ *  - #13 The first click after the installation shows an error
+ *  - #15 Rework the settings page
+ *  - #17 Remove unused code and translate the German comments
+ *  - #18 Add file headers and doc comments to all source files
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import type { I18NResource  } from "ts-obsidian-i18n";
 import type { I18NKeyMap    } from "./types";
 import      { rollupReplace } from "../utils";
 
+// The help texts of the settings; Rollup puts the files in `docs/` here.
 const TOGGLE_RIBBON_BTNS = rollupReplace( __PLUGIN_SETTINGS_RIBBONS_HELP_EN__,       "Toggle Ribbon Buttons EN" );
 const NAMEPATTERN_CTXHLP = rollupReplace( __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_EN__, "Name Pattern EN" );
 const TEMPLATE_CTXHLP    = rollupReplace( __PLUGIN_SETTINGS_TEMPLATE_CTXHLP_EN__,    "Template EN"     );
 const TYPE_CTXHLP        = rollupReplace( __PLUGIN_SETTINGS_TYPE_CTXHLP_EN__,        "Type EN"         );
 
 /**
- * Language resource object for a specific locale.
- * (English translation resource)
- *
- * This object provides translations for **all keys defined in `I18NKeys`**.
- * TypeScript ensures at compile time that every key is present and correctly typed.
- *
- * Each property corresponds to a single translation key, and its value is the
- * localized string for this language.
- *
- * Example usage:
- * ```ts
- * import type { I18NKeyMap, I18NResource } from './types';
- *
- * const de: I18NResource<I18NKeyMap> = { ... }; // German translations
- * const en: I18NResource<I18NKeyMap> = { ... }; // English translations
- * ```
+ *  The English texts by key.
  */
 export const en: I18NResource<I18NKeyMap> = {
   "error.fail.create.file": "Failed to create file",
