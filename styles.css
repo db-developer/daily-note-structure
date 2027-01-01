@@ -11,6 +11,7 @@
  *  - #18 Add file headers and doc comments to all source files
  *  - #37 Follow the recommendations of the review of the Obsidian directory
  *  - #40 Add a tab for compatibility and show the README offline
+ *  - #49 Avoid column-gap
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -75,7 +76,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 150px 150px;
   align-items: center;
-  column-gap: var(--size-4-2);
+  gap: 0 var(--size-4-2);
   min-height: 40px;
   border-bottom: 1px solid var(--background-modifier-border);
 }
@@ -190,7 +191,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   align-items: start;
-  column-gap: var(--size-4-4);
+  gap: 0 var(--size-4-4);
 }
 
 .is-phone .setting-item.dns-field {
