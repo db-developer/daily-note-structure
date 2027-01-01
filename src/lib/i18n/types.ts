@@ -72,7 +72,6 @@ export const I18NKeys = {
   "problem.template.missing": true,
   "info.version": true,
   "info.author": true,
-  "info.repository": true,
   "help.namepattern": true,
   "help.type": true,
   "help.template": true,

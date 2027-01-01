@@ -54,12 +54,10 @@ export default {
     replace({
       preventAssignment: true,
       values: {
-        __PLUGIN_FALLBACK_LANGUAGE__:              JSON.stringify("en"),
         __PLUGIN_NAME__:                           JSON.stringify(manifest.name),
         __PLUGIN_VERSION__:                        JSON.stringify(manifest.version),
         __PLUGIN_AUTHOR__:                         JSON.stringify(manifest.author),
         __PLUGIN_AUTHOR_URL__:                     JSON.stringify(manifest.authorUrl),
-        __PLUGIN_REPOSITORY__:                     JSON.stringify(manifest.repository),
         __PLUGIN_DESCRIPTION__:                    JSON.stringify(manifest.description),
         __PLUGIN_README_MD__:                      JSON.stringify(readme),
         __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_DE__: JSON.stringify(namePatternDE),

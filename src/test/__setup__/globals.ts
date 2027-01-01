@@ -5,7 +5,6 @@ Object.assign(globalThis, {
   __PLUGIN_VERSION__:                        "1.2.3",
   __PLUGIN_AUTHOR__:                         "Plugin Author",
   __PLUGIN_AUTHOR_URL__:                     "https://author.example/",
-  __PLUGIN_REPOSITORY__:                     "https://repository.example/",
   __PLUGIN_README_MD__:                      "# Plugin README",
 
   __PLUGIN_SETTINGS_RIBBONS_HELP_EN__:       "Toggle Ribbon Buttons EN",

@@ -62,8 +62,8 @@ describe("Running plugin/03.03.InfoSettingsSubTab.test.ts", () => {
     const page = open();
 
     expect(texts(page, "h2, p")).toEqual(["Plugin Name", "Plugin Description"]);
-    expect(texts(page, "li")).toEqual(["Version: 1.2.3", "By: Plugin Author", "Repository: https://repository.example/"]);
-    expect(Array.from(page.querySelectorAll("a")).map(link => link.href)).toEqual(["https://author.example/", "https://repository.example/"]);
+    expect(texts(page, "li")).toEqual(["Version: 1.2.3", "By: Plugin Author"]);
+    expect(Array.from(page.querySelectorAll("a")).map(link => link.href)).toEqual(["https://author.example/"]);
     expect(texts(page, ".dns-help")).toEqual([...HELP.map(key => I18N(key)), "# Plugin README"]);
   });
 
@@ -72,11 +72,11 @@ describe("Running plugin/03.03.InfoSettingsSubTab.test.ts", () => {
     const page = open();
 
     expect(texts(page, "li")[1]).toBe("By: Plugin Author");
-    expect(texts(page, "a")).toEqual(["https://repository.example/"]);
+    expect(texts(page, "a")).toEqual([]);
   });
 
   test("leaves out what is missing (#16)", () => {
-    for (const name of ["NAME", "DESCRIPTION", "VERSION", "AUTHOR", "AUTHOR_URL", "REPOSITORY", "README_MD"]) {
+    for (const name of ["NAME", "DESCRIPTION", "VERSION", "AUTHOR", "AUTHOR_URL", "README_MD"]) {
       vi.stubGlobal(`__PLUGIN_${name}__`, undefined);
     }
     const page = open();

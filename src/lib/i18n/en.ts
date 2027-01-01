@@ -80,7 +80,6 @@ export const en: I18NResource<I18NKeyMap> = {
   "problem.template.missing": "This note does not exist. Please select one from the list, or clear the field.",
   "info.version": "Version",
   "info.author": "By",
-  "info.repository": "Repository",
   "help.namepattern": NAMEPATTERN_CTXHLP,
   "help.type": TYPE_CTXHLP,
   "help.template": TEMPLATE_CTXHLP,

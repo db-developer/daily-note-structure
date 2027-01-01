@@ -1,5 +1,5 @@
 // mocks
-// imports <für die Tests>
+// imports for the tests
 import   path               from "path";
 import { fileURLToPath    } from "url";
 import { describe,

@@ -1,13 +1,9 @@
 import { App,
-         addIcon,
          PluginManifest                     } from "obsidian";
 import { AbstractObsidianPluginWithSettings } from "ts-obsidian-plugin";
 import { I18N,
          I18NService                        } from "../bootstrap";
 import { executeDefault                     } from "../actions";
-import { CALENDARFOLDSVG,
-         SVG,
-         setDefaultSVGAttributes            } from "../utils";
 import { DailyNoteStructurePluginSettings,
          DEFAULT_SETTINGS                   } from "../settings";
 import { DailyNoteStructurePluginSettingTab } from "./DailyNoteStructurePluginSettingTab";
@@ -37,9 +33,6 @@ export class DailyNoteStructurePlugin extends AbstractObsidianPluginWithSettings
    *  Adds the plugins ribbon(s) to obsidians GUI
    */
   private addRibbons() {
-    // Add yet unsupported icon
-    addIcon( DailyNoteStructurePlugin.ribbonName, CALENDARFOLDSVG );
-
 		// Create the plugins action button in the left ribbon.
     const tooltip = I18N( "tooltip.create.daily.note.structure" );
 		this.ribbon = this.addRibbonIcon( DailyNoteStructurePlugin.ribbonName, tooltip, () => {
@@ -48,9 +41,6 @@ export class DailyNoteStructurePlugin extends AbstractObsidianPluginWithSettings
 
 		// Perform additional things with the ribbon
 		this.ribbon.addClass( "dly-nt-strct-action-ribbon-class" );
-    for ( const element of this.ribbon.getElementsByTagName( SVG )) {
-      setDefaultSVGAttributes( element );
-    }
   }
 
   /**
