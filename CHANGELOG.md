@@ -4,7 +4,33 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [Unreleased] - \<date\>
+
+### Added
+
+- No additions yet
+
+### Changed
+
+- No changes yet
+
+### Deprecated
+
+- No deprecations yet
+
+### Removed
+
+- No removals yet
+
+### Fixed
+
+- No fixes yet
+
+### Security
+
+- No security fixes yet
+
+## [2.0.0] - \<date\>
 
 ### Added
 
