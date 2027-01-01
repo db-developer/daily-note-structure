@@ -18,12 +18,9 @@
 import { RESOURCES } from "../../lib/i18n";
 import { I18NKeys  } from "../../lib/i18n/types";
 
-// There is no help text as long as the mouse pointer is on none of the fields.
-const EMPTY = ["settings.tab.structure.ctxhlp.default"];
-
 describe("Running i18n/01.02.resources.test.ts", () => {
   test.each(Object.entries(RESOURCES))("the language %s has every text (#16)", (_language, texts) => {
     expect(Object.keys(texts).sort()).toEqual(Object.keys(I18NKeys).sort());
-    expect(Object.entries(texts).filter(([, text]) => !text).map(([key]) => key)).toEqual(EMPTY);
+    expect(Object.entries(texts).filter(([, text]) => !text)).toEqual([]);
   });
 });

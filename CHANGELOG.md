@@ -14,6 +14,15 @@ All notable changes to this project will be documented in this file.
   and later keep getting 1.4.0 of the plugin, older versions 1.1.0: the messages of 1.4.0 use
   a function that Obsidian does not have before 1.8.7, so they ended in an error there
   (#2, #14)
+- **Breaking:** every file of the structure is a note: the plugin adds `.md` to its name. Names
+  that already end in `.md` stay as they are. Before, a name without an extension led to a
+  file without one, and other extensions were possible; `note.canvas` now becomes
+  `note.canvas.md` (#15)
+- The settings page is new: the structure is a list with the type, the name and the template
+  of every entry, and the name it has today. An entry is edited in a dialog that checks the
+  name, offers the placeholders, and suggests the notes of the vault as templates (#15)
+- Settings page: a folder stays a folder when its last entry is deleted. Before, it became a
+  file (#15)
 - If no language is set in Obsidian, the texts follow the language of the system, like
   Obsidian itself. Before, they were in English (#14)
 - The search in the settings of Obsidian finds the settings page by the names of its tabs (#14)
@@ -24,6 +33,8 @@ All notable changes to this project will be documented in this file.
   month whose week began in the month before. They now go into `08 - Aug 2026` (#11)
 - Settings page: a changed or emptied template is saved at once. Before, it was lost if
   nothing else was changed (#12)
+- Settings page: a damaged structure is shown as text and can be reset. Before, there was
+  only an error message (#15)
 - A click on the icon without a structure asks to create one in the settings. Before, it
   showed an error, e.g. right after the installation (#13)
 

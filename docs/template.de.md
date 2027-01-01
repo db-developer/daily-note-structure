@@ -20,5 +20,5 @@ beste Ergebnisse empfohlen.
 
 ### Beispiel:
 
-- `templates/daily.md`  
+- `templates/daily`  
   → Wird als Inhalt für neue Dateien oder als Folder Note verwendet.

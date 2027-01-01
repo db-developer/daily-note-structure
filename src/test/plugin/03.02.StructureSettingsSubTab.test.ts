@@ -2,10 +2,11 @@
  *  src/test/plugin/03.02.StructureSettingsSubTab.test.ts: ts-notes-daily-note-structure
  *
  *  Tests of the page for the structure: what the user sees, and what is stored after
- *  a change. The field for the template has tests of its own.
+ *  a change. The dialog for an entry has tests of its own.
  *
  *//*
  *  Issues:
+ *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *
  *  © 2024 - 2027, db-developer.
@@ -16,14 +17,25 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import      { App                     } from "obsidian";
-import      { vi                      } from "vitest";
+import      { afterEach,
+              beforeEach,
+              vi                      } from "vitest";
 import      { I18N                    } from "../../lib/bootstrap";
 import      { StructureSettingsSubTab } from "../../lib/plugin/tabs";
 import type { FolderStructure         } from "../../lib/types";
+import      { Modal                   } from "../__mocks__/obsidian";
 import      { defined,
               invalid,
               pageContext             } from "../helpers";
+
+/*
+ *  Some tests before this one replace the package with `vi.mock`. This module is the first
+ *  one that imports the code for saving, which would get their log without this line.
+ */
+vi.unmock("ts-obsidian-log");
+
+// The log that the code under test uses.
+const { Log } = await vi.importActual<typeof import("ts-obsidian-log")>("ts-obsidian-log");
 
 /**
  *  Returns the names of the entries, with their type and their children.
@@ -47,24 +59,40 @@ function describeNodes(nodes: FolderStructure[]): string[] {
  *
  *  @returns The page, its elements, and what is stored.
  *
- *  @issues #16
+ *  @issues #15, #16
  */
 function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async () => {})) {
   const context = pageContext(typeof structure === "string" ? structure : JSON.stringify(structure), saveSettings);
-  const page    = new StructureSettingsSubTab();
-  const all     = (name: string) => Array.from(context.containerEl.querySelectorAll<HTMLInputElement>(name));
+  const all     = (name: string) => Array.from(context.containerEl.querySelectorAll<HTMLElement>(name));
+  const get     = (name: string, index = 0) => defined(all(name)[index], `${name} ${index}`);
 
-  page.app = new App();
-  page.render(context);
+  new StructureSettingsSubTab().render(context);
 
   return {
     all,
-    container: context.containerEl,
-    get:       (name: string, index = 0) => defined(all(name)[index], `${name} ${index}`),
-    page,
+    click:    (icon: string, index = 0) => { get(`[data-icon='${icon}']`, index).click(); },
+    disabled: (icon: string) => all(`[data-icon='${icon}']`).map(el => el.classList.contains("is-disabled")),
+    get,
+    names:    () => all(".dns-text > :first-child").map(el => el.textContent),
     saveSettings,
-    stored:    () => describeNodes(invalid<FolderStructure[]>(JSON.parse(context.settings.structure)))
+    stored:   () => describeNodes(invalid<FolderStructure[]>(JSON.parse(context.settings.structure)))
   };
+}
+
+/**
+ *  Enters a name in the open dialog and closes it.
+ *
+ *  @param name - The name.
+ *
+ *  @issues #15
+ */
+function finishDialog(name: string): void {
+  const modal = defined(Modal.last, "the dialog");
+  const input = defined(modal.contentEl.querySelector("input"), "the field");
+
+  input.value = name;
+  input.dispatchEvent(new Event("input"));
+  modal.closeEl.click();
 }
 
 // Three files next to each other.
@@ -73,174 +101,185 @@ const FILES: FolderStructure[] = ["a", "b", "c"].map(namepattern => ({ type: "fi
 const TREE: FolderStructure[]  = [{ type: "folder", namepattern: "dir", children: [{ type: "file", namepattern: "a" }, { type: "file", namepattern: "b" }] }];
 
 describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-07-31T12:00:00") }); });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    document.body.replaceChildren();
+  });
+
   describe("Testing the page", () => {
     test("has a header (#16)", () => {
       expect(new StructureSettingsSubTab().header).toBe(I18N("settings.tab.structure"));
     });
 
-    test("shows an empty list and its styles without a structure (#16)", () => {
+    test("shows an empty list without a structure (#16)", () => {
       const { all, get } = open("");
 
-      expect(all(".dns-node")).toHaveLength(0);
-      expect(get("style").textContent).toContain(".dns-tree-root");
+      expect(all(".dns-name")).toHaveLength(0);
+      expect(get(".dns-empty").textContent).toBe(I18N("structure.empty"));
+      expect(all("button").map(el => el.textContent)).toEqual([I18N("button.add.file"), I18N("button.add.folder")]);
     });
 
-    test("shows a message for a structure that is invalid (#16)", () => {
-      const { all, get } = open("{ invalid");
+    test("shows every entry with its icon, its name and the name of today (#15)", () => {
+      const { all, names } = open([{ type: "folder", namepattern: "{{YYYY}}", children: [{ type: "file", namepattern: "{{YYYY}}-{{MM}} x.md" }] }]);
 
-      expect(get("pre.error").textContent).toBe(I18N("error.settings.structure.invalid"));
-      expect(all(".dns-tree-root")).toHaveLength(0);
+      expect(names()).toEqual(["{{YYYY}}", "{{YYYY}}-{{MM}} x.md"]);
+      expect(all(".dns-name .dns-icon").map(el => el.dataset["icon"])).toEqual(["folder", "file-text"]);
+      expect(all(".dns-row:not(.dns-head) .dns-today").map(el => el.textContent)).toEqual(["2026", "2026-07 x.md"]);
+      expect(all(".dns-placeholder").map(el => el.textContent)).toEqual(["{{YYYY}}", "{{YYYY}}", "{{MM}}"]);
+      expect(all(".dns-name").map(el => el.querySelectorAll(".dns-indent").length)).toEqual([0, 1]);
+      expect(all(".dns-empty")).toHaveLength(0);
     });
 
-    test("shows every entry with its name and type (#16)", () => {
-      const { all } = open(TREE);
+    test("shows the templates (#15)", () => {
+      const { all } = open([{ type: "folder", namepattern: "a", template: "T/year.md" }, { type: "file", namepattern: "b", template: "T/daily.md" }, { type: "file", namepattern: "c" }]);
 
-      expect(all(".dns-node-name").map(el => el.value)).toEqual(["dir", "a", "b"]);
-      expect(all(".dns-node-is-folder").map(el => el.checked)).toEqual([true, false, false]);
+      expect(all(".dns-template").map(el => el.textContent)).toEqual([`${I18N("entry.foldernote")} T/year`, `${I18N("entry.template")} T/daily`]);
+    });
+
+    test("does not show entries of a file, but keeps them (#15)", () => {
+      const { click, names, stored } = open([{ type: "file", namepattern: "a", children: [{ type: "file", namepattern: "b" }] }, { type: "file", namepattern: "c" }]);
+      expect(names()).toEqual(["a.md", "c.md"]);
+
+      click("arrow-down");
+      expect(stored()).toEqual(["file c", "file a [file b]"]);
+    });
+  });
+
+  describe("Testing a damaged structure", () => {
+    test("is shown as text and can be reset (#15)", () => {
+      const { all, get, names, saveSettings, stored } = open("{ invalid");
+
+      expect(get("p").textContent).toBe(I18N("structure.damaged"));
+      expect(get("pre").textContent).toBe("{ invalid");
+      expect(all("button").map(el => el.textContent)).toEqual([I18N("button.reset")]);
+      expect(saveSettings).not.toHaveBeenCalled();
+
+      get("button").click();
+      expect(stored()).toEqual([]);
+      expect(saveSettings).toHaveBeenCalledTimes(1);
+      expect([names(), all("pre")]).toEqual([[], []]);
     });
   });
 
   describe("Testing changes of an entry", () => {
-    test("stores a new name without spaces around it (#16)", () => {
-      const { get, saveSettings, stored } = open(FILES);
-      get(".dns-node-name", 1).value = "  new  ";
-      get(".dns-node-name", 1).dispatchEvent(new Event("input"));
+    test("stores what the dialog returns (#15)", () => {
+      const { click, names, saveSettings, stored } = open(FILES);
+      click("pencil", 1);
+      finishDialog("new");
 
       expect(stored()).toEqual(["file a", "file new", "file c"]);
+      expect(names()).toEqual(["a.md", "new.md", "c.md"]);
       expect(saveSettings).toHaveBeenCalledTimes(1);
     });
 
-    test("stores whether the entry is a folder (#16)", () => {
-      const { get, stored } = open(FILES);
-      const box = get(".dns-node-is-folder");
+    test("keeps the entries of a folder that gets a new name (#15)", () => {
+      const { click, stored } = open(TREE);
+      click("pencil");
+      finishDialog("new");
 
-      box.checked = true;
-      box.dispatchEvent(new Event("change"));
-      expect(stored()).toEqual(["folder a", "file b", "file c"]);
-
-      box.checked = false;
-      box.dispatchEvent(new Event("change"));
-      expect(stored()).toEqual(["file a", "file b", "file c"]);
+      expect(stored()).toEqual(["folder new [file a, file b]"]);
     });
 
-    test("marks the page if saving fails, until it works again (#16)", () => {
-      const save = vi.fn(async () => {}).mockImplementationOnce(() => { throw new Error("no permission"); });
-      const { container, get } = open(FILES, save);
+    test("shows a notice if saving fails (#16)", async () => {
+      const notice = vi.spyOn(Log.init(), "notice").mockReturnValue(invalid(undefined));
+      const error  = new Error("no permission");
+      const { click } = open(FILES, vi.fn(async () => { throw error; }));
+      click("trash-2");
 
-      get(".dns-node-name").dispatchEvent(new Event("input"));
-      expect(container.classList.contains("error")).toBe(true);
-
-      get(".dns-node-name").dispatchEvent(new Event("input"));
-      expect(container.classList.contains("error")).toBe(false);
+      await vi.waitFor(() => { expect(notice).toHaveBeenCalledWith(I18N("error.save"), error); });
     });
   });
 
   describe("Testing adding and deleting entries", () => {
-    test("adds an entry at the end (#16)", () => {
-      const { get, stored } = open(FILES.slice(0, 1));
-      get(".dns-root-controls button").click();
+    test.each([[0, "file"], [1, "folder"]])("button %i adds a %s at the end (#15)", (index, type) => {
+      const { get, saveSettings, stored } = open(FILES.slice(0, 1));
+      get("button", index).click();
+      expect(saveSettings).not.toHaveBeenCalled();
 
-      expect(stored()).toEqual(["file a", "file new-item"]);
+      finishDialog("new");
+      expect(stored()).toEqual(["file a", `${type} new`]);
     });
 
-    test("adds entries to an entry, which becomes a folder (#16)", () => {
-      const { get, stored } = open(FILES.slice(0, 1));
-      get(".dns-node-add-child").click();
-      expect(stored()).toEqual(["folder a [file new-item]"]);
+    test("adds entries only to folders, and shows them (#15)", () => {
+      const { all, click, names, stored } = open([...TREE, { type: "folder", namepattern: "empty" }]);
+      expect(all("[data-icon='plus']")).toHaveLength(2);
 
-      get(".dns-node-add-child").click();
-      expect(stored()).toEqual(["folder a [file new-item, file new-item]"]);
+      click("chevron-down");
+      expect(names()).toEqual(["dir", "empty"]);
+      click("plus");
+      finishDialog("new");
+      expect(stored()).toEqual(["folder dir [file a, file b, file new]", "folder empty"]);
+      expect(names()).toEqual(["dir", "a.md", "b.md", "new.md", "empty"]);
+
+      click("plus", 1);
+      finishDialog("first");
+      expect(stored()[1]).toBe("folder empty [file first]");
     });
 
     test("deletes an entry (#16)", () => {
-      const { all, get, stored } = open(FILES);
-      get(".dns-node-delete", 1).click();
+      const { click, names, stored } = open(FILES);
+      click("trash-2", 1);
 
       expect(stored()).toEqual(["file a", "file c"]);
-      expect(all(".dns-node")).toHaveLength(2);
+      expect(names()).toEqual(["a.md", "c.md"]);
     });
 
-    test("turns a folder into a file when its last entry is deleted (#16)", () => {
-      const { get, stored } = open(TREE);
-      get(".dns-node-delete", 1).click();
-      expect(stored()).toEqual(["folder dir [file b]"]);
+    test("deletes a folder only without entries, and keeps it a folder until then (#15)", () => {
+      const { click, disabled, get, stored } = open(TREE);
+      expect(disabled("trash-2")).toEqual([true, false, false]);
+      expect(get("[data-icon='trash-2']").title).toBe(I18N("entry.remove.blocked"));
 
-      get(".dns-node-delete", 1).click();
-      expect(stored()).toEqual(["file dir"]);
+      click("trash-2");
+      expect(stored()).toEqual(["folder dir [file a, file b]"]);
+
+      click("trash-2", 1);
+      click("trash-2", 1);
+      expect(stored()).toEqual(["folder dir []"]);
+
+      click("trash-2");
+      expect(stored()).toEqual([]);
     });
   });
 
   describe("Testing moving entries", () => {
     test("moves an entry up and down (#16)", () => {
-      const { get, stored } = open(FILES);
-      get(".dns-node-move-down", 0).click();
+      const { click, stored } = open(FILES);
+      click("arrow-down");
       expect(stored()).toEqual(["file b", "file a", "file c"]);
 
-      get(".dns-node-move-up", 2).click();
+      click("arrow-up", 2);
       expect(stored()).toEqual(["file b", "file c", "file a"]);
     });
 
     test("does not move the first entry up and the last one down (#16)", () => {
-      const { all } = open(FILES);
+      const { disabled } = open(FILES);
 
-      expect(all(".dns-node-move-up").map(el => el.disabled)).toEqual([true, false, false]);
-      expect(all(".dns-node-move-down").map(el => el.disabled)).toEqual([false, false, true]);
+      expect(disabled("arrow-up")).toEqual([true, false, false]);
+      expect(disabled("arrow-down")).toEqual([false, false, true]);
     });
   });
 
-  describe("Testing a folder with entries", () => {
-    test("cannot be deleted or turned into a file (#16)", () => {
-      const { all } = open(TREE);
+  describe("Testing hiding the entries of a folder", () => {
+    test("hides and shows them, and keeps this after a change (#15, #16)", () => {
+      const { click, names, saveSettings } = open([...TREE, ...FILES.slice(2)]);
+      click("chevron-down");
+      expect(names()).toEqual(["dir", "c.md"]);
+      expect(saveSettings).not.toHaveBeenCalled();
 
-      expect(all(".dns-node-delete").map(el => el.disabled)).toEqual([true, false, false]);
-      expect(all(".dns-node-is-folder").map(el => el.disabled)).toEqual([true, false, false]);
+      click("arrow-down");
+      expect(names()).toEqual(["c.md", "dir"]);
+
+      click("chevron-right");
+      expect(names()).toEqual(["c.md", "dir", "a.md", "b.md"]);
     });
 
-    test("hides and shows its entries (#16)", () => {
-      const { get } = open(TREE);
-      const toggle   = get(".dns-node-toggle");
-      const children = get(".dns-node-children");
-      expect([toggle.textContent, children.hidden]).toEqual(["▾", false]);
+    test("is possible only for folders with entries (#16)", () => {
+      const { all } = open([...TREE, { type: "folder", namepattern: "empty" }]);
 
-      toggle.click();
-      expect([toggle.textContent, children.hidden]).toEqual(["▸", true]);
-
-      toggle.click();
-      expect([toggle.textContent, children.hidden]).toEqual(["▾", false]);
-    });
-
-    test("is the only one with a switch for its entries (#16)", () => {
-      const { all } = open(TREE);
-
-      expect(all(".dns-node-toggle").map(el => el.classList.contains("dns-node-toggle-disabled"))).toEqual([false, true, true]);
-    });
-  });
-
-  describe("Testing the help", () => {
-    test.each([
-      [".dns-node-name", "settings.tab.structure.ctxhlp.namepattern"],
-      [".dns-node-template", "settings.tab.structure.ctxhlp.template"],
-      [".dns-node-is-folder", "settings.tab.structure.ctxhlp.type"]
-    ] as const)("explains %s for the mouse and the keyboard (#16)", (name, key) => {
-      const { container, get } = open(FILES);
-      const help = get(".dns-context-help");
-
-      get(name).dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
-      expect(help.textContent).toBe(I18N(key));
-      container.dispatchEvent(new MouseEvent("mouseleave"));
-      expect(help.textContent).toBe(I18N("settings.tab.structure.ctxhlp.default"));
-
-      get(name).dispatchEvent(new FocusEvent("focusin", { bubbles: true }));
-      expect(help.textContent).toBe(I18N(key));
-      get(name).dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
-      expect(help.textContent).toBe(I18N("settings.tab.structure.ctxhlp.default"));
-    });
-
-    test("stays empty for everything else (#16)", () => {
-      const { get } = open(FILES);
-      get(".dns-node-delete").dispatchEvent(new MouseEvent("mouseover", { bubbles: true }));
-
-      expect(get(".dns-context-help").textContent).toBe(I18N("settings.tab.structure.ctxhlp.default"));
+      expect(all(".dns-toggle").map(el => el.childElementCount)).toEqual([1, 0, 0, 0]);
     });
   });
 });

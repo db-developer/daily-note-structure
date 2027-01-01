@@ -13,26 +13,18 @@ eingeschlossen werden: `{{<pattern>}}`.
 
 ### Semantik von Dateinamen und Dateiendungen
 
-- Name Patterns werden **wortgetreu** aufgelöst.
-- Es wird **keine Dateiendung automatisch ergänzt**.
-- Eine Datei erhält **nur dann** eine Dateiendung, wenn diese explizit im
-  Name Pattern angegeben ist (z. B. `{{YYYY}}-{{MM}}-{{DD}}.md`).
-- Ist keine Dateiendung angegeben, wird die Datei **ohne Suffix** erzeugt.
-
-> **Ausnahme: Folder Notes**  
-> Eine Folder Note wird **nur dann erzeugt**, wenn für einen Ordner ein
-> **`template`** angegeben ist.  
-> In diesem Fall ist die Folder Note **immer** eine Markdown-Datei (`.md`).
-> Sowohl der Dateiname als auch die `.md`-Endung sind dabei **implizit festgelegt
-> und nicht konfigurierbar**.
+- Der Name wird **ohne Endung** eingegeben.
+- Jede Datei ist eine Notiz: Das Plugin ergänzt die Endung `.md`.
+- Ein Ordner bekommt keine Endung.
+- Nicht möglich sind die Zeichen `\ / : * ? " < > |` und ein Punkt am Anfang.
 
 ### Beispiele
 
-- `Tägliche Notiz - {{YYYY}}-{{MM}}-{{DD}}`  
-  → Erzeugt täglich eine Datei, z. B. `Tägliche Notiz - 2026-01-15`
+- Datei `Tägliche Notiz - {{YYYY}}-{{MM}}-{{DD}}`  
+  → Erzeugt täglich eine Notiz, z. B. `Tägliche Notiz - 2026-01-15.md`
 
-- `Tägliche Notiz - {{YYYY}}-{{MM}}-{{DD}}.md`  
-  → Erzeugt täglich eine Markdown-Datei, z. B. `Tägliche Notiz - 2026-01-15.md`
+- Datei `Projekt_{{YYYY}}-{{MM}}_Zusammenfassung`  
+  → Erzeugt monatlich eine Notiz, z. B. `Projekt_2026-01_Zusammenfassung.md`
 
-- `Projekt_{{YYYY}}-{{MM}}_Zusammenfassung`  
-  → Erzeugt monatlich eine Datei, z. B. `Projekt_2026-01_Zusammenfassung`
+- Ordner `{{MM}} - {{MMMM}}`  
+  → Erzeugt monatlich einen Ordner, z. B. `01 - Januar`

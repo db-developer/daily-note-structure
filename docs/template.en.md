@@ -19,5 +19,5 @@ When working with folders, using a **folder note plugin** is recommended for bes
 
 ### Example:
 
-- `templates/daily.md`  
+- `templates/daily`  
   → Used as content for new files or as a folder note.

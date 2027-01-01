@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #8 Add ESLint and a type check
+ *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *
  *  © 2024 - 2027, db-developer.
@@ -16,6 +17,7 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+import      { App                              } from "obsidian";
 import type { PluginSettingsRenderContext      } from "ts-obsidian-ui-settings";
 import      { DEFAULT_SETTINGS                 } from "../lib/settings";
 import type { DailyNoteStructurePluginSettings } from "../lib/settings";
@@ -28,14 +30,14 @@ import type { DailyNoteStructurePluginSettings } from "../lib/settings";
  *
  *  @returns The context, with an empty element for the page.
  *
- *  @issues #16
+ *  @issues #15, #16
  */
 export function pageContext(structure = "", saveSettings = async () => {}): PluginSettingsRenderContext<DailyNoteStructurePluginSettings> {
   return {
     containerEl: document.createElement("div"),
     settings:    { ...DEFAULT_SETTINGS, structure },
     saveSettings,
-    plugin:      invalid({})
+    plugin:      invalid({ app: new App() })
   };
 }
 

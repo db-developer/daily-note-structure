@@ -60,7 +60,7 @@ async function create(language: string, days: string[]): Promise<{ folders: stri
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(`${day}T12:00:00`) });
     await executeDefault(app, { ...DEFAULT_SETTINGS, structure: EXAMPLE });
   }
-  return { folders: [...folders], notes: [...files].filter(path => !path.endsWith(".md")) };
+  return { folders: [...folders], notes: [...files].filter(path => /\d{4}-\d{2}-\d{2}\.md$/.test(path)) };
 }
 
 describe("Running actions/02.14.execute.default.readme.test.ts", () => {
@@ -82,11 +82,11 @@ describe("Running actions/02.14.execute.default.readme.test.ts", () => {
         "2026/08 - Aug 2026/KW 32 (Aug 2026)",
       ]);
       expect(notes).toEqual([
-        "2026/07 - Jul 2026/KW 31 (Jul 2026)/2026-07-30",
-        "2026/07 - Jul 2026/KW 31 (Jul 2026)/2026-07-31",
-        "2026/08 - Aug 2026/KW 31 (Aug 2026)/2026-08-01",
-        "2026/08 - Aug 2026/KW 31 (Aug 2026)/2026-08-02",
-        "2026/08 - Aug 2026/KW 32 (Aug 2026)/2026-08-03",
+        "2026/07 - Jul 2026/KW 31 (Jul 2026)/2026-07-30.md",
+        "2026/07 - Jul 2026/KW 31 (Jul 2026)/2026-07-31.md",
+        "2026/08 - Aug 2026/KW 31 (Aug 2026)/2026-08-01.md",
+        "2026/08 - Aug 2026/KW 31 (Aug 2026)/2026-08-02.md",
+        "2026/08 - Aug 2026/KW 32 (Aug 2026)/2026-08-03.md",
       ]);
     });
 

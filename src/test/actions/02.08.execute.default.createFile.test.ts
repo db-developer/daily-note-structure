@@ -75,6 +75,13 @@ describe(`Running ${(fileURLToPath(import.meta.url).split(path.sep).join("/").sp
       expect(result?.path).toMatch(/^note-\d{4}\.md$/);
     });
 
+    test.each([["note-{{YYYY}}", "note-"], ["note.canvas", "note.canvas.md"]])("adds the extension to %s (#15)", async (namepattern, expected) => {
+      const result = await Execute.createFile(new App(), [], stub<FolderStructure>({ namepattern }));
+
+      expect(result?.path.startsWith(expected)).toBe(true);
+      expect(result?.path.match(/\.md/g)).toHaveLength(1);
+    });
+
     test("should handle missing template gracefully", async () => {
       const app = new App();
       const node = stub<FolderStructure>({ namepattern: "note.md", template: "missing.md" });
