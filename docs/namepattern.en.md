@@ -13,25 +13,18 @@ It consists of arbitrary characters and **patterns** enclosed in **double curly 
 
 ### File name and extension semantics
 
-- Name patterns are resolved **verbatim**.
-- No file extension is added automatically.
-- A generated file will only have an extension if it is explicitly included
-  in the name pattern (for example: `{{YYYY}}-{{MM}}-{{DD}}.md`).
-- If no extension is specified, the resulting file will be created **without**
-  a suffix.
-
-> Folder notes are an exception:
-> A folder note is created **only if a `template` is specified for a folder**.
-> In this case, the folder note is always a Markdown file (`.md`), and both the
-> file name and the `.md` suffix are implicit and not configurable.
+- The name is entered **without an extension**.
+- Every file is a note: the plugin adds the extension `.md`.
+- A folder gets no extension.
+- The characters `\ / : * ? " < > |` and a dot at the beginning are not possible.
 
 ### Examples
 
-- `Daily Note - {{YYYY}}-{{MM}}-{{DD}}`  
-  → Generates a file daily, for example: `Daily Note - 2026-01-15`
+- File `Daily Note - {{YYYY}}-{{MM}}-{{DD}}`  
+  → Creates a note daily, for example: `Daily Note - 2026-01-15.md`
 
-- `Daily Note - {{YYYY}}-{{MM}}-{{DD}}.md`  
-  → Generates a Markdown file daily, for example: `Daily Note - 2026-01-15.md`
+- File `Project_{{YYYY}}-{{MM}}_Summary`  
+  → Creates a note monthly, for example: `Project_2026-01_Summary.md`
 
-- `Project_{{YYYY}}-{{MM}}_Summary`  
-  → Generates a file updated monthly, for example: `Project_2026-01_Summary`
+- Folder `{{MM}} - {{MMMM}}`  
+  → Creates a folder monthly, for example: `01 - January`

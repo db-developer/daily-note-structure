@@ -11,6 +11,7 @@ import { STRINGS,
          SpecialWeekKey,
          SPECIALWEEKMAP                   } from "./constants";
 import { DailyNoteStructurePluginSettings } from "../settings";
+import { addExtension                     } from "../structure/names";
 import { FILE,
          FOLDER,
          FolderStructure                  } from "../types";
@@ -420,11 +421,9 @@ export async function createFileData(
  *  - Handling errors gracefully and returning `undefined` if file creation fails.
  *
  * File naming and extension rules:
- *  - File extensions are **not added implicitly**.
- *  - A file will only have an extension if it is explicitly included in
- *    `node.namepattern` (e.g. `"{{YYYY}}-{{MM}}-{{DD}}.md"`).
- *  - This function does **not** assume Markdown semantics or enforce `.md`
- *    as a default file type.
+ *  - Every file is a note: `.md` is added to its name.
+ *  - A `node.namepattern` that already ends in `.md` stays as it is, so that
+ *    structures of older versions keep working.
  *
  * Notes:
  *  - If the file already exists, the existing file may be returned without overwriting.
@@ -451,7 +450,7 @@ export async function createFile(
   parents: readonly string[],
   node: FolderStructure
 ): Promise<TFile | undefined> {
-  const filename = resolve(node.namepattern);
+  const filename = addExtension(resolve(node.namepattern));
   const template = await createFileData(app, node);
 
   try {

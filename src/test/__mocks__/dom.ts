@@ -7,6 +7,7 @@
  *//*
  *  Issues:
  *  - #12 A changed template is lost if nothing else is changed
+ *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *
  *  © 2024 - 2027, db-developer.
@@ -50,6 +51,9 @@ function createEl(this: Node, tag: string, { cls = "", text = "", ...properties 
 export function installDomMethods(): void {
   Object.assign(HTMLElement.prototype, {
     createEl,
+
+    // The window of the element; the tests have only one.
+    win: window,
 
     /**
      *  Adds a `<div>` as the last child.

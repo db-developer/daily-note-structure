@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
+ *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *
  *  © 2024 - 2027, db-developer.
@@ -72,25 +73,21 @@ describe("Running plugin/03.04.DailyNoteStructurePlugin.test.ts", () => {
       const open  = (index: number) => { defined(names()[index], "the tab").click(); };
 
       openPage(tab);
-      expect(names().map(name => name.textContent)).toEqual([I18N("settings.tab.general"), I18N("settings.tab.structure"), I18N("settings.tab.userinterface")]);
-      expect(tab.containerEl.querySelector("h2")?.textContent).toBe("Plugin Name");
+      expect(names().map(name => name.textContent)).toEqual([I18N("settings.tab.structure"), I18N("settings.tab.info")]);
+      expect(tab.containerEl.querySelector(".dns-tree")).not.toBeNull();
 
       open(1);
-      expect(tab.containerEl.querySelector(".dns-tree-root")).not.toBeNull();
-
-      open(2);
-      expect(tab.containerEl.querySelector(".dns-plugin-html")?.textContent).toBe(I18N("settings.tab.userinterface.ribbons"));
+      expect(tab.containerEl.querySelector("h2")?.textContent).toBe("Plugin Name");
     });
 
     test("saves a change on the page for the structure (#16)", async () => {
-      const { recorded } = await start();
+      const { recorded } = await start({ structure: JSON.stringify([{ type: "file", namepattern: "a" }, { type: "file", namepattern: "b" }]) });
       const tab = defined(recorded.tabs[0], "the settings page");
 
       openPage(tab);
-      defined(tab.containerEl.querySelectorAll<HTMLElement>(".plugin-settings-subtab-nav-tab")[1], "the tab").click();
-      defined(tab.containerEl.querySelector<HTMLElement>(".dns-root-controls button"), "the button").click();
+      defined(tab.containerEl.querySelector<HTMLElement>("[data-icon='trash-2']"), "the button").click();
 
-      await vi.waitFor(() => { expect(JSON.stringify(recorded.data)).toContain("new-item"); });
+      await vi.waitFor(() => { expect(recorded.data).toEqual({ ...DEFAULT_SETTINGS, structure: JSON.stringify([{ type: "file", namepattern: "b" }]) }); });
     });
   });
 

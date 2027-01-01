@@ -1,33 +1,45 @@
+/**
+ *  src/lib/plugin/DailyNoteStructurePluginSettingTab.ts: ts-notes-daily-note-structure
+ *
+ *  The settings page of the plugin.
+ *
+ *  @module ts-notes-daily-note-structure/plugin/DailyNoteStructurePluginSettingTab
+ *
+ *//*
+ *  Issues:
+ *  - #15 Rework the settings page
+ *
+ *  © 2024 - 2027, db-developer.
+ *  Licensed under the MIT license.
+ *
+ *  Contributors: db-developer
+ *
+ *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
+ *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ */
 import      { App                              } from "obsidian";
 import      { PluginSettingsTabWithSubTabs     } from "ts-obsidian-ui-settings";
-import type { PluginSettingsSubTabIdMap,
-              PluginSettingsSubTabRegistry     } from "ts-obsidian-ui-settings";
-import      { DailyNoteStructurePlugin         } from "./DailyNoteStructurePlugin";
-import      { GeneralSettingsSubTab,
-              StructureSettingsSubTab,
-              UISettingsSubTab                 } from "./tabs";
-import      { DailyNoteStructurePluginSettings } from "../settings";
+import type { DailyNoteStructurePluginSettings } from "../settings";
+import type { DailyNoteStructurePlugin         } from "./DailyNoteStructurePlugin";
+import      { InfoSettingsSubTab,
+              StructureSettingsSubTab          } from "./tabs";
 
-// The pages of the settings. They get the app in the constructor of the settings tab.
-const general       = new GeneralSettingsSubTab();
-const structure     = new StructureSettingsSubTab();
-const userinterface = new UISettingsSubTab();
+// The tabs of the settings page.
+interface SubTabIds { structure: true; info: true }
 
-const subTabRegistry: PluginSettingsSubTabRegistry<DailyNoteStructurePluginSettings, PluginSettingsSubTabIdMap> = {
-  general,
-  structure,
-  userinterface
-};
-
-export class DailyNoteStructurePluginSettingTab extends PluginSettingsTabWithSubTabs<
-  DailyNoteStructurePluginSettings,
-  PluginSettingsSubTabIdMap
-> {
-  constructor(app: App, plugin: DailyNoteStructurePlugin ) {
-    super(app, plugin, subTabRegistry, "general");
-    // TODO: igittibäh ... mach' das weg
-    general.app       = app;
-    structure.app     = app;
-    userinterface.app = app;
+/**
+ *  The settings page with a tab for the structure and one for help.
+ */
+export class DailyNoteStructurePluginSettingTab extends PluginSettingsTabWithSubTabs<DailyNoteStructurePluginSettings, SubTabIds> {
+  /**
+   *  Creates the settings page with its tabs.
+   *
+   *  @param app - The app of Obsidian.
+   *  @param plugin - The plugin the settings belong to.
+   *
+   *  @issues #15
+   */
+  constructor(app: App, plugin: DailyNoteStructurePlugin) {
+    super(app, plugin, { structure: new StructureSettingsSubTab(), info: new InfoSettingsSubTab() }, "structure");
   }
 }

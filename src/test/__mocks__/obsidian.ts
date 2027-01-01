@@ -14,6 +14,7 @@ export class App {
     getAbstractFileByPath: () => undefined,
     read: async () => "",
     getConfig: () => undefined,
+    getMarkdownFiles: () => [],
   };
 }
 
@@ -162,6 +163,341 @@ export const MarkdownRenderer = {
 export class TFile {
   path: string = "";
   extension: string = "md";
+
+  /**
+   *  Returns the name of the file with its extension.
+   *
+   *  @returns The last part of the path.
+   *
+   *  @issues #15
+   */
+  get name(): string { return this.path.slice(this.path.lastIndexOf("/") + 1); }
+
+  /**
+   *  Returns the name of the file without its extension.
+   *
+   *  @returns The last part of the path, up to the last dot.
+   *
+   *  @issues #15
+   */
+  get basename(): string { return this.name.replace(/\.[^.]*$/, ""); }
+}
+
+// Where Obsidian runs; a test can replace the value.
+export const Platform = { get isMobile(): boolean { return false; } };
+
+/**
+ *  Shows an icon in an element; here, it is the attribute `data-icon`.
+ *
+ *  @param el - The element.
+ *  @param icon - The name of the icon.
+ *
+ *  @issues #15
+ */
+export function setIcon(el: HTMLElement, icon: string): void { el.dataset["icon"] = icon; }
+
+/**
+ *  The list of suggestions at a field. A test calls its methods like Obsidian.
+ *
+ *  @issues #15
+ */
+export class AbstractInputSuggest {
+  // The list that was created last.
+  static last: AbstractInputSuggest | null = null;
+  // Whether the list was closed.
+  isClosed = false;
+
+  /**
+   *  Adds the list to a field.
+   *
+   *  @param app - The app of Obsidian.
+   *  @param inputEl - The field.
+   *
+   *  @issues #15
+   */
+  constructor(public app: unknown, private readonly inputEl: HTMLInputElement) { AbstractInputSuggest.last = this; }
+
+  /**
+   *  Sets the text of the field; no event is sent, as in Obsidian.
+   *
+   *  @param value - The text.
+   *
+   *  @issues #15
+   */
+  setValue(value: string): void { this.inputEl.value = value; }
+
+  /**
+   *  Closes the list.
+   *
+   *  @issues #15
+   */
+  close(): void { this.isClosed = true; }
+}
+
+/**
+ *  A dialog. It closes like the dialog of Obsidian: with its button, a click next to
+ *  it, and Escape.
+ *
+ *  @issues #15
+ */
+export class Modal {
+  // The element around the whole dialog.
+  containerEl = document.createElement("div");
+  // The background; a click on it closes the dialog.
+  bgEl        = this.containerEl.appendChild(document.createElement("div"));
+  // The dialog itself.
+  modalEl     = this.containerEl.appendChild(document.createElement("div"));
+  // The button that closes the dialog.
+  closeEl     = this.modalEl.appendChild(document.createElement("div"));
+  // The title.
+  titleEl     = this.modalEl.appendChild(document.createElement("div"));
+  // The content; the plugin fills it.
+  contentEl   = this.modalEl.appendChild(document.createElement("div"));
+  // Whether the dialog is open.
+  isOpen      = false;
+  // The dialog that was opened last.
+  static last: Modal | null = null;
+
+  /**
+   *  Creates the dialog without showing it.
+   *
+   *  @param app - The app of Obsidian.
+   *
+   *  @issues #15
+   */
+  constructor(public app: unknown) {
+    this.closeEl.addEventListener("click", () => this.close());
+    this.bgEl.addEventListener("click", () => this.close());
+    this.containerEl.addEventListener("keydown", event => { if (event.key === "Escape") this.onEscapeKey(event); });
+  }
+
+  /**
+   *  Shows the dialog.
+   *
+   *  @issues #15
+   */
+  open(): void {
+    this.isOpen = true;
+    Modal.last = this;
+    document.body.appendChild(this.containerEl);
+    this.onOpen();
+  }
+
+  /**
+   *  Closes the dialog.
+   *
+   *  @issues #15
+   */
+  close(): void {
+    this.isOpen = false;
+    this.containerEl.remove();
+    this.onClose();
+  }
+
+  /**
+   *  Closes the dialog, unless the key was handled already.
+   *
+   *  @param event - The pressed key.
+   *
+   *  @issues #15
+   */
+  onEscapeKey(event: KeyboardEvent): void { if (!event.defaultPrevented) this.close(); }
+
+  /**
+   *  Called when the dialog opens; the plugin overrides it.
+   *
+   *  @issues #15
+   */
+  onOpen(): void {}
+
+  /**
+   *  Called when the dialog closes; the plugin overrides it.
+   *
+   *  @issues #15
+   */
+  onClose(): void {}
+
+  /**
+   *  Sets the title.
+   *
+   *  @param title - The title.
+   *
+   *  @returns The dialog itself.
+   *
+   *  @issues #15
+   */
+  setTitle(title: string): this {
+    this.titleEl.textContent = title;
+    return this;
+  }
+}
+
+/**
+ *  What all components with an `<input>` have in common.
+ *
+ *  @issues #15
+ */
+class InputComponent {
+  // The element of the component.
+  inputEl: HTMLInputElement;
+
+  /**
+   *  Adds the element.
+   *
+   *  @param container - The element that gets the component.
+   *  @param type - The type of the `<input>`.
+   *
+   *  @issues #15
+   */
+  constructor(container: HTMLElement, type: string) {
+    this.inputEl = container.appendChild(document.createElement("input"));
+    this.inputEl.type = type;
+  }
+
+  /**
+   *  Sets the text that is shown while the field is empty.
+   *
+   *  @param text - The text.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #15
+   */
+  setPlaceholder(text: string): this {
+    this.inputEl.placeholder = text;
+    return this;
+  }
+}
+
+/**
+ *  A field for a text.
+ *
+ *  @issues #15
+ */
+export class TextComponent extends InputComponent {
+  /**
+   *  Adds the field.
+   *
+   *  @param container - The element that gets the component.
+   *
+   *  @issues #15
+   */
+  constructor(container: HTMLElement) { super(container, "text"); }
+
+  /**
+   *  Returns the text.
+   *
+   *  @returns The text of the field.
+   *
+   *  @issues #15
+   */
+  getValue(): string { return this.inputEl.value; }
+
+  /**
+   *  Sets the text.
+   *
+   *  @param value - The text.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #15
+   */
+  setValue(value: string): this {
+    this.inputEl.value = value;
+    return this;
+  }
+
+  /**
+   *  Calls the callback whenever the user changes the text.
+   *
+   *  @param callback - Gets the new value.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #15
+   */
+  onChange(callback: (value: string) => void): this {
+    this.inputEl.addEventListener("input", () => callback(this.inputEl.value));
+    return this;
+  }
+}
+
+/**
+ *  A button with an icon.
+ *
+ *  @issues #15
+ */
+export class ExtraButtonComponent {
+  // The element of the component.
+  extraSettingsEl: HTMLElement;
+  // Whether the button cannot be used.
+  private isDisabled = false;
+
+  /**
+   *  Adds the button.
+   *
+   *  @param container - The element that gets the component.
+   *
+   *  @issues #15
+   */
+  constructor(container: HTMLElement) { this.extraSettingsEl = container.appendChild(document.createElement("a")); }
+
+  /**
+   *  Sets the icon; here, it is the attribute `data-icon`.
+   *
+   *  @param icon - The name of the icon.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #15
+   */
+  setIcon(icon: string): this {
+    this.extraSettingsEl.dataset["icon"] = icon;
+    return this;
+  }
+
+  /**
+   *  Sets the text that is shown at the mouse pointer.
+   *
+   *  @param text - The text.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #15
+   */
+  setTooltip(text: string): this {
+    this.extraSettingsEl.title = text;
+    return this;
+  }
+
+  /**
+   *  Sets whether the button can be used; Obsidian marks it with a class.
+   *
+   *  @param isDisabled - Whether the button cannot be used.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #15
+   */
+  setDisabled(isDisabled: boolean): this {
+    this.isDisabled = isDisabled;
+    this.extraSettingsEl.classList.toggle("is-disabled", isDisabled);
+    return this;
+  }
+
+  /**
+   *  Calls the callback for every click, unless the button is disabled.
+   *
+   *  @param callback - What the button does.
+   *
+   *  @returns The component itself.
+   *
+   *  @issues #15
+   */
+  onClick(callback: () => void): this {
+    this.extraSettingsEl.addEventListener("click", () => { if (!this.isDisabled) callback(); });
+    return this;
+  }
 }
 
 /**
@@ -213,6 +549,8 @@ class ButtonComponent {
 export class Setting {
   // The element of the row.
   settingEl = document.createElement("div");
+  // The element for the controls.
+  controlEl = this.settingEl.appendChild(document.createElement("div"));
 
   /**
    *  Adds the row.
@@ -221,9 +559,51 @@ export class Setting {
    *
    *  @issues #12
    */
-  constructor(private readonly container: HTMLElement) {
+  constructor(container: HTMLElement) {
     this.settingEl.className = "setting-item";
     container.append(this.settingEl);
+  }
+
+  /**
+   *  Sets the name; here, it is the attribute `data-name`.
+   *
+   *  @param name - The name of the setting.
+   *
+   *  @returns The row itself.
+   *
+   *  @issues #15
+   */
+  setName(name: string): this {
+    this.settingEl.dataset["name"] = name;
+    return this;
+  }
+
+  /**
+   *  Sets the description; here, it is the attribute `data-desc`.
+   *
+   *  @param text - The description of the setting.
+   *
+   *  @returns The row itself.
+   *
+   *  @issues #15
+   */
+  setDesc(text: string): this {
+    this.settingEl.dataset["desc"] = text;
+    return this;
+  }
+
+  /**
+   *  Adds a field for a text to the row.
+   *
+   *  @param callback - Gets the field.
+   *
+   *  @returns The row itself.
+   *
+   *  @issues #15
+   */
+  addText(callback: (component: TextComponent) => void): this {
+    callback(new TextComponent(this.controlEl));
+    return this;
   }
 
   /**
@@ -237,7 +617,7 @@ export class Setting {
    */
   addButton(callback: (component: ButtonComponent) => void): this {
     const button = new ButtonComponent();
-    this.container.append(button.buttonEl);
+    this.controlEl.append(button.buttonEl);
     callback(button);
     return this;
   }

@@ -48,113 +48,248 @@
   padding-top:  10px;
 }
 
-/* Settings dialog - 'general' settings*/
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-name {
-  font-size: 1.5em;
+/* the structure: one row per entry with its name, the name of today and the buttons */
+.dns-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px 150px;
+  align-items: center;
+  column-gap: var(--size-4-2);
+  min-height: 40px;
+  border-bottom: 1px solid var(--background-modifier-border);
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .description {
-  font-size: 1.25em;
-  margin-bottom: 2px;
-}
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .description.small {
-  font-size: 1.1em;
+.dns-head {
+  font-weight: var(--font-semibold);
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration {
-  font-size: 1em;
-  margin-top: 5px;
-  margin-right: 5px;
-  margin-bottom: 5px;
-  margin-left: 10px;
+.dns-empty {
+  color: var(--text-muted);
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .body {
-  margin-left: 10px;
+.dns-name {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  min-height: 40px;
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .keyword {
-  color: #c574dd;
+/* a line for every folder around the entry */
+.dns-indent {
+  flex: none;
+  width: 14px;
+  margin-inline-start: 9px;
+  border-inline-start: 1px solid var(--background-modifier-border);
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .classname {
-  color: #e5c06a;
+.dns-toggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 20px;
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .codeblock {
-  color: #ffd71b;
+.dns-toggle .clickable-icon {
+  padding: 2px;
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .operator {
-  color: #43b6c2;
+.dns-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .string {
-  color: #8ac379;
+.dns-name .dns-icon {
+  margin-inline-end: var(--size-4-2);
+  color: var(--text-muted);
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .type {
-  color: #3aa9c2;
+.dns-folder .dns-icon {
+  color: var(--color-accent);
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .key {
-  color: #abb2bf;
+.dns-text {
+  align-self: center;
+  min-width: 0;
+  padding: var(--size-4-1) 0;
+  overflow-wrap: anywhere;
 }
 
-.setting-item.dly-nt-strct-settings-text 
-.setting-item-info .setting-item-description .declaration .token {
-  color: #abb2bf;
+.dns-placeholder {
+  color: var(--text-accent);
 }
 
-/* Settings dialog - 'structure' settings*/
+.dns-extension {
+  color: var(--text-faint);
+}
 
-.setting-item.dly-nt-strct-settings-structure .setting-item-info {
+.dns-template {
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+.dns-row:not(.dns-head) .dns-today {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dns-buttons {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Obsidian marks a button that cannot be used only by its class */
+.dns-buttons .clickable-icon.is-disabled {
+  opacity: 0.25;
+}
+
+.is-phone .dns-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.is-phone .dns-today {
   display: none;
 }
 
-.setting-item.dly-nt-strct-settings-structure textarea {
-  display: block;
+/* the text of a structure that cannot be shown */
+.dns-damaged {
+  overflow: auto;
+  max-height: 300px;
+  padding: var(--size-4-2);
+  border-radius: var(--radius-s);
+  background-color: var(--background-secondary);
+  user-select: text;
+}
+
+/* the dialog for one entry: the text of a field, and next to it its control */
+.setting-item.dns-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  column-gap: var(--size-4-4);
+}
+
+.is-phone .setting-item.dns-field {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--size-4-2);
+}
+
+.dns-field .setting-item-control > * {
+  flex: 1;
   width: 100%;
+  min-width: 0;
 }
 
-.setting-item.dly-nt-strct-settings-structure.error textarea {
-  color: red;
+/* the two types look like one switch */
+.dns-types {
+  display: flex;
 }
 
-/* ==========================================================================
-   Container used by settings subtabs. Full ui height.
-   ========================================================================== */
-.dns-full-height {
+.dns-types button {
+  flex: 1;
+  gap: var(--size-4-2);
+  border-radius: 0;
+}
+
+.dns-types button:first-child {
+  border-start-start-radius: var(--button-radius);
+  border-end-start-radius: var(--button-radius);
+}
+
+.dns-types button:last-child {
+  border-start-end-radius: var(--button-radius);
+  border-end-end-radius: var(--button-radius);
+}
+
+.dns-types button.is-active {
+  background-color: var(--interactive-accent);
+  color: var(--text-on-accent);
+}
+
+.dns-types button:disabled {
+  opacity: 0.4;
+}
+
+.dns-column {
   display: flex;
   flex-direction: column;
-  height: calc(100% - 45px);
-  box-sizing: border-box;
+  gap: var(--size-4-2);
 }
 
-/* Inner container (top) required by sub tab 'general' */
-.dns-general-meta {
-  flex: 0 0 auto;
+.dns-input {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-1);
 }
 
-/* Inner container (bottom) required by sub tab 'general' */
-.dns-general-readme-container {
-  flex: 1 1 auto;
-  overflow-y: auto;
-  min-height: 0;      /* important für flexbox scrolling */
+.dns-input input {
+  flex: 1;
+  min-width: 0;
 }
 
+/* easier to read than in the list, because it belongs to what is typed */
+.dns-input .dns-extension {
+  color: var(--text-muted);
+}
+
+/* the name contains the extension, which the plugin adds itself */
+.dns-input input.dns-warning {
+  color: var(--text-warning);
+}
+
+.dns-placeholders {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+}
+
+.dns-placeholders button {
+  height: auto;
+  padding: 2px var(--size-4-2);
+  color: var(--text-muted);
+  font-size: var(--font-ui-smaller);
+}
+
+/* Obsidian makes buttons on phones as wide as the dialog */
+.is-phone .modal .dns-field .dns-placeholders button {
+  flex: none;
+  width: auto;
+  height: auto;
+}
+
+.dns-preview {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+/* a problem has a line of its own below the field */
+.dns-problem {
+  grid-column: 1 / -1;
+  margin-top: var(--size-4-2);
+  color: var(--text-error);
+  font-size: var(--font-ui-smaller);
+}
+
+.dns-problem:empty,
+.dns-preview:empty {
+  display: none;
+}
+
+/* the folder of a suggested template */
+.dns-suggestion-folder {
+  margin-inline-start: var(--size-4-2);
+  color: var(--text-faint);
+  font-size: var(--font-ui-smaller);
+}
+
+/* a help text on the tab with the details of the plugin */
+.dns-help {
+  margin-top: var(--size-4-6);
+}
 /* ==========================================================================
    GitHub-like Markdown styling for plugin README
    Scoped to .dns-plugin-html to avoid global side effects

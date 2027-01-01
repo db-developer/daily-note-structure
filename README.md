@@ -59,8 +59,8 @@ export interface FolderStructure {
 }
 ```
 
-Use the `FolderStructure` interface to configure your folder/file structure in the plugin’s settings page.
-The structure is an array of `FolderStructure` objects:
+Add the folders and files of your structure on the settings page of the plugin.
+The plugin stores them as an array of `FolderStructure` objects:
 
 ```json
 [
@@ -98,12 +98,9 @@ The structure is an array of `FolderStructure` objects:
 
 > **Note on file extensions**
 >
-> File extensions are **not added implicitly**.
-> A file will only have an extension if it is explicitly included in the
-> `namepattern` (for example `{{YYYY}}-{{MM}}-{{DD}}.md`).
->
-> In the example above, the generated file will be named `YYYY-MM-DD`
-> **without** a `.md` suffix unless the suffix is part of the pattern.
+> Every file is a note: the plugin adds the extension `.md` to its name.
+> In the example above, a file such as `2026-01-15.md` is created.
+> A `namepattern` that already ends in `.md` stays as it is.
 
 ---
 
@@ -116,12 +113,7 @@ Must be `"folder"` or `"file"`.
 A string containing characters and patterns.
 Patterns must follow `{{<pattern>}}`, where `<pattern>` is a valid [moment.js format](https://momentjs.com/docs/#/displaying/format/).
 
-File name patterns are resolved verbatim.
-No file extension is added automatically.
-
-If a generated file is expected to be a Markdown note, the `.md` suffix
-must be explicitly included in the `namepattern`
-(e.g. `{{YYYY}}-{{MM}}-{{DD}}.md`).
+For a file, the extension `.md` is added to the name.
 
 Do **not** combine patterns inline (e.g., `{{YYYY-MM-DD}}`).
 Use `{{YYYY}}-{{MM}}-{{DD}}` instead.
