@@ -30,6 +30,13 @@ All notable changes to this project will be documented in this file.
 
 - No security fixes yet
 
+## [2.0.1] - \<date\>
+
+### Changed
+
+- The styles follow a recommendation of the review of the Obsidian directory. The settings
+  look the same as before (#49)
+
 ## [2.0.0] - 2027-01-01
 
 ### Added
