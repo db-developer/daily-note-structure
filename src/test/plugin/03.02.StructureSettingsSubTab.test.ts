@@ -9,6 +9,7 @@
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
  *  - #44 Select the language for the names of folders and notes
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -24,6 +25,7 @@ import      { afterEach,
               vi                      } from "vitest";
 import      { I18N                    } from "../../lib/bootstrap";
 import      { StructureSettingsSubTab } from "../../lib/plugin/tabs";
+import      { findDaily               } from "../../lib/structure/daily";
 import type { FolderStructure         } from "../../lib/types";
 import      { Modal                   } from "../__mocks__/obsidian";
 import      { defined,
@@ -75,6 +77,7 @@ function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async 
 
   return {
     all,
+    containerEl: context.containerEl,
     click:    (icon: string, index = 0) => { get(`[data-icon='${icon}']`, index).click(); },
     disabled: (icon: string) => all(`[data-icon='${icon}']`).map(el => el.classList.contains("is-disabled")),
     get,
@@ -262,6 +265,138 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
 
       expect(select.value).toBe("x-pseudo");
       expect(options.at(-1)?.text).toBe("x-pseudo");
+    });
+  });
+
+  describe("Testing the daily note", () => {
+    // A folder with two files, and a file next to it.
+    const DAYS: FolderStructure[] = [
+      { type: "folder", namepattern: "{{YYYY}}", children: [{ type: "file", namepattern: "{{dddd}}" }, { type: "file", namepattern: "tasks" }] },
+      { type: "file", namepattern: "other" }
+    ];
+    // The same entries with the first file as the daily note.
+    const SELECTED: FolderStructure[] = [{ type: "folder", namepattern: "{{YYYY}}", children: [{ type: "file", namepattern: "{{dddd}}", daily: true }, { type: "file", namepattern: "tasks" }] }, ...DAYS.slice(1)];
+
+    /**
+     *  Opens the page and returns what it shows of the daily note as well.
+     *
+     *  @param structure - The stored entries.
+     *
+     *  @returns The page, the radio buttons, and the daily note as it is shown and stored.
+     *
+     *  @issues #57
+     */
+    function openDaily(structure: FolderStructure[]) {
+      const page   = open(structure);
+      const row    = () => page.get(`[data-name='${I18N("daily.name")}']`);
+      const radios = () => page.all("input[type='radio']").map(el => invalid<HTMLInputElement>(el));
+
+      // a radio button reports a click, and can have the focus, only in the document
+      document.body.append(page.containerEl);
+
+      return {
+        ...page,
+        blue:     () => page.all(".dns-row.dns-daily .dns-today").map(el => el.textContent),
+        checked:  () => radios().map(({ checked }) => checked),
+        isBlue:   () => row().classList.contains("dns-daily-path"),
+        isYellow: () => row().classList.contains("dns-daily-missing"),
+        kept:     () => findDaily(invalid<FolderStructure[]>(JSON.parse(page.settings.structure))).map(({ namepattern }) => namepattern),
+        radios,
+        select:   (index: number) => { defined(radios()[index], `radio button ${index}`).click(); },
+        text:     () => row().dataset["desc"]
+      };
+    }
+
+    test("says so if no file is selected, and does not select one (#57)", () => {
+      for (const structure of [DAYS, []]) {
+        const { blue, checked, isBlue, isYellow, saveSettings, text } = openDaily(structure);
+
+        expect(text()).toBe(I18N("daily.missing"));
+        expect([isYellow(), isBlue()]).toEqual([true, false]);
+        expect([blue(), checked().filter(Boolean)]).toEqual([[], []]);
+        expect(saveSettings).not.toHaveBeenCalled();
+      }
+    });
+
+    test("has a radio button for every file, and none for a folder (#57)", () => {
+      const { all, radios } = openDaily(DAYS);
+
+      expect(all(".dns-row:not(.dns-head)").map(el => el.querySelectorAll("input[type='radio']").length)).toEqual([0, 1, 1, 1]);
+      expect(new Set(radios().map(({ name }) => name)).size).toBe(1);
+      expect(radios()[0]?.getAttribute("aria-label")).toBe(I18N("daily.select"));
+    });
+
+    test("stores the selected file at once, and shows it with its path of today (#57)", () => {
+      const { blue, checked, isBlue, isYellow, kept, saveSettings, select, text } = openDaily(DAYS);
+      select(0);
+
+      expect(kept()).toEqual(["{{YYYY}}", "{{dddd}}"]);
+      expect(saveSettings).toHaveBeenCalledTimes(1);
+      expect(checked()).toEqual([true, false, false]);
+      expect(blue()).toEqual(["Friday.md"]);
+      expect(text()).toBe("2026 / Friday.md");
+      expect([isYellow(), isBlue()]).toEqual([false, true]);
+
+      select(2);
+      expect(kept()).toEqual(["other"]);
+      expect(checked()).toEqual([false, false, true]);
+      expect([blue(), text()]).toEqual([["other.md"], "other.md"]);
+    });
+
+    test("keeps the focus at the radio button (#57)", () => {
+      const { radios, select } = openDaily(DAYS);
+      select(1);
+
+      expect(document.activeElement).toBe(radios()[1]);
+    });
+
+    test("shows the stored selection, also if its folder is closed (#57)", () => {
+      const { blue, checked, click, saveSettings, text } = openDaily(SELECTED);
+      expect(checked()).toEqual([true, false, false]);
+
+      click("chevron-down");
+      expect([blue(), text()]).toEqual([[], "2026 / Friday.md"]);
+      expect(saveSettings).not.toHaveBeenCalled();
+    });
+
+    test("shows the path in the language of the names (#57)", () => {
+      const { get, text } = openDaily(SELECTED);
+      const select = invalid<HTMLSelectElement>(get("select"));
+
+      select.value = "de";
+      select.dispatchEvent(new Event("change"));
+      expect(text()).toBe("2026 / Freitag.md");
+    });
+
+    test("keeps the selection of an entry that is moved or edited (#57)", () => {
+      const { checked, click, kept, text } = openDaily(SELECTED);
+      click("arrow-down", 1);
+      expect(checked()).toEqual([false, true, false]);
+
+      click("pencil", 2);
+      finishDialog("new");
+      expect(kept()).toEqual(["{{YYYY}}", "new"]);
+      expect(text()).toBe("2026 / new.md");
+    });
+
+    test("has no selection after the entry is deleted (#57)", () => {
+      const { click, isYellow, kept } = openDaily(SELECTED);
+      click("trash-2", 1);
+
+      expect(kept()).toEqual([]);
+      expect(isYellow()).toBe(true);
+    });
+
+    test("has no selection after the entry becomes a folder, also if it is a file again later (#57)", () => {
+      const { click, isYellow, settings } = openDaily(SELECTED);
+
+      for (const type of ["folder", "file-text"]) {
+        click("pencil", 1);
+        defined(defined(Modal.last, "the dialog").contentEl.querySelector<HTMLElement>(`.dns-types [data-icon='${type}']`), type).click();
+        finishDialog("new");
+        expect(isYellow()).toBe(true);
+        expect(settings.structure).not.toContain("daily");
+      }
     });
   });
 

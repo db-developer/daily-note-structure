@@ -37,6 +37,8 @@ All notable changes to this project will be documented in this file.
 - Settings page: the language of the names can be selected. It applies to the names of months
   and days and to the weeks of `{{w}}` and `{{ww}}`. By default, they follow the language of
   Obsidian, as before (#44)
+- Settings page: a file of the structure can be selected as the daily note. It is blue, and the
+  settings show the path that it has today. As long as no file is selected, they say so (#57)
 
 ### Fixed
 

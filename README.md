@@ -121,7 +121,8 @@ and in it the daily note.
 3. Select **+** in the row of the new folder, and enter the next row of the table. Repeat
    this for the other rows, each time with the **+** of the folder that you have added
    last.
-4. Close the settings and click the icon **Create a daily note with folder structure** in
+4. Select the radio button in the row of the file: this is your [daily note](#daily-note).
+5. Close the settings and click the icon **Create a daily note with folder structure** in
    the ribbon.
 
 ## Usage
@@ -151,7 +152,8 @@ Open **Settings → Daily Note Structure**.
 ![The settings page: the structure as a tree, with the name that every entry has today](docs/images/settings.png)
 
 The tree shows your folders and files. The column **Today** shows the name that an entry has
-today.
+today. The column **Daily note** has a radio button for every file, see
+[Daily note](#daily-note).
 
 - **Add folder** and **Add file** add an entry at the top level of your vault.
 - **+** adds an entry to a folder.
@@ -174,6 +176,22 @@ An entry opens in a window of its own:
 | Type | Folder, File | A folder can contain other entries. As long as it does, its type cannot be changed. |
 | Name | Text with [placeholders](#placeholders), required | The name of the folder or file, without an extension: every file is a note, and the plugin adds `.md`. The name cannot start with a dot or contain one of the characters `\ / : * ? " < >` and `\|`. |
 | Template | A note of your vault, or empty | The text for a new note. For a folder, see [Folder notes](#folder-notes). |
+
+### Daily note
+
+Your structure can contain several files, e.g. one for the day and one for the tasks of the
+month. The **daily note** is the one that you select in the column **Daily note**. It is blue
+in the tree, and above the tree, the settings show the path that it has today.
+
+- Only one file can be the daily note. A folder cannot be selected.
+- As long as no file is selected, a yellow text says so. The plugin does not select a file by
+  itself.
+- The selection stays if you move or edit the file. If you remove it from the structure, or
+  change it to a folder, select another one.
+
+The selection does not change what a click on the icon creates: this is always the whole
+structure. It also does not change the daily note of the core plugin **Daily notes**, which has
+settings of its own.
 
 ### Language of the names
 

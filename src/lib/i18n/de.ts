@@ -16,6 +16,7 @@
  *  - #25 Restructure the README
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #44 Select the language for the names of folders and notes
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -54,6 +55,9 @@ export const de: I18NResource<I18NKeyMap> = {
   "structure.today": "Heute",
   "structure.empty": "Noch keine Einträge",
   "structure.damaged": "Die gespeicherte Struktur ist beschädigt und kann nicht angezeigt werden. Kopiere den Text, wenn du ihn noch brauchst, bevor du sie zurücksetzt.",
+  "daily.name": "Daily Note",
+  "daily.missing": "Noch keine Daily Note markiert",
+  "daily.select": "Als Daily Note markieren",
   "language.name": "Sprache der Namen",
   "language.desc": "Gilt für die Namen von Monaten und Tagen und für die Wochen {{w}} und {{ww}}.",
   "language.obsidian": "Wie Obsidian",

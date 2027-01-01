@@ -8,6 +8,7 @@
  *//*
  *  Issues:
  *  - #15 Rework the settings page
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -20,6 +21,8 @@
 import { FILE,
          FOLDER,
          FolderStructure } from "../types";
+import { findDaily,
+         selectDaily     } from "./daily";
 
 /**
  *  Returns the stored structure as entries. They contain only what belongs to the
@@ -36,7 +39,11 @@ export function readStructure(text: string | null | undefined): FolderStructure[
   if (!text?.trim()) return [];
 
   try {
-    return toEntries(JSON.parse(text));
+    const structure = toEntries(JSON.parse(text));
+
+    // a damaged text can select several files, or a folder
+    if (structure) selectDaily(structure, findDaily(structure).at(-1));
+    return structure;
   } catch {
     // not JSON: the page shows that the structure is damaged
     return null;
@@ -70,13 +77,14 @@ function toEntries(value: unknown): FolderStructure[] | null {
  */
 function toEntry(value: unknown): FolderStructure | null {
   // every property is checked below
-  const { type, namepattern, template, description, children } = (value ?? {}) as Partial<Record<keyof FolderStructure, unknown>>;
+  const { type, namepattern, template, description, daily, children } = (value ?? {}) as Partial<Record<keyof FolderStructure, unknown>>;
 
   if (((type !== FILE) && (type !== FOLDER)) || (typeof namepattern !== "string")) return null;
 
   const entry: FolderStructure = { type, namepattern };
   if (template && (typeof template === "string")) entry.template = template;
   if (typeof description === "string")            entry.description = description;
+  if (daily === true)                             entry.daily = daily;
 
   if (children) {
     const entries = toEntries(children);

@@ -12,6 +12,7 @@
  *  - #37 Follow the recommendations of the review of the Obsidian directory
  *  - #40 Add a tab for compatibility and show the README offline
  *  - #49 Avoid column-gap
+ *  - #57 Select the daily note of the structure
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -71,10 +72,13 @@
   padding-top:  10px;
 }
 
-/* the structure: one row per entry with its name, the name of today and the buttons */
+/*
+ *  the structure: one row per entry with its name, the name of today, the choice of the daily
+ *  note and the buttons
+ */
 .dns-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px 150px;
+  grid-template-columns: minmax(0, 1fr) 150px 80px 150px;
   align-items: center;
   gap: 0 var(--size-4-2);
   min-height: 40px;
@@ -158,6 +162,36 @@
   white-space: nowrap;
 }
 
+/* the radio button that makes a file the daily note */
+.dns-select {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.dns-select input[type="radio"] {
+  margin: 0;
+}
+
+.dns-select input[type="radio"]:checked {
+  border-color: var(--color-blue);
+  background-color: var(--color-blue);
+}
+
+/* the daily note is blue, in the structure and with its path above it */
+.dns-daily-path .setting-item-description,
+.dns-daily .dns-pattern,
+.dns-daily .dns-pattern .dns-placeholder,
+.dns-daily .dns-pattern .dns-extension,
+.dns-daily .dns-name .dns-icon,
+.dns-daily.dns-row:not(.dns-head) .dns-today {
+  color: var(--color-blue);
+}
+
+.dns-daily-missing .setting-item-description {
+  color: var(--color-yellow);
+}
+
 .dns-buttons {
   display: flex;
   justify-content: flex-end;
@@ -169,7 +203,7 @@
 }
 
 .is-phone .dns-row {
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) 44px 140px;
 }
 
 .is-phone .dns-today {
