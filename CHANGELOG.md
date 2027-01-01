@@ -6,7 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
-- No additions yet
+- The files of a release carry an artifact attestation (#9)
 
 ### Changed
 

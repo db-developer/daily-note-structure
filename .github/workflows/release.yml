@@ -1,0 +1,68 @@
+# Release workflow.
+# Runs when a version tag (x.y.z, no "v" prefix) is pushed. It checks and
+# builds the plugin, attests that the files were built here and creates a
+# draft GitHub release with the files Obsidian installs: main.js,
+# manifest.json and styles.css. The draft is reviewed on GitHub and published
+# by hand.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+
+      - name: Check that the tag matches the version of the manifest
+        env:
+          TAG: ${{ github.ref_name }}
+        run: test "$(node -p "require('./manifest.json').version")" = "$TAG"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Run tests including coverage
+        run: npm run coverage
+
+      - name: Build
+        run: npm run build
+
+      # the same files as in the release below; if this fails, there is no release
+      - name: Attest the release files
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            build/lib/main.js
+            build/lib/manifest.json
+            build/lib/styles.css
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --draft --title "$TAG" --generate-notes --verify-tag build/lib/main.js build/lib/manifest.json build/lib/styles.css
