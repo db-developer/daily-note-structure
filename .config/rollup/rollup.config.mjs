@@ -11,6 +11,7 @@
  *  - #8 Add ESLint and a type check
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
+ *  - #25 Restructure the README
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -28,7 +29,6 @@ import   commonjs      from "@rollup/plugin-commonjs";
 import   terser        from "@rollup/plugin-terser";
 import   replace       from "@rollup/plugin-replace";
 import   manifest      from "../../manifest.json" with { type: "json" };
-import { withoutImages } from "./markdown.mjs";
 
 /**
  *  Returns the content of a Markdown file.
@@ -52,8 +52,6 @@ const typeDE        = readMarkdown( "docs/type.de.md"        );
 const typeEN        = readMarkdown( "docs/type.en.md"        );
 const ribbonsDE     = readMarkdown( "docs/ribbons.de.md"     );
 const ribbonsEN     = readMarkdown( "docs/ribbons.en.md"     );
-// The settings show the README; they must not load badges from the internet.
-const readme        = withoutImages( readMarkdown( "README.md" ));
 
 // The comment at the beginning of the bundle.
 const banner =
@@ -91,7 +89,6 @@ export default {
         __PLUGIN_AUTHOR__:                         JSON.stringify(manifest.author),
         __PLUGIN_AUTHOR_URL__:                     JSON.stringify(manifest.authorUrl),
         __PLUGIN_DESCRIPTION__:                    JSON.stringify(manifest.description),
-        __PLUGIN_README_MD__:                      JSON.stringify(readme),
         __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_DE__: JSON.stringify(namePatternDE),
         __PLUGIN_SETTINGS_NAMEPATTERN_CTXHLP_EN__: JSON.stringify(namePatternEN),
         __PLUGIN_SETTINGS_TEMPLATE_CTXHLP_DE__:    JSON.stringify(templateDE),

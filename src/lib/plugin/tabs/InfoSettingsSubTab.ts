@@ -1,7 +1,7 @@
 /**
  *  src/lib/plugin/tabs/InfoSettingsSubTab.ts: ts-notes-daily-note-structure
  *
- *  Tab with the details of the plugin, the help and the README.
+ *  Tab with the details of the plugin, a link to the README and the help.
  *
  *  @module ts-notes-daily-note-structure/plugin/tabs/InfoSettingsSubTab
  *
@@ -9,6 +9,7 @@
  *  Issues:
  *  - #15 Rework the settings page
  *  - #17 Remove unused code and translate the German comments
+ *  - #25 Restructure the README
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -25,6 +26,9 @@ import      { I18N                             } from "../../bootstrap";
 import type { DailyNoteStructurePluginSettings } from "../../settings";
 import      { rollupReplace                    } from "../../utils";
 
+// The address of the README.
+const README_URL = "https://github.com/db-developer/ts-notes-daily-note-structure#readme";
+
 /**
  *  Only text: nothing can be changed here.
  */
@@ -39,12 +43,12 @@ export class InfoSettingsSubTab implements PluginSettingsSubTab<DailyNoteStructu
   get header(): string { return I18N("settings.tab.info"); }
 
   /**
-   *  Shows the details of the plugin, and below them the help and the README. What the
-   *  tab showed before is replaced.
+   *  Shows the details of the plugin, and below them the help. What the tab showed before
+   *  is replaced.
    *
    *  @param context - The element of the tab and the plugin.
    *
-   *  @issues #15
+   *  @issues #15, #25 (without the README)
    */
   render({ containerEl, plugin }: PluginSettingsRenderContext<DailyNoteStructurePluginSettings>): void {
     containerEl.empty();
@@ -54,8 +58,7 @@ export class InfoSettingsSubTab implements PluginSettingsSubTab<DailyNoteStructu
       I18N("help.namepattern"),
       I18N("help.type"),
       I18N("help.template"),
-      I18N("help.ribbons"),
-      rollupReplace(__PLUGIN_README_MD__, "")
+      I18N("help.ribbons")
     ];
 
     for (const text of texts.filter(Boolean)) {
@@ -64,11 +67,11 @@ export class InfoSettingsSubTab implements PluginSettingsSubTab<DailyNoteStructu
   }
 
   /**
-   *  Shows name, description, version and author of the plugin.
+   *  Shows name, description, version and author of the plugin, and the link to its README.
    *
    *  @param el - The element for the details.
    *
-   *  @issues #15, #17
+   *  @issues #15, #17, #25 (link to the README)
    */
   private renderDetails(el: HTMLElement): void {
     const description = rollupReplace(__PLUGIN_DESCRIPTION__, "");
@@ -87,5 +90,7 @@ export class InfoSettingsSubTab implements PluginSettingsSubTab<DailyNoteStructu
       if (href) item.createEl("a", { text: author, href });
       else      item.appendText(author);
     }
+
+    list.createEl("li", { text: `${I18N("info.documentation")}: ` }).createEl("a", { text: I18N("info.readme"), href: README_URL });
   }
 }

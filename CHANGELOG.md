@@ -1,5 +1,7 @@
 # Changelog
 
+[\[BOTTOM\]](#100---2021-06-18-1900) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+
 All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
@@ -30,6 +32,10 @@ All notable changes to this project will be documented in this file.
 - The search in the settings of Obsidian finds the settings page by the names of its tabs (#14)
 - The plugin names `db-developer` as its author and links to the profile on GitHub. The
   address before could not be reached (#37)
+- README: rewritten for the new settings page, with pictures. It also says what the plugin
+  reads and creates in the vault, and which changes lead to a new major version (#25)
+- Settings page: the tab "Info" links to the README on GitHub. Before, it showed the whole
+  text (#25)
 
 ### Fixed
 
@@ -105,7 +111,7 @@ Reorganized and Refactored
 
 ### Changed
 
-- Handling of css classes. 
+- Handling of css classes.
 - CSS classname strings replaced by constant strings.
 - HTML element strings replaced by constant strings.
 
@@ -135,3 +141,7 @@ Reorganized and Refactored
 
 - Create a structure for 'daily notes'
 - Toggle 'daily note' and 'daily note structure' buttons
+
+[\[TOP\]](#changelog) • [\[LICENSE\]](LICENSE) • [\[README\]](README.md)
+
+<!-- markdownlint-configure-file { "MD024": { "siblings_only": true } } -->

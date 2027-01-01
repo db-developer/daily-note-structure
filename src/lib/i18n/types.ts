@@ -13,6 +13,7 @@
  *  - #15 Rework the settings page
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
+ *  - #25 Restructure the README
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -82,6 +83,8 @@ export const I18NKeys = {
   "problem.template.missing": true,
   "info.version": true,
   "info.author": true,
+  "info.documentation": true,
+  "info.readme": true,
   "help.namepattern": true,
   "help.type": true,
   "help.template": true,

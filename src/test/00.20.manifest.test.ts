@@ -9,6 +9,7 @@
  *  - #2 Raise minAppVersion to 1.8.7
  *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *  - #37 Follow the recommendations of the review of the Obsidian directory
+ *  - #25 Restructure the README
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -60,6 +61,12 @@ describe("Running 00.20.manifest.test.ts", () => {
 
     expect(published).toMatch(/^\d+\.\d+\.\d+$/);
     expect(toNumber(manifest.minAppVersion)).toBeGreaterThanOrEqual(toNumber(String(published)));
+  });
+
+  test("the README and its badge name the lowest version of Obsidian (#25)", () => {
+    expect(readFileSync("README.md", "utf8")).toContain(`- Obsidian ${manifest.minAppVersion} or later`);
+    expect(readFileSync("README.md", "utf8")).toContain(`[![Obsidian>=${manifest.minAppVersion}](docs/images/obsidian-version.svg)]`);
+    expect(readFileSync("docs/images/obsidian-version.svg", "utf8").match(/\d+\.\d+\.\d+/g)).toEqual(Array(5).fill(manifest.minAppVersion));
   });
 
   test.each(PACKAGES)("the lowest version of Obsidian is enough for %s (#2, #14)", name => {

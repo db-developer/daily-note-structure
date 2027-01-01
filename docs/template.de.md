@@ -2,7 +2,7 @@
 
 Das **Template** ist der Pfad zu einer Markdown-Datei, deren Inhalt während der Erstellung verwendet wird.
 
-### Verwendung:
+### Verwendung
 
 - **Für Dateien**  
   Der Inhalt der erzeugten Datei entspricht exakt dem Template.
@@ -13,12 +13,12 @@ Das **Template** ist der Pfad zu einer Markdown-Datei, deren Inhalt während der
   Diese Datei ist immer eine Markdown-Datei (`.md`), und sowohl der Dateiname  
   als auch die `.md`-Endung sind **implizit festgelegt und nicht konfigurierbar**.
 
-### Hinweis:
+### Hinweis
 
-Bei der Arbeit mit Ordnern wird die Verwendung eines **Folder Note Plugins** für 
+Bei der Arbeit mit Ordnern wird die Verwendung eines **Folder Note Plugins** für
 beste Ergebnisse empfohlen.
 
-### Beispiel:
+### Beispiel
 
 - `templates/daily`  
   → Wird als Inhalt für neue Dateien oder als Folder Note verwendet.
