@@ -15,6 +15,7 @@
  *  - #17 Remove unused code and translate the German comments
  *  - #18 Add file headers and doc comments to all source files
  *  - #44 Select the language for the names of folders and notes
+ *  - #59 Reset the daily note and select a folder note as the daily note
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -638,6 +639,8 @@ class DropdownComponent {
 export class Setting {
   // The element of the row.
   settingEl = document.createElement("div");
+  // The element of the description.
+  descEl = this.settingEl.appendChild(document.createElement("div"));
   // The element for the controls.
   controlEl = this.settingEl.appendChild(document.createElement("div"));
 

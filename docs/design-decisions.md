@@ -376,13 +376,14 @@ column "Today" shows this.
 **Context:** The plugin speaks of "the daily note", but a structure can contain several files,
 or none for the day.
 
-**Decision:** The user selects one file as the daily note, with a radio button in the settings.
-The entry itself stores the selection. The plugin never selects a file by itself.
+**Decision:** The user selects one file or folder note as the daily note, with a radio button in
+the settings, and can reset the selection. The entry itself stores it. The plugin never selects
+a note by itself.
 
 **Reason:** A guess, e.g. by the placeholders in the name, would be wrong for some structures.
 Stored at the entry, the selection follows it when it is moved or gets another name.
 
-**Consequences:** After an update, no file is selected, and the settings say so. A click on the
+**Consequences:** After an update, nothing is selected, and the settings say so. A click on the
 icon creates the whole structure, with or without a selection. The daily note of the core
 plugin is not read or changed. If a damaged structure contains several selections, the first
 one counts.

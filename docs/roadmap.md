@@ -59,9 +59,10 @@ planned: they follow when a bug is fixed.
   `{{ww}}`. By default, they still follow the language of Obsidian, and the
   settings say what happens if this language changes
   ([#44](https://github.com/db-developer/ts-notes-daily-note-structure/issues/44)).
-- 📦 **The daily note can be selected.** One file of the structure is the daily note. The
-  settings show it in blue, with the path that it has today
-  ([#57](https://github.com/db-developer/ts-notes-daily-note-structure/issues/57)).
+- 📦 **The daily note can be selected.** One file or folder note of the structure is
+  the daily note. The settings show it in blue, with the path that it has today
+  ([#57](https://github.com/db-developer/ts-notes-daily-note-structure/issues/57),
+  [#59](https://github.com/db-developer/ts-notes-daily-note-structure/issues/59)).
 
 ## Known limits
 

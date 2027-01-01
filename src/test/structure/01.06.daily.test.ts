@@ -1,12 +1,13 @@
 /**
  *  src/test/structure/01.06.daily.test.ts: ts-notes-daily-note-structure
  *
- *  Tests of the daily note: how it is found in the structure, and that never more than one
- *  file is selected.
+ *  Tests of the daily note: which entries can be it, how it is found in the structure, and
+ *  that never more than one entry is selected.
  *
  *//*
  *  Issues:
  *  - #57 Select the daily note of the structure
+ *  - #59 Reset the daily note and select a folder note as the daily note
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -16,7 +17,8 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import      { findDaily,
+import      { canBeDaily,
+              findDaily,
               selectDaily     } from "../../lib/structure/daily";
 import      { readStructure   } from "../../lib/structure/read";
 import type { FolderStructure } from "../../lib/types";
@@ -41,6 +43,23 @@ function create() {
 }
 
 describe("Running structure/01.06.daily.test.ts", () => {
+  describe("Testing canBeDaily", () => {
+    test.each([
+      [true,  { type: "file",   namepattern: "a" }],
+      [true,  { type: "file",   namepattern: "a", template: "t.md" }],
+      [true,  { type: "folder", namepattern: "a", template: "t.md" }],
+      [false, { type: "folder", namepattern: "a", template: "" }],
+      [false, { type: "folder", namepattern: "a", template: undefined }],
+      [false, { type: "folder", namepattern: "a" }]
+    ] as [boolean, FolderStructure][])("returns %j for %j (#59)", (expected, entry) => {
+      expect(canBeDaily(entry)).toBe(expected);
+    });
+
+    test.each([null, undefined])("throws for %j (#59)", entry => {
+      expect(() => canBeDaily(invalid(entry))).toThrow(new TypeError(`canBeDaily: expected an entry, got ${String(entry)}`));
+    });
+  });
+
   describe("Testing findDaily", () => {
     test("returns an empty list if no file is selected (#57)", () => {
       expect(findDaily([])).toEqual([]);
@@ -57,7 +76,18 @@ describe("Running structure/01.06.daily.test.ts", () => {
       expect(findDaily(structure)).toEqual([year, month, day]);
     });
 
-    test("ignores a selected folder, and the entries of a file (#57)", () => {
+    test("returns a selected folder note with the folders around it (#59)", () => {
+      const { day, month, structure, year } = create();
+
+      Object.assign(month, { template: "t.md", daily: true });
+      expect(findDaily(structure)).toEqual([year, month]);
+
+      // the folder comes before its entries
+      day.daily = true;
+      expect(findDaily(structure)).toEqual([year, month]);
+    });
+
+    test("ignores a selected folder without a note, and the entries of a file (#57)", () => {
       expect(findDaily([{ type: "folder", namepattern: "a", daily: true }])).toEqual([]);
       expect(findDaily([{ type: "file", namepattern: "a", children: [{ type: "file", namepattern: "b", daily: true }] }])).toEqual([]);
     });
@@ -85,7 +115,19 @@ describe("Running structure/01.06.daily.test.ts", () => {
       expect(structure).toStrictEqual(create().structure);
     });
 
-    test("does not select a folder (#57)", () => {
+    test("selects a folder note instead of a file, and the other way round (#59)", () => {
+      const { day, month, structure } = create();
+      month.template = "t.md";
+
+      selectDaily(structure, day);
+      selectDaily(structure, month);
+      expect([month.daily, day.daily]).toEqual([true, undefined]);
+
+      selectDaily(structure, day);
+      expect([month.daily, day.daily]).toEqual([undefined, true]);
+    });
+
+    test("does not select a folder without a note (#57)", () => {
       const { month, structure } = create();
 
       selectDaily(structure, month);
@@ -102,6 +144,11 @@ describe("Running structure/01.06.daily.test.ts", () => {
       const { day, structure } = create();
 
       selectDaily(structure, day);
+      expect(readStructure(JSON.stringify(structure))).toStrictEqual(structure);
+    });
+
+    test("returns a selected folder note (#59)", () => {
+      const structure = [{ type: "folder", namepattern: "a", template: "t.md", daily: true, children: [{ type: "file", namepattern: "b" }] }];
       expect(readStructure(JSON.stringify(structure))).toStrictEqual(structure);
     });
 

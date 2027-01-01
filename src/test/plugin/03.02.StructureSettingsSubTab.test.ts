@@ -10,6 +10,7 @@
  *  - #16 Cover the settings page and the plugin class with tests
  *  - #44 Select the language for the names of folders and notes
  *  - #57 Select the daily note of the structure
+ *  - #59 Reset the daily note and select a folder note as the daily note
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -19,7 +20,8 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import      { moment                  } from "obsidian";
+import      { moment,
+              TFile                   } from "obsidian";
 import      { afterEach,
               beforeEach,
               vi                      } from "vitest";
@@ -69,6 +71,9 @@ function describeNodes(nodes: FolderStructure[]): string[] {
 function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async () => {}), language = "obsidian") {
   const context = pageContext(typeof structure === "string" ? structure : JSON.stringify(structure), saveSettings);
   context.settings.language = language;
+
+  // every template exists, so that the dialog can be saved
+  context.plugin.app.vault.getAbstractFileByPath = path => Object.assign(new TFile(), { path });
 
   const all     = (name: string) => Array.from(context.containerEl.querySelectorAll<HTMLElement>(name));
   const get     = (name: string, index = 0) => defined(all(name)[index], `${name} ${index}`);
@@ -211,7 +216,8 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
       expect(openLanguage().options[0]?.text).toBe(`${I18N("language.obsidian")} (me)`);
     });
 
-    test("shows a stored language (#44)", () => {      const { hint, select, today } = openLanguage("de");
+    test("shows a stored language (#44)", () => {
+      const { hint, select, today } = openLanguage("de");
 
       expect(select.value).toBe("de");
       expect(hint()).toBe(hints().selected);
@@ -318,7 +324,7 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
       }
     });
 
-    test("has a radio button for every file, and none for a folder (#57)", () => {
+    test("has a radio button for every file, and none for a folder without a note (#57)", () => {
       const { all, radios } = openDaily(DAYS);
 
       expect(all(".dns-row:not(.dns-head)").map(el => el.querySelectorAll("input[type='radio']").length)).toEqual([0, 1, 1, 1]);
@@ -379,6 +385,52 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
       expect(text()).toBe("2026 / new.md");
     });
 
+    test("resets the selection with a button, which is shown only with a selection (#59)", () => {
+      const { all, blue, checked, click, get, isYellow, kept, saveSettings, select, text } = openDaily(SELECTED);
+      expect(get("[data-icon='x']").title).toBe(I18N("daily.reset"));
+
+      click("x");
+      expect(kept()).toEqual([]);
+      expect(saveSettings).toHaveBeenCalledTimes(1);
+      expect([isYellow(), text(), blue()]).toEqual([true, I18N("daily.missing"), []]);
+      expect(checked()).toEqual([false, false, false]);
+      expect(all("[data-icon='x']")).toHaveLength(0);
+
+      select(0);
+      expect(all("[data-icon='x']")).toHaveLength(1);
+    });
+
+    test("selects the note of a folder that has one (#59)", () => {
+      const { all, blue, checked, kept, select, text } = openDaily([{ type: "folder", namepattern: "{{YYYY}}", template: "T/year.md", children: [{ type: "folder", namepattern: "a.md", template: "T/a.md" }, { type: "folder", namepattern: "b" }] }]);
+      expect(all(".dns-row:not(.dns-head)").map(el => el.querySelectorAll("input[type='radio']").length)).toEqual([1, 1, 0]);
+
+      select(0);
+      expect([kept(), blue(), text()]).toEqual([["{{YYYY}}"], ["2026"], "2026 / 2026.md"]);
+
+      // the note of a folder always gets the extension
+      select(1);
+      expect([kept(), blue(), text()]).toEqual([["{{YYYY}}", "a.md"], ["a.md"], "2026 / a.md / a.md.md"]);
+      expect(checked()).toEqual([false, true]);
+    });
+
+    test("keeps the selection as long as the entry has a note (#59)", () => {
+      const { click, isYellow, kept, text } = openDaily([{ type: "file", namepattern: "a", template: "T/a.md", daily: true }]);
+
+      // the file becomes a folder, and its template the one of the folder note
+      click("pencil");
+      defined(defined(Modal.last, "the dialog").contentEl.querySelector<HTMLElement>(".dns-types [data-icon='folder']"), "the type").click();
+      finishDialog("new");
+      expect([kept(), text()]).toEqual([["new"], "new / new.md"]);
+
+      // without a template, the folder has no note
+      click("pencil");
+      const template = defined(defined(Modal.last, "the dialog").contentEl.querySelector<HTMLInputElement>(`[data-name='${I18N("field.template.name")}'] input`), "the template");
+      template.value = "";
+      template.dispatchEvent(new Event("input"));
+      finishDialog("new");
+      expect([kept(), isYellow()]).toEqual([[], true]);
+    });
+
     test("has no selection after the entry is deleted (#57)", () => {
       const { click, isYellow, kept } = openDaily(SELECTED);
       click("trash-2", 1);
@@ -387,7 +439,7 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
       expect(isYellow()).toBe(true);
     });
 
-    test("has no selection after the entry becomes a folder, also if it is a file again later (#57)", () => {
+    test("has no selection after the entry becomes a folder without a note, also if it is a file again later (#57)", () => {
       const { click, isYellow, settings } = openDaily(SELECTED);
 
       for (const type of ["folder", "file-text"]) {
@@ -400,7 +452,8 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
     });
   });
 
-  describe("Testing a damaged structure", () => {    test("is shown as text and can be reset (#15)", () => {
+  describe("Testing a damaged structure", () => {
+    test("is shown as text and can be reset (#15)", () => {
       const { all, get, names, saveSettings, stored } = open("{ invalid");
 
       expect(get("p").textContent).toBe(I18N("structure.damaged"));
