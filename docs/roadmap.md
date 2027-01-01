@@ -26,12 +26,15 @@ The plugin does not:
 ## Current state
 
 - The settings define the structure: any number of folders and notes, nested as
-  the user likes. Their names can contain placeholders for the date.
+  the user likes. Their names can contain placeholders for the date. An entry is
+  edited in a dialog that checks the name and suggests notes as templates.
 - One click on the icon in the ribbon creates what is missing for today. A new
   note can start with the text of a template, and a folder can get a note with its
   own name.
 - The settings page is available in English and German. The names of months and
   days follow the language of Obsidian as well.
+- The settings say how the plugin works together with Folder notes, Templater and the
+  daily notes of Obsidian. The same text is in [Compatibility](compatibility.md).
 
 ## Planned releases
 
@@ -41,35 +44,11 @@ planned: they follow when a bug is fixed.
 
 | Version | Kind | Topic | State |
 | --- | --- | --- | --- |
-| 2.0.0 | major | New settings page, every file is a note, Obsidian 1.13.0 or later | implemented, not released |
 | 2.1.0 | minor | Language for the names of folders and notes | planned |
 
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
 
-📦 implemented, waiting for the release
-
 <!-- volatile end -->
-
-### 2.0.0: new settings page
-
-Saved structures stay valid. The rule that a breaking change is announced in a
-minor release first applies to the releases after this one.
-
-- 📦 **Obsidian 1.13.0 or later is required.** Before, it was 1.6.3. Older
-  versions of Obsidian keep getting a version of the plugin that works with them
-  ([#14](https://github.com/db-developer/ts-notes-daily-note-structure/issues/14)).
-- 📦 **New settings page, and every file is a note.** The structure is a list,
-  and an entry is edited in a dialog that checks the name and suggests templates.
-  The plugin adds `.md` to the name of every file. To prepare, look for files with
-  another extension or without one in your structure: `note.canvas` becomes
-  `note.canvas.md`
-  ([#15](https://github.com/db-developer/ts-notes-daily-note-structure/issues/15)).
-- 📦 **New tab "Compatibility".** It says how the plugin works together with
-  Folder notes, Templater and the daily notes of Obsidian
-  ([#40](https://github.com/db-developer/ts-notes-daily-note-structure/issues/40)).
-- 📦 **Notices with a colored bar.** The color tells information, warnings and
-  errors apart
-  ([#4](https://github.com/db-developer/ts-notes-daily-note-structure/issues/4)).
 
 ### 2.1.0: language for the names
 
