@@ -17,15 +17,18 @@ export default defineConfig({
     },
     setupFiles: [ path.resolve(projectRoot, "src/test/__setup__/globals.ts") ],
     include: ["src/test/**/00.00.sequence.of.test.ts"],
+    /*
+     *  the packages import "obsidian", which exists only inside the app: they
+     *  are transformed by Vite, so that the alias below reaches them, too
+     */
+    server: { deps: { inline: [/ts-obsidian-/] } },
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov"],
       reportsDirectory: path.resolve(projectRoot, "build/coverage"),
-      exclude: [
-        "**/test/**",
-        "**/*.test.ts",
-        "**/*.spec.ts"
-      ]
+      // every file of the plugin, also those no test loads
+      include: ["src/lib/**/*.ts"],
+      thresholds: { lines: 100, statements: 100, functions: 100, branches: 100 }
     }
   },
   resolve: {

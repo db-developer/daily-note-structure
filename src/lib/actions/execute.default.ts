@@ -17,7 +17,9 @@ import { FILE,
 
 
 /* configure moment *//* TODO! */
-moment.locale(I18NService.language || /* istanbul ignore next */ undefined);
+// the language is missing only before "../bootstrap" is loaded, so "undefined" cannot be reached
+/* v8 ignore next -- @preserve */
+moment.locale(I18NService.language || undefined);
 
 /* configure Log */
 const log = Log.init();
@@ -410,7 +412,6 @@ export async function createFileData(
   }
 
   const file = app.vault.getAbstractFileByPath(node.template);
-  /* c8 ignore start: cannot be tested due to ts-obsidian-log import */
   if (!(file instanceof TFile)) {
     const error = new Error(
       `${I18N("error.missing.template.file")} '${node.template}'`
@@ -418,7 +419,6 @@ export async function createFileData(
     log.notice(I18N("error.fail.create.file.content"), error);
     return undefined;
   }
-  /* c8 ignore end */
   return app.vault.read(file);
 }
 
@@ -569,7 +569,8 @@ export async function build(
  *
  * Notes:
  * - Expects a valid JSON string representing an array of folder/file nodes.
- * - Throws an error if the JSON is malformed or does not match the expected structure.
+ * - Shows a message and returns an empty array if there is no structure yet, if the JSON is
+ *   malformed or if it is no array.
  * - Useful for deserializing stored or user-provided folder templates.
  * - ✅ 1.3.0 fully tested (02.11.execute.default.parseStructure.test.ts)
  *
@@ -583,6 +584,12 @@ export function parseStructure(
 ): FolderStructure[] {
   let obj: unknown;
 
+  // no structure yet, e.g. right after the installation
+  if (!structure?.trim()) {
+    log.notice(I18N("info.settings.structure.missing"));
+    return [];
+  }
+
   try {
     obj = JSON.parse(structure);
   } catch (error) {
@@ -593,6 +600,11 @@ export function parseStructure(
   if (!Array.isArray(obj)) {
     log.notice(I18N("error.settings.structure.must.be.array"));
     return [];
+  }
+
+  // all entries were deleted in the settings
+  if (!obj.length) {
+    log.notice(I18N("info.settings.structure.missing"));
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- build() reports nodes of an unknown type

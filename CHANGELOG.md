@@ -16,6 +16,10 @@ All notable changes to this project will be documented in this file.
 
 - README: the example created a folder such as `07 - Aug 2026` for the first days of a
   month whose week began in the month before. They now go into `08 - Aug 2026` (#11)
+- Settings page: a changed or emptied template is saved at once. Before, it was lost if
+  nothing else was changed (#12)
+- A click on the icon without a structure asks to create one in the settings. Before, it
+  showed an error, e.g. right after the installation (#13)
 
 ## [1.4.0] - 2026-01-18
 

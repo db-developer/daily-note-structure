@@ -2,6 +2,8 @@
 import "./@config/eslint/00.05.align-imports.test";
 import "./@config/rollup/00.05.markdown.test";
 import "./00.10.mocktest.for.moment.test";
+import "./utils/01.01.utils.test";
+import "./i18n/01.02.resources.test";
 import "./actions/02.01.execute.default.isSpecialWeekKey.test";
 import "./actions/02.02.execute.default.patterns.test";
 import "./actions/02.03.execute.default.resolve.test";
@@ -16,3 +18,9 @@ import "./actions/02.11.execute.default.parseStructure.test";
 import "./actions/02.12.execute.default.executeDefault.test";
 import "./actions/02.13.execute.default.toError.test";
 import "./actions/02.14.execute.default.readme.test";
+import "./actions/02.15.execute.default.missing.test";
+import "./actions/02.16.execute.default.errors.test";
+import "./plugin/03.01.StructureSettingsSubTab.template.test";
+import "./plugin/03.02.StructureSettingsSubTab.test";
+import "./plugin/03.03.GeneralSettingsSubTab.test";
+import "./plugin/03.04.DailyNoteStructurePlugin.test";

@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #8 Add ESLint and a type check
+ *  - #16 Cover the settings page and the plugin class with tests
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -15,6 +16,28 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
+import type { PluginSettingsRenderContext      } from "ts-obsidian-ui-settings";
+import      { DEFAULT_SETTINGS                 } from "../lib/settings";
+import type { DailyNoteStructurePluginSettings } from "../lib/settings";
+
+/**
+ *  Returns what a page of the settings gets to render itself.
+ *
+ *  @param structure - The stored structure.
+ *  @param saveSettings - Called when the page saves the settings.
+ *
+ *  @returns The context, with an empty element for the page.
+ *
+ *  @issues #16
+ */
+export function pageContext(structure = "", saveSettings = async () => {}): PluginSettingsRenderContext<DailyNoteStructurePluginSettings> {
+  return {
+    containerEl: document.createElement("div"),
+    settings:    { ...DEFAULT_SETTINGS, structure },
+    saveSettings,
+    plugin:      invalid({})
+  };
+}
 
 /**
  *  Returns `value` typed as `T`, so a test can pass a deliberately invalid value (wrong
