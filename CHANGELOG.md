@@ -42,6 +42,8 @@ All notable changes to this project will be documented in this file.
 
 - All names that a click creates are for the same time. Before, a click at midnight could mix
   the names of two days (#44)
+- The icon in the ribbon is visible right after an update from 1.4.0. Before, it was only a
+  tiny dot until Obsidian was restarted (#55)
 
 ## [2.0.1] - 2027-01-01
 
