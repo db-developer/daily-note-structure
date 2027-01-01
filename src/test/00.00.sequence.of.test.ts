@@ -15,3 +15,4 @@ import "./actions/02.10.execute.default.build.test";
 import "./actions/02.11.execute.default.parseStructure.test";
 import "./actions/02.12.execute.default.executeDefault.test";
 import "./actions/02.13.execute.default.toError.test";
+import "./actions/02.14.execute.default.readme.test";

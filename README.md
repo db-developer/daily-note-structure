@@ -72,9 +72,9 @@ The structure is an array of `FolderStructure` objects:
     "children": [
       {
         "type": "folder",
-        "namepattern": "{{MMOW}} - {{MMM}} {{YYYY}}",
+        "namepattern": "{{MM}} - {{MMM}} {{YYYY}}",
         "template": null,
-        "description": "folder matching the month for the first day in the week",
+        "description": "folder matching the month",
         "children": [
           {
             "type": "folder",

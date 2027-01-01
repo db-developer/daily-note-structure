@@ -14,7 +14,8 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
-- No fixes yet
+- README: the example created a folder such as `07 - Aug 2026` for the first days of a
+  month whose week began in the month before. They now go into `08 - Aug 2026` (#11)
 
 ## [1.4.0] - 2026-01-18
 
