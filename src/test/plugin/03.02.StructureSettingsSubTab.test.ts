@@ -82,7 +82,9 @@ function open(structure: FolderStructure[] | string, saveSettings = vi.fn(async 
   context.plugin.app.vault.getAbstractFileByPath = path => (path.endsWith("gone.md") ? null : Object.assign(new TFile(), { path }));
   setTemplates(context.plugin.app, sources, ["T/year.md"]);
 
+  // All elements of the page that match a selector.
   const all     = (name: string) => Array.from(context.containerEl.querySelectorAll<HTMLElement>(name));
+  // One of these elements, the first one by default; it has to exist.
   const get     = (name: string, index = 0) => defined(all(name)[index], `${name} ${index}`);
 
   new StructureSettingsSubTab().render(context);
@@ -162,6 +164,7 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
 
     test("shows the templates without a label and without the template folder, and the whole path as a tooltip (#15, #61)", () => {
       const structure: FolderStructure[] = [{ type: "folder", namepattern: "a", template: "T/year.md" }, { type: "file", namepattern: "b", template: "T2/daily.md" }, { type: "file", namepattern: "c" }];
+      // The text and the tooltip of every template in the tree.
       const templates = (sources: TemplateSources) => open(structure, undefined, undefined, sources).all(".dns-template").map(el => [el.textContent, el.title]);
 
       expect(templates({ templater: "T" })).toEqual([["year", "T/year"], ["T2/daily", "T2/daily"]]);
@@ -354,7 +357,9 @@ describe("Running plugin/03.02.StructureSettingsSubTab.test.ts", () => {
      */
     function openDaily(structure: FolderStructure[]) {
       const page   = open(structure);
+      // The row with the path of the daily note.
       const row    = () => page.get(`[data-name='${I18N("daily.name")}']`);
+      // The radio buttons of the tree.
       const radios = () => page.all("input[type='radio']").map(el => invalid<HTMLInputElement>(el));
 
       // a radio button reports a click, and can have the focus, only in the document

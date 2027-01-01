@@ -132,6 +132,7 @@ describe("Running @config/rollup/00.05.markdown.test.ts", () => {
     });
 
     test.each(["namepattern", "type", "template", "compatibility"])("docs/%s has the same parts in German and in English (#40)", name => {
+      // The headings, list items, table rows and marks of a file, without their text.
       const parts = (file: string) => Array.from(readFileSync(file, "utf8").matchAll(/^(#+) |^(\d+\.|[-|])|<!-- (rollup:\w+)/gm)).map(([, heading, item, mark]) => heading ?? item ?? mark);
       const [de, en] = FILES.filter(file => file.startsWith(`docs/${name}.`));
 
