@@ -17,7 +17,7 @@ import "./actions/02.09.execute.default.createFolder.test";
 import "./actions/02.10.execute.default.build.test";
 import "./actions/02.11.execute.default.parseStructure.test";
 import "./actions/02.12.execute.default.executeDefault.test";
-import "./actions/02.13.execute.default.toError.test";
+import "./actions/02.13.execute.default.thrown.test";
 import "./actions/02.14.execute.default.readme.test";
 import "./actions/02.15.execute.default.missing.test";
 import "./actions/02.16.execute.default.errors.test";

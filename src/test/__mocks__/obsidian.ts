@@ -1,6 +1,7 @@
 // src/test/__mocks__/obsidian.ts
 import   momentCJS           from "moment";
 import { installDomMethods } from "./dom";
+import { invalid           } from "../helpers";
 
 installDomMethods();
 
@@ -15,6 +16,15 @@ export class App {
     getConfig: () => undefined,
   };
 }
+
+/**
+ *  Returns the language of the app.
+ *
+ *  @returns The code of the language; here, always English.
+ *
+ *  @issues #14
+ */
+export function getLanguage(): string { return "en"; }
 
 // The icons that the plugin has added, by their name.
 export const icons = new Map<string, string>();
@@ -119,11 +129,29 @@ export class PluginSettingTab {
   constructor(public app: unknown, public plugin: unknown) {}
 
   /**
-   *  Shows the page; the page of the plugin replaces it.
+   *  Returns the definitions of the rows; the page of the plugin replaces it.
    *
-   *  @issues #16
+   *  @returns The definitions in their order.
+   *
+   *  @issues #14
    */
-  display(): void {}
+  getSettingDefinitions(): object[] { return []; }
+}
+
+/**
+ *  Opens a settings page like Obsidian: a group with a row for every definition, which
+ *  renders its own content.
+ *
+ *  @param page - The settings page.
+ *
+ *  @issues #14
+ */
+export function openPage(page: PluginSettingTab): void {
+  const group = document.createElement("div");
+  const definitions = invalid<{ render(setting: Setting, group: HTMLElement): void }[]>(page.getSettingDefinitions());
+
+  page.containerEl.replaceChildren(group);
+  definitions.forEach(definition => { definition.render(new Setting(group), group); });
 }
 
 // Shows Markdown; here, its source text is shown.
@@ -183,6 +211,9 @@ class ButtonComponent {
  *  @issues #12
  */
 export class Setting {
+  // The element of the row.
+  settingEl = document.createElement("div");
+
   /**
    *  Adds the row.
    *
@@ -190,7 +221,10 @@ export class Setting {
    *
    *  @issues #12
    */
-  constructor(private readonly container: HTMLElement) {}
+  constructor(private readonly container: HTMLElement) {
+    this.settingEl.className = "setting-item";
+    container.append(this.settingEl);
+  }
 
   /**
    *  Adds a button to the row.

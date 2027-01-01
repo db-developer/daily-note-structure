@@ -42,19 +42,6 @@ export interface NamePattern {
 }
 
 /**
- *  Returns what was thrown as an error.
- *
- *  @param error - The value from a `catch` block.
- *
- *  @returns The value, or a new error with its text if it is none.
- *
- *  @issues #8
- */
-export function toError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error));
-}
-
-/**
  * Type guard to determine whether a given string is a valid `SpecialWeekKey`.
  *
  * This function checks if the input `key` exists in the {@link SPECIALWEEKKEYS}
@@ -470,7 +457,7 @@ export async function createFile(
   try {
     return await createFileImpl(app, parents, filename, template);
   } catch (error) {
-    log.error(toError(error),
+    log.error(error,
               `${I18N("error.fail.create.file")} '${filename}'.`);
     return undefined;
   }
@@ -507,7 +494,7 @@ export async function createFolder(
   try {
     newparents = await createFolderImpl(app, parents, foldername);
   } catch (error) {
-    log.error(toError(error),
+    log.error(error,
               `${I18N("error.fail.create.folder")} '${foldername}'`);
     return;
   }
@@ -593,7 +580,7 @@ export function parseStructure(
   try {
     obj = JSON.parse(structure);
   } catch (error) {
-    log.notice(I18N("error.fail.parse.settings.structure"), toError(error));
+    log.notice(I18N("error.fail.parse.settings.structure"), error);
     return [];
   }
 

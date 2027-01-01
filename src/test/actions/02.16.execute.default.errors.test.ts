@@ -20,8 +20,7 @@ import { App     } from "obsidian";
 import { afterAll,
          beforeEach,
          vi      } from "vitest";
-import { build,
-         toError } from "../../lib/actions/execute.default";
+import { build   } from "../../lib/actions/execute.default";
 import { I18N    } from "../../lib/bootstrap";
 import { FILE,
          FOLDER  } from "../../lib/types";
@@ -47,7 +46,7 @@ describe("Running actions/02.16.execute.default.errors.test.ts", () => {
 
     expect(notice).toHaveBeenCalledTimes(1);
     expect(notice).toHaveBeenCalledWith(I18N("error.fail.create.file.content"), expect.any(Error));
-    expect(toError(notice.mock.calls[0]?.[1]).message).toContain("'missing.md'");
+    expect(String(notice.mock.calls[0]?.[1])).toContain("'missing.md'");
     expect(create).toHaveBeenCalledWith("note.md", "");
   });
 

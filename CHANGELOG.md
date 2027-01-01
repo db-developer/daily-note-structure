@@ -10,9 +10,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
-- Obsidian 1.8.7 or later is required, before it was 1.6.3. Since 1.4.0 the messages of the
-  plugin use a function that older versions do not have, so they ended in an error there.
-  Older versions of Obsidian keep getting 1.1.0 (#2)
+- **Breaking:** Obsidian 1.13.0 or later is required, before it was 1.6.3. Obsidian 1.8.7
+  and later keep getting 1.4.0 of the plugin, older versions 1.1.0: the messages of 1.4.0 use
+  a function that Obsidian does not have before 1.8.7, so they ended in an error there
+  (#2, #14)
+- If no language is set in Obsidian, the texts follow the language of the system, like
+  Obsidian itself. Before, they were in English (#14)
+- The search in the settings of Obsidian finds the settings page by the names of its tabs (#14)
 
 ### Fixed
 
