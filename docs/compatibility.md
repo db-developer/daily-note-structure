@@ -14,7 +14,7 @@ Tested with Obsidian 1.16.2:
 
 | Plugin | Version | Together with this plugin |
 | --- | --- | --- |
-| [Folder notes](https://community.obsidian.md/plugins/folder-notes) | 1.7.22 | A click on a folder opens its note, e.g. `2026/2026.md`. The option **Storage location** has to be **Inside the folder**. |
+| [Folder notes](https://community.obsidian.md/plugins/folder-notes) | 1.8.33 | A click on a folder opens its note, e.g. `2026/2026.md`. The option **Storage location** has to be **Inside the folder**. |
 | [Templater](https://community.obsidian.md/plugins/templater-obsidian) | 2.3.3 | Carries out the commands of a template in the new note. The option **Trigger Templater on new file creation** has to be on; otherwise, the commands stay in the note as text. |
 
 ## Good to know
@@ -29,8 +29,8 @@ hide it:
 
 ## Better not
 
-- **Have folder notes created by two plugins.** If the option **Automatically create folder
-  notes** of Folder notes is on, it creates an empty note first. The template of your
+- **Have folder notes created by two plugins.** If the option **Auto-create on folder
+  creation** of Folder notes is on, it creates an empty note first. The template of your
   structure is not used then.
 - **Create the same daily note in two ways.** If the core plugin **Daily notes** creates the
   note first, it stays as it is. The template of your structure is not used then.

@@ -14,7 +14,7 @@ Getestet mit Obsidian 1.16.2:
 
 | Plugin | Version | Zusammen mit diesem Plugin |
 | --- | --- | --- |
-| [Folder notes](https://community.obsidian.md/plugins/folder-notes) | 1.7.22 | Ein Klick auf einen Ordner öffnet seine Notiz, z. B. `2026/2026.md`. Die Option **Storage location** muss auf **Inside the folder** stehen. |
+| [Folder notes](https://community.obsidian.md/plugins/folder-notes) | 1.8.33 | Ein Klick auf einen Ordner öffnet seine Notiz, z. B. `2026/2026.md`. Die Option **Storage location** muss auf **Inside the folder** stehen. |
 | [Templater](https://community.obsidian.md/plugins/templater-obsidian) | 2.3.3 | Führt die Befehle einer Vorlage in der neuen Notiz aus. Die Option **Trigger Templater on new file creation** muss an sein, sonst bleiben die Befehle als Text in der Notiz stehen. |
 
 ## Gut zu wissen
@@ -29,9 +29,9 @@ kannst du es ausblenden:
 
 ## Besser nicht
 
-- **Ordnernotizen von zwei Plugins anlegen lassen.** Ist die Option **Automatically create
-  folder notes** von Folder notes an, legt es zuerst eine leere Notiz an. Die Vorlage aus
-  deiner Struktur wird dann nicht benutzt.
+- **Ordnernotizen von zwei Plugins anlegen lassen.** Ist die Option **Auto-create on
+  folder creation** von Folder notes an, legt es zuerst eine leere Notiz an. Die Vorlage
+  aus deiner Struktur wird dann nicht benutzt.
 - **Dieselbe tägliche Notiz auf zwei Wegen anlegen.** Legt das Obsidian-Plugin **Tägliche
   Notizen** die Notiz zuerst an, bleibt sie, wie sie ist. Die Vorlage aus deiner Struktur
   wird dann nicht benutzt.
