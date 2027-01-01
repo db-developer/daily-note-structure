@@ -1,4 +1,5 @@
 // ensure tests will be run in the right order
+import "./@config/rollup/00.05.markdown.test"
 import "./00.10.mocktest.for.moment.test"
 import "./actions/02.01.execute.default.isSpecialWeekKey.test"
 import "./actions/02.02.execute.default.patterns.test"

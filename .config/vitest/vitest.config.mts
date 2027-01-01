@@ -1,25 +1,26 @@
-import path from "path";
+import path from "node:path";
 import { defineConfig } from "vitest/config";
 
-const projectRoot = path.resolve(__dirname, "..");
+const projectRoot = path.resolve(import.meta.dirname, "../..");
 
 export default defineConfig({
   test: {
     environment: "jsdom",
     globals: true,
 
-    // Projektroot eine Ebene über .config
+    // the root of the project; all paths start there
     root: projectRoot,
 
     sequence: {
-      shuffle: false,     // keine Zufallsreihenfolge
-      concurrent: false,  // Tests NICHT parallel, sondern nacheinander
+      shuffle: false,     // no random order
+      concurrent: false,  // run tests one after another, not in parallel
     },
     setupFiles: [ path.resolve(projectRoot, "src/test/__setup__/globals.ts") ],
     include: ["src/test/**/00.00.sequence.of.test.ts"],
     coverage: {
-      provider: "istanbul",
+      provider: "v8",
       reporter: ["text", "lcov"],
+      reportsDirectory: path.resolve(projectRoot, "build/coverage"),
       exclude: [
         "**/test/**",
         "**/*.test.ts",

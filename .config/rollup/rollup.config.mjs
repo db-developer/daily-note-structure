@@ -3,17 +3,16 @@ import   path          from "node:path";
 import   typescript    from "@rollup/plugin-typescript";
 import { nodeResolve } from "@rollup/plugin-node-resolve";
 import   commonjs      from "@rollup/plugin-commonjs";
-import   json          from "@rollup/plugin-json";
-import   strip         from '@rollup/plugin-strip';
 import   terser        from "@rollup/plugin-terser";
 import   replace       from "@rollup/plugin-replace";
-import   manifest      from "../manifest.json" assert { type: "json" };
+import   manifest      from "../../manifest.json" with { type: "json" };
+import { withoutImages } from "./markdown.mjs";
 
 function readMarkdown(file) {
   return fs.readFileSync(path.resolve(file), "utf8");
 }
 
-const isProd = ( process.env.BUILD === "production" );
+
 
 const namePatternDE = readMarkdown( "docs/namepattern.de.md" );
 const namePatternEN = readMarkdown( "docs/namepattern.en.md" );
@@ -23,7 +22,8 @@ const typeDE        = readMarkdown( "docs/type.de.md"        );
 const typeEN        = readMarkdown( "docs/type.en.md"        );
 const ribbonsDE     = readMarkdown( "docs/ribbons.de.md"     );
 const ribbonsEN     = readMarkdown( "docs/ribbons.en.md"     );
-const readme        = readMarkdown( "README.md"              );
+// The settings show the README; they must not load badges from the internet.
+const readme        = withoutImages( readMarkdown( "README.md" ));
 
 const banner = 
 `/*
@@ -35,9 +35,9 @@ const banner =
 export default {
   input: "src/lib/main.ts",
   output: {
-    dir: ".",
+    dir: "build/lib",
     sourcemap: "inline",
-    sourcemapExcludeSources: isProd,
+    sourcemapExcludeSources: true,
     format: "cjs",
     exports: "default",
     banner,
@@ -51,7 +51,6 @@ export default {
     "@codemirror/autocomplete"
   ],
   plugins: [
-    json(), // required to import manifest.json
     replace({
       preventAssignment: true,
       values: {
@@ -73,23 +72,16 @@ export default {
         __PLUGIN_SETTINGS_RIBBONS_HELP_EN__:       JSON.stringify(ribbonsEN)
       },
     }),
-    typescript({tsconfig: ".config/tsconfig.build.json" }),
+    typescript({tsconfig: ".config/tsc/tsconfig.build.json" }),
     nodeResolve({browser: true}),
     commonjs(),
-    // Strip console and debugger statements first
-    isProd && strip({
-      include: '**/*.(js|ts)',
-      exclude: 'src/lib/main.ts', // console.logging: "Plugin loaded" should be available!
-      functions: [/*'console.*'*/],
-      debugger: true
-    }),
-    // Remove all remaining comments
-    isProd && terser({
+    // Remove the comments
+    terser({
       compress: false, // obsidian demands not to obfuscate code
       mangle: false,   // obsidian demands not to obfuscate code
       format: {
         comments: false,
-        beautify: true   // sorgt für ordentlich formatierten, mehrzeiligen Code
+        beautify: true   // the code stays readable, on several lines
       }
     })
   ]
