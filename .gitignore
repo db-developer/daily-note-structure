@@ -10,13 +10,17 @@ node_modules
 
 # Don't include the compiled main.js file in the repo.
 # They should be uploaded to GitHub releases instead.
-main.js
+/main.js
 
 # Exclude sourcemaps
 *.map
 
-# obsidian
-data.json
+# settings of the plugin, if the project folder is used as a plugin folder
+/data.json
+
+# Obsidian (project root is a vault)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

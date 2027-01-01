@@ -254,6 +254,8 @@ your structure. The plugin makes no network requests.
   avoided
 - [Changelog](CHANGELOG.md): version history and release notes
 - [Grunt tasks](docs/grunt.md): how to test, build and deploy the plugin from its sources
+- [Obsidian vault](docs/obsidian.md): why this repository is a vault, and which plugins it
+  contains
 - [Contributing guidelines](CONTRIBUTING.md): how to propose and submit a change
 - [License](LICENSE): full license text
 
