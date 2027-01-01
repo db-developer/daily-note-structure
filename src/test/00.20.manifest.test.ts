@@ -1,13 +1,14 @@
 /**
  *  src/test/00.20.manifest.test.ts: ts-notes-daily-note-structure
  *
- *  Tests of the manifest: the version is the same in all files, and the lowest supported
- *  version of Obsidian has everything that the plugin uses.
+ *  Tests of the manifest: version and author are the same in all files, and the lowest
+ *  supported version of Obsidian has everything that the plugin uses.
  *
  *//*
  *  Issues:
  *  - #2 Raise minAppVersion to 1.8.7
  *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
+ *  - #37 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -43,6 +44,11 @@ const PACKAGES = Object.keys(packageJson.devDependencies).filter(name => name.st
 describe("Running 00.20.manifest.test.ts", () => {
   test("the manifest has the version of package.json (#2)", () => {
     expect(manifest.version).toBe(packageJson.version);
+  });
+
+  test("the author is the same as in package.json, with the address of the profile on GitHub (#37)", () => {
+    expect(manifest.author).toBe(packageJson.author);
+    expect(manifest.authorUrl).toBe(`https://github.com/${manifest.author}`);
   });
 
   /*

@@ -9,6 +9,7 @@
  *  - #14 Update ts-obsidian-i18n, ts-obsidian-plugin and ts-obsidian-ui-settings
  *  - #15 Rework the settings page
  *  - #18 Add file headers and doc comments to all source files
+ *  - #37 Follow the recommendations of the review of the Obsidian directory
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -61,7 +62,7 @@
 
 /* settings page is the div which holds the selected tabs content*/
 .plugin-settings-subtab-content {
-  border-style: solid none none none;
+  border-style: solid none none;
   border-width: 2px;
   border-color: var(--color-accent);
   margin-top:   0px;
@@ -317,8 +318,7 @@
  */
 
 .dns-plugin-html {
-  font-family: var(--font-text, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Helvetica, Arial, sans-serif);
+  font-family: var(--font-text);
   font-size: 14px;
   line-height: 1.6;
   color: var(--text-normal);
@@ -338,7 +338,6 @@
   margin-bottom: 16px;
   margin-left: 0;
   padding-left: 0;
-  text-indent: 0;
 }
 
 .dns-plugin-html li > h1,
@@ -425,7 +424,7 @@
 /* Blockquotes */
 
 .dns-plugin-html blockquote {
-  margin: 0 0 16px 0;
+  margin: 0 0 16px;
   padding: 0 1em;
   color: var(--text-muted);
   border-left: 0.25em solid var(--background-modifier-border);
@@ -444,8 +443,7 @@
 /* Code */
 
 .dns-plugin-html code {
-  font-family: var(--font-monospace, ui-monospace, SFMono-Regular, Menlo,
-    Consolas, "Liberation Mono", monospace);
+  font-family: var(--font-monospace);
   font-size: 0.85em;
   background-color: var(--background-secondary);
   padding: 0.2em 0.4em;
