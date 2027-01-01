@@ -39,6 +39,8 @@ All notable changes to this project will be documented in this file.
   only an error message (#15)
 - A click on the icon without a structure asks to create one in the settings. Before, it
   showed an error, e.g. right after the installation (#13)
+- A notice names a file or folder that cannot be created. Before, the error appeared only in
+  the developer console (#34)
 
 ## [1.4.0] - 2026-01-18
 

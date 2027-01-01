@@ -457,8 +457,7 @@ export async function createFile(
   try {
     return await createFileImpl(app, parents, filename, template);
   } catch (error) {
-    log.error(error,
-              `${I18N("error.fail.create.file")} '${filename}'.`);
+    log.notice(`${I18N("error.fail.create.file")} '${filename}'`, error ?? NoticeLevels.ERROR);
     return undefined;
   }
 }
@@ -494,8 +493,7 @@ export async function createFolder(
   try {
     newparents = await createFolderImpl(app, parents, foldername);
   } catch (error) {
-    log.error(error,
-              `${I18N("error.fail.create.folder")} '${foldername}'`);
+    log.notice(`${I18N("error.fail.create.folder")} '${foldername}'`, error ?? NoticeLevels.ERROR);
     return;
   }
 

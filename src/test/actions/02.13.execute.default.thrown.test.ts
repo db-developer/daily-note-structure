@@ -2,11 +2,13 @@
  *  src/test/actions/02.13.execute.default.thrown.test.ts: ts-notes-daily-note-structure
  *
  *  Tests of the messages for what was thrown: the log gets it unchanged, also if it is no error.
+ *  If nothing was thrown along, the message is shown as an error anyway.
  *
  *//*
  *  Issues:
  *  - #3 Upgrade ts-obsidian-log to ^2.0.0 and remove error casts
  *  - #8 Add ESLint and a type check
+ *  - #34 Show a notice if a file or a folder cannot be created
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -41,20 +43,20 @@ const THROWN: [string, unknown][] = [
 
 describe("Running actions/02.13.execute.default.thrown.test.ts", () => {
   test.each(THROWN)("a file that cannot be created reports %s (#3)", async (_name, thrown) => {
-    const app   = new App();
-    const error = vi.spyOn(Log.init(), "error").mockClear();
+    const app    = new App();
+    const notice = vi.spyOn(Log.init(), "notice").mockClear();
     vi.spyOn(app.vault, "create").mockRejectedValueOnce(thrown);
 
     await expect(createFile(app, [], { type: FILE, namepattern: "a.md" })).resolves.toBeUndefined();
-    expect(error.mock.calls).toEqual([[thrown, `${I18N("error.fail.create.file")} 'a.md'.`]]);
+    expect(notice.mock.calls).toEqual([[`${I18N("error.fail.create.file")} 'a.md'`, thrown ?? "error"]]);
   });
 
   test.each(THROWN)("a folder that cannot be created reports %s (#3)", async (_name, thrown) => {
-    const app   = new App();
-    const error = vi.spyOn(Log.init(), "error").mockClear();
+    const app    = new App();
+    const notice = vi.spyOn(Log.init(), "notice").mockClear();
     vi.spyOn(app.vault, "createFolder").mockRejectedValueOnce(thrown);
 
     await createFolder(app, [], { type: FOLDER, namepattern: "a" });
-    expect(error.mock.calls).toEqual([[thrown, `${I18N("error.fail.create.folder")} 'a'`]]);
+    expect(notice.mock.calls).toEqual([[`${I18N("error.fail.create.folder")} 'a'`, thrown ?? "error"]]);
   });
 });

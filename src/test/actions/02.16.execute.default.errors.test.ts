@@ -8,6 +8,7 @@
  *  Issues:
  *  - #4 Add CSS rules for the notice-* classes
  *  - #16 Cover the settings page and the plugin class with tests
+ *  - #34 Show a notice if a file or a folder cannot be created
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -34,11 +35,10 @@ import { invalid } from "../helpers";
 const { Log } = await vi.importActual<typeof import("ts-obsidian-log")>("ts-obsidian-log");
 
 describe("Running actions/02.16.execute.default.errors.test.ts", () => {
-  const error  = vi.spyOn(Log.init(), "error");
   const notice = vi.spyOn(Log.init(), "notice");
 
-  beforeEach(() => { error.mockClear(); notice.mockClear(); });
-  afterAll(() => { error.mockClear(); notice.mockClear(); });
+  beforeEach(() => { notice.mockClear(); });
+  afterAll(() => { notice.mockClear(); });
 
   test("reports a missing template and creates the file without content (#16)", async () => {
     const app    = new App();
@@ -51,24 +51,24 @@ describe("Running actions/02.16.execute.default.errors.test.ts", () => {
     expect(create).toHaveBeenCalledWith("note.md", "");
   });
 
-  test("reports a file that cannot be created and goes on (#16)", async () => {
+  test("shows a file that cannot be created and goes on (#16, #34)", async () => {
     const app    = new App();
     const reason = new Error("disk full");
     const create = vi.spyOn(app.vault, "create").mockRejectedValueOnce(reason);
     await build(app, [], [{ type: FILE, namepattern: "a.md" }, { type: FILE, namepattern: "b.md" }]);
 
-    expect(error.mock.calls).toEqual([[reason, `${I18N("error.fail.create.file")} 'a.md'.`]]);
+    expect(notice.mock.calls).toEqual([[`${I18N("error.fail.create.file")} 'a.md'`, reason]]);
     expect(create).toHaveBeenLastCalledWith("b.md", "");
   });
 
-  test("reports a folder that cannot be created and creates nothing in it (#16)", async () => {
+  test("shows a folder that cannot be created and creates nothing in it (#16, #34)", async () => {
     const app    = new App();
     const reason = new Error("no permission");
     const create = vi.spyOn(app.vault, "create");
     vi.spyOn(app.vault, "createFolder").mockRejectedValueOnce(reason);
     await build(app, [], [{ type: FOLDER, namepattern: "folder", children: [{ type: FILE, namepattern: "a.md" }] }]);
 
-    expect(error.mock.calls).toEqual([[reason, `${I18N("error.fail.create.folder")} 'folder'`]]);
+    expect(notice.mock.calls).toEqual([[`${I18N("error.fail.create.folder")} 'folder'`, reason]]);
     expect(create).not.toHaveBeenCalled();
   });
 
