@@ -13,6 +13,7 @@
  *  Issues:
  *  - #15 Rework the settings page
  *  - #44 Select the language for the names of folders and notes
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -23,20 +24,27 @@
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import      { App,
+              ExtraButtonComponent,
               Modal,
               Platform,
               Setting,
               TextComponent,
-              TFile,
               normalizePath,
               setIcon         } from "obsidian";
+import      { Log,
+              NoticeLevels    } from "ts-obsidian-log";
 import      { I18N            } from "../bootstrap";
 import      { checkEntry      } from "../structure/check";
 import type { EntryProblems   } from "../structure/check";
 import      { now,
               OBSIDIAN        } from "../structure/language";
 import      { addExtension,
+              addSlash,
               removeExtension } from "../structure/names";
+import      { findTemplates,
+              isNote,
+              notesIn         } from "../structure/templates";
+import type { TemplateFolder  } from "../structure/templates";
 import      { todaysName      } from "../structure/today";
 import      { FILE,
               FOLDER,
@@ -215,10 +223,7 @@ export class EntryModal extends Modal {
    *  @issues #15
    */
   private problems(): EntryProblems {
-    return checkEntry(this.draft, path => {
-      const file = this.app.vault.getAbstractFileByPath(path);
-      return (file instanceof TFile) && (file.extension === "md");
-    }, now(this.language));
+    return checkEntry(this.draft, path => isNote(this.app, path), now(this.language));
   }
 
   /**
@@ -301,20 +306,59 @@ export class EntryModal extends Modal {
   }
 
   /**
-   *  Adds the field for the template with its suggestions.
+   *  Adds the field for the template. It suggests the notes of the template folder. Without
+   *  such notes, no template can be selected.
    *
-   *  @issues #15
+   *  @issues #15, #61 (template folder)
    */
   private addTemplate(): void {
-    const setting = new Setting(this.contentEl).setName(I18N("field.template.name"));
+    const setting   = new Setting(this.contentEl).setName(I18N("field.template.name"));
+    const templates = findTemplates(this.app);
+    const notes     = notesIn(templates?.folder);
 
     setting.addText(text => {
-      text.setValue(removeExtension(this.draft.template)).setPlaceholder(I18N("field.template.placeholder"))
-        .onChange(value => { this.changeTemplate(value); });
-      new TemplateSuggest(this.app, text.inputEl, path => { this.changeTemplate(path); });
+      text.setValue(removeExtension(this.draft.template)).onChange(value => { this.changeTemplate(value); });
       this.addProblem("template", setting, text.inputEl);
+
+      if (notes.length) {
+        text.setPlaceholder(I18N("field.template.placeholder"));
+        new TemplateSuggest(this.app, text.inputEl, notes, path => { this.changeTemplate(path); });
+      } else {
+        this.lockTemplate(setting, text, templates);
+      }
     });
     this.updates.push(() => { setting.setDesc(I18N(this.draft.type === FILE ? "field.template.desc.file" : "field.template.desc.folder")); });
+  }
+
+  /**
+   *  Makes the field for the template read-only, because there is nothing to select. A click
+   *  on it shows a notice with the reason. The template that the entry has already can be
+   *  kept, or removed with a button.
+   *
+   *  @param setting - The setting that holds the field.
+   *  @param text - The field.
+   *  @param templates - The template folder, or `null` if there is none.
+   *
+   *  @issues #61
+   */
+  private lockTemplate(setting: Setting, text: TextComponent, templates: TemplateFolder | null): void {
+    text.setPlaceholder(I18N("field.template.placeholder.none"));
+    text.inputEl.readOnly = true;
+    text.inputEl.addEventListener("click", () => {
+      const message = templates
+        ? `${I18N(templates.folder ? "templates.problem.empty" : "templates.problem.missing")} '${addSlash(templates.path)}'`
+        : I18N("templates.problem.none");
+      Log.init().notice(message, NoticeLevels.ERROR);
+    });
+
+    if (!this.draft.template) return;
+
+    const button = new ExtraButtonComponent(setting.controlEl).setIcon("x").setTooltip(I18N("field.template.remove"));
+    button.onClick(() => {
+      text.setValue("");
+      this.changeTemplate("");
+      button.extraSettingsEl.remove();
+    });
   }
 
   /**

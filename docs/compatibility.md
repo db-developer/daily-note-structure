@@ -19,6 +19,12 @@ Tested with Obsidian 1.16.2:
 
 ## Good to know
 
+### Template folder
+
+This plugin suggests the templates of one folder. If Templater is enabled and has a template
+folder, it is this one. Otherwise, it is the folder of the core plugin **Templates**. In both
+plugins, the setting is called **Template folder location**.
+
 ### Settings of Templater
 
 Templater carries out the commands in a new note only with these settings. Otherwise, they

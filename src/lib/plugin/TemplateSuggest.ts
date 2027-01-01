@@ -1,13 +1,14 @@
 /**
  *  src/lib/plugin/TemplateSuggest.ts: ts-notes-daily-note-structure
  *
- *  Suggests the notes of the vault as templates while the user types.
+ *  Suggests the notes of the template folder while the user types.
  *
  *  @module ts-notes-daily-note-structure/plugin/TemplateSuggest
  *
  *//*
  *  Issues:
  *  - #15 Rework the settings page
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -31,11 +32,12 @@ export class TemplateSuggest extends AbstractInputSuggest<TFile> {
    *
    *  @param app - The app of Obsidian.
    *  @param inputEl - The field.
+   *  @param notes - The notes to suggest.
    *  @param onPick - Gets the path of the selected note, without its extension.
    *
-   *  @issues #15
+   *  @issues #15, #61 (notes)
    */
-  constructor(app: App, inputEl: HTMLInputElement, private readonly onPick: (path: string) => void) { super(app, inputEl); }
+  constructor(app: App, inputEl: HTMLInputElement, private readonly notes: TFile[], private readonly onPick: (path: string) => void) { super(app, inputEl); }
 
   /**
    *  Returns the notes whose path contains the text, first those whose name begins with
@@ -61,7 +63,7 @@ export class TemplateSuggest extends AbstractInputSuggest<TFile> {
      */
     const rank = (file: TFile): number => (file.basename.toLowerCase().startsWith(text) ? 0 : 1);
 
-    return this.app.vault.getMarkdownFiles()
+    return this.notes
       .filter(file => removeExtension(file.path).toLowerCase().includes(text))
       .sort((a, b) => (rank(a) - rank(b)) || removeExtension(a.path).localeCompare(removeExtension(b.path)));
   }

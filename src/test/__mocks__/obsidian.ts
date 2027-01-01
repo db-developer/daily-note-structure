@@ -16,6 +16,7 @@
  *  - #18 Add file headers and doc comments to all source files
  *  - #44 Select the language for the names of folders and notes
  *  - #59 Reset the daily note and select a folder note as the daily note
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -208,6 +209,48 @@ export class TFile {
    */
   get basename(): string { return this.name.replace(/\.[^.]*$/, ""); }
 }
+
+/**
+ *  A folder in the vault.
+ *
+ *  @issues #61
+ */
+export class TFolder {
+  // The path, beginning at the root of the vault.
+  path: string = "";
+  // What is in the folder.
+  children: (TFile | TFolder)[] = [];
+}
+
+/**
+ *  The vault; only what does not need an app.
+ *
+ *  @issues #61
+ */
+export const Vault = {
+  /**
+   *  Calls a function for a folder and for everything in it.
+   *
+   *  @param root - The folder.
+   *  @param callback - Gets every file and folder.
+   *
+   *  @issues #61
+   */
+  recurseChildren(root: TFolder, callback: (file: TFile | TFolder) => void): void {
+    callback(root);
+    root.children.forEach(child => { if (child instanceof TFolder) Vault.recurseChildren(child, callback); else callback(child); });
+  }
+};
+
+/**
+ *  Sets the text that is shown at the mouse pointer; here, it is the attribute `title`.
+ *
+ *  @param el - The element.
+ *  @param text - The text.
+ *
+ *  @issues #61
+ */
+export function setTooltip(el: HTMLElement, text: string): void { el.title = text; }
 
 // Where Obsidian runs; a test can replace the value.
 export const Platform = { get isMobile(): boolean { return false; } };

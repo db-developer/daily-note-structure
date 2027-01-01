@@ -8,6 +8,7 @@
  *  - #8 Add ESLint and a type check
  *  - #15 Rework the settings page
  *  - #16 Cover the settings page and the plugin class with tests
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -17,7 +18,9 @@
  *  Distributed  WITHOUT  ANY WARRANTY;  without  even the  implied
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
-import      { App                              } from "obsidian";
+import      { App,
+              TFile,
+              TFolder                          } from "obsidian";
 import type { PluginSettingsRenderContext      } from "ts-obsidian-ui-settings";
 import      { DEFAULT_SETTINGS                 } from "../lib/settings";
 import type { DailyNoteStructurePluginSettings } from "../lib/settings";
@@ -38,6 +41,31 @@ export function pageContext(structure = "", saveSettings = async () => {}): Plug
     settings:    { ...DEFAULT_SETTINGS, structure },
     saveSettings,
     plugin:      invalid({ app: new App() })
+  };
+}
+
+// What Templater and the core plugin have stored as their template folder.
+export interface TemplateSources { templater?: unknown; obsidian?: unknown }
+
+/**
+ *  Gives the app other plugins with a template folder, and the folders of some notes.
+ *
+ *  @param app - The app to change.
+ *  @param sources - What Templater and the core plugin have stored as their folder; without
+ *    a value, the plugin is disabled.
+ *  @param paths - The paths of the files in the folders.
+ *
+ *  @issues #61
+ */
+export function setTemplates(app: App, sources: TemplateSources, paths: string[] = []): void {
+  Object.assign(app, {
+    plugins:         { plugins: "templater" in sources ? { "templater-obsidian": { settings: { templates_folder: sources.templater } } } : {} },
+    internalPlugins: { getEnabledPluginById: (id: string) => ((id === "templates") && ("obsidian" in sources) ? { options: { folder: sources.obsidian } } : null) }
+  });
+
+  app.vault.getFolderByPath = folder => {
+    const children = paths.filter(path => path.startsWith(`${folder}/`)).map(path => Object.assign(new TFile(), { path, extension: path.slice(path.lastIndexOf(".") + 1) }));
+    return children.length ? Object.assign(new TFolder(), { path: folder, children }) : null;
   };
 }
 

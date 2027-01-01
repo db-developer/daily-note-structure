@@ -44,7 +44,7 @@ planned: they follow when a bug is fixed.
 
 | Version | Kind | Topic | State |
 | --- | --- | --- | --- |
-| 2.1.0 | minor | Language for the names, selection of the daily note | implemented, not released |
+| 2.1.0 | minor | Language for the names, selection of the daily note, template folder | implemented, not released |
 
 <!-- volatile begin: legend of the marks; check it on every update, do not copy it unchanged -->
 
@@ -52,7 +52,7 @@ planned: they follow when a bug is fixed.
 
 <!-- volatile end -->
 
-### 2.1.0: language for the names, selection of the daily note
+### 2.1.0: language for the names, selection of the daily note, template folder
 
 - 📦 **The language of the names can be selected.** A new setting defines the
   language for the names of months and days and for the weeks of `{{w}}` and
@@ -63,6 +63,10 @@ planned: they follow when a bug is fixed.
   the daily note. The settings show it in blue, with the path that it has today
   ([#57](https://github.com/db-developer/ts-notes-daily-note-structure/issues/57),
   [#59](https://github.com/db-developer/ts-notes-daily-note-structure/issues/59)).
+- 📦 **Templates come from the template folder.** The dialog suggests the notes of the
+  folder that is set in Templater or in the core plugin Templates, no longer all notes of
+  the vault. Templates that do not exist anymore are red
+  ([#61](https://github.com/db-developer/ts-notes-daily-note-structure/issues/61)).
 
 ## Known limits
 
@@ -74,6 +78,9 @@ planned: they follow when a bug is fixed.
 - Obsidian documents no way to tell Escape from the close button of a dialog,
   or to refuse a swipe on phones. The plugin relies on undocumented methods for
   both ([design decision](design-decisions.md#the-dialog-of-an-entry-has-no-save-button)).
+- Templater and the core plugin Templates do not document how to read their template folder.
+  If one of them changes this, its folder counts as missing until the plugin is adapted
+  ([design decision](design-decisions.md#templates-come-from-the-template-folder-of-the-user)).
 
 ## Ideas and open questions
 

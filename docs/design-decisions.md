@@ -339,6 +339,22 @@ syntax for the same purpose would get in its way.
 a template, the user needs Templater; the page on
 [compatibility](compatibility.md#tested) describes the option for it.
 
+### Templates come from the template folder of the user
+
+**Context:** The dialog of an entry suggests templates. Obsidian and Templater both have a
+setting for the folder that contains them.
+
+**Decision:** The dialog suggests only the notes of this folder: the one of Templater if it is
+enabled and has one, otherwise the one of the core plugin Templates. The plugin has no such
+setting of its own. Without a folder, the settings say so, and no template can be selected.
+
+**Reason:** The user has already said where the templates are. A list of all notes is long, and
+the plugin would have to read every path of the vault for it.
+
+**Consequences:** Neither of the two documents how to read its folder, so the plugin checks
+every step and treats whatever it does not find as "no folder". Templates from an older version
+stay and are used, also outside the folder.
+
 ### Names are checked in the dialog, not corrected
 
 **Context:** A name can contain characters that are not allowed in a file name, or a

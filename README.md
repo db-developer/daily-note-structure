@@ -114,8 +114,9 @@ and in it the daily note.
 | Folder | `Week {{WW}} ({{MMM}} {{YYYY}})` | none |
 | File | `{{YYYY}}-{{MM}}-{{DD}}` | `Templates/Day` |
 
-1. Create the notes *Year* and *Day* in the folder *Templates* of your vault, or leave the
-   field **Template** empty in the next steps.
+1. Create the notes *Year* and *Day* in the folder *Templates* of your vault, and set this
+   folder as your [template folder](#templates). Or leave the field **Template** empty in the
+   next steps.
 2. Open **Settings → Daily Note Structure** and select **Add folder**. Enter the name and
    the template of the first row, and close the dialog.
 3. Select **+** in the row of the new folder, and enter the next row of the table. Repeat
@@ -175,7 +176,7 @@ An entry opens in a window of its own:
 | --- | --- | --- |
 | Type | Folder, File | A folder can contain other entries. As long as it does, its type cannot be changed. |
 | Name | Text with [placeholders](#placeholders), required | The name of the folder or file, without an extension: every file is a note, and the plugin adds `.md`. The name cannot start with a dot or contain one of the characters `\ / : * ? " < >` and `\|`. |
-| Template | A note of your vault, or empty | The text for a new note. For a folder, see [Folder notes](#folder-notes). |
+| Template | A note of your [template folder](#templates), or empty | The text for a new note. For a folder, see [Folder notes](#folder-notes). |
 
 ### Daily note
 
@@ -195,7 +196,7 @@ The selection does not change what a click on the icon creates: this is always t
 structure. It also does not change the daily note of the core plugin **Daily notes**, which has
 settings of its own.
 
-### Language of the names
+### Language and formatting
 
 This setting defines the language for the names of months and days, and how `{{w}}` and
 `{{ww}}` count the weeks. It does not change the language of the settings page.
@@ -230,7 +231,7 @@ Good to know:
 - Every format needs braces of its own: `{{YYYY}}-{{MM}}-{{DD}}`, not `{{YYYY-MM-DD}}`.
 - `{{W}}` and `{{WW}}` count the weeks by ISO 8601: a week begins on Monday, and week 1 is
   the week with the first Thursday of the year. `{{w}}` and `{{ww}}` count them as it is
-  usual in the [language of the names](#language-of-the-names); in English, a week begins on
+  usual in the [language of the names](#language-and-formatting); in English, a week begins on
   Sunday.
 
 These placeholders are not part of Moment.js. They stand for the month in which the week
@@ -248,7 +249,19 @@ of its week is July 27:
 ### Templates
 
 A new note gets the text of its template. The plugin copies this text unchanged. If the
-template does not exist anymore, the note stays empty, and a notice says so.
+template does not exist anymore, the note stays empty, and a notice says so. The settings show
+such a template in red.
+
+The plugin has no template folder of its own. It uses the one that you have already set, and
+the settings show which one it is:
+
+1. the folder of Templater: **Template folder location** in the settings of Templater,
+2. otherwise the folder of Obsidian: **Template folder location** in the settings of the core
+   plugin **Templates**.
+
+The field **Template** suggests the notes of this folder and its subfolders. If there is no
+such folder, the settings say **Missing!** in red, and no template can be selected. Templates
+that you have selected before stay, also if they are in another folder.
 
 To fill in dates or other values, use the plugin
 [Templater](https://community.obsidian.md/plugins/templater-obsidian) as well: switch on its
@@ -282,24 +295,9 @@ To avoid misunderstandings, this plugin intentionally does **not**:
 ## Access to Your Vault
 
 The plugin reads the text of the templates in your structure, and it creates the folders and
-notes of your structure. It makes no network requests.
-
-### Vault Enumeration
-
-In the community directory of Obsidian, the scorecard of this plugin contains this note:
-
-> **Vault Enumeration:** Enumerates all files in the vault (`vault.getFiles`, `getMarkdownFiles`, etc.). Gives the plugin access to every file path in the vault.
-
-That is true, and there is one reason for it: **the suggestions for templates.** When you edit
-an entry of your structure in the settings, the field for the template suggests the notes of
-your vault. To do so, the plugin has to ask Obsidian for the list of all notes
-(`getMarkdownFiles`).
-
-- The plugin uses only the names and paths in this list, not the text of the notes.
-- It asks for the list only while you use this field, not when Obsidian starts and not when
-  you click on the icon.
-- It does not store the list and does not send it anywhere. Only the path of the note that
-  you select becomes part of your settings.
+notes of your structure. To suggest templates, it reads the setting for the template folder of
+Templater and of the core plugin **Templates**, and the names of the notes in this folder. It
+does not list the other notes of your vault. It makes no network requests.
 
 ## Documentation & Resources
 

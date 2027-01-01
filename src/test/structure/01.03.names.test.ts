@@ -6,6 +6,7 @@
  *//*
  *  Issues:
  *  - #15 Rework the settings page
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -16,7 +17,9 @@
  *  warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  */
 import { addExtension,
-         removeExtension } from "../../lib/structure/names";
+         addSlash,
+         removeExtension,
+         shortenPath } from "../../lib/structure/names";
 
 describe("Running structure/01.03.names.test.ts", () => {
   test.each([
@@ -43,5 +46,26 @@ describe("Running structure/01.03.names.test.ts", () => {
     [undefined,        ""]
   ])("removeExtension: %s becomes %s (#15)", (name, expected) => {
     expect(removeExtension(name)).toBe(expected);
+  });
+
+  test.each([
+    ["T/day.md",       "T",       "day"],
+    ["T/a/day.md",     "T",       "a/day"],
+    ["T/a/day.md",     "T/a",     "day"],
+    ["T2/day.md",      "T",       "T2/day"],
+    ["a/T/day.md",     "T",       "a/T/day"],
+    ["T/day.md",       "/",       "T/day"],
+    ["T/day.md",       "",        "T/day"],
+    ["T/day.md",       null,      "T/day"],
+    ["T/day.md",       undefined, "T/day"],
+    ["",               "T",       ""],
+    [null,             "T",       ""],
+    [undefined,        "T",       ""]
+  ])("shortenPath: %s in the folder %s becomes %s (#61)", (path, folder, expected) => {
+    expect(shortenPath(path, folder)).toBe(expected);
+  });
+
+  test.each([["T", "T/"], ["T/a", "T/a/"], ["T/", "T/"], ["/", "/"], ["", "/"], [null, "/"], [undefined, "/"]])("addSlash: %s becomes %s (#61)", (path, expected) => {
+    expect(addSlash(path)).toBe(expected);
   });
 });

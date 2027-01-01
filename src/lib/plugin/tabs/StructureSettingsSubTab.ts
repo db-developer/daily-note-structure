@@ -12,6 +12,7 @@
  *  - #44 Select the language for the names of folders and notes
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -24,7 +25,8 @@
 import      { ExtraButtonComponent,
               Setting,
               moment,
-              setIcon                          } from "obsidian";
+              setIcon,
+              setTooltip                       } from "obsidian";
 import type { PluginSettingsRenderContext,
               PluginSettingsSubTab             } from "ts-obsidian-ui-settings";
 import      { I18N                             } from "../../bootstrap";
@@ -37,8 +39,13 @@ import      { languageName,
               languages,
               now,
               OBSIDIAN                         } from "../../structure/language";
-import      { removeExtension                  } from "../../structure/names";
+import      { addSlash,
+              removeExtension,
+              shortenPath                      } from "../../structure/names";
 import      { readStructure                    } from "../../structure/read";
+import      { findTemplates,
+              isNote                           } from "../../structure/templates";
+import type { TemplateFolder                   } from "../../structure/templates";
 import      { todaysName                       } from "../../structure/today";
 import      { FILE,
               FOLDER,
@@ -50,10 +57,10 @@ import      { save                             } from "../save";
 type Context = PluginSettingsRenderContext<DailyNoteStructurePluginSettings>;
 
 /*
- *  What the rows need: the context of the tab, the whole structure, the element for the daily
- *  note and the one of the tree.
+ *  What the rows need: the context of the tab, the whole structure, the template folder, the
+ *  element for the daily note and the one of the tree.
  */
-interface View { context: Context; structure: FolderStructure[]; dailyEl: HTMLElement; treeEl: HTMLElement }
+interface View { context: Context; structure: FolderStructure[]; templates: TemplateFolder | null; dailyEl: HTMLElement; treeEl: HTMLElement }
 
 // Splits a name at its placeholders; they have the odd positions.
 const PLACEHOLDER = /({{\w+}})/;
@@ -108,12 +115,13 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
   }
 
   /**
-   *  Shows the language of the names, the daily note, the tree and the buttons for new entries.
+   *  Shows the language of the names, the template folder, the daily note, the tree and the
+   *  buttons for new entries.
    *
    *  @param context - The element of the tab, the settings and how to save them.
    *  @param structure - The entries.
    *
-   *  @issues #15, #44 (language), #57 (daily note)
+   *  @issues #15, #44 (language), #57 (daily note), #61 (template folder)
    */
   private renderStructure(context: Context, structure: FolderStructure[]): void {
     const { containerEl } = context;
@@ -122,7 +130,10 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     containerEl.createEl("p", { cls: "setting-item-description", text: I18N("structure.intro") });
 
     const languageEl = containerEl.createDiv();
-    const view       = { context, structure, dailyEl: containerEl.createDiv(), treeEl: containerEl.createDiv({ cls: "dns-tree" }) };
+    const templates  = findTemplates(context.plugin.app);
+    this.renderTemplates(containerEl, templates);
+
+    const view = { context, structure, templates, dailyEl: containerEl.createDiv(), treeEl: containerEl.createDiv({ cls: "dns-tree" }) };
     this.renderLanguage(view, languageEl);
     this.renderTree(view);
 
@@ -172,6 +183,25 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
       });
     });
     describe(selected);
+  }
+
+  /**
+   *  Shows the template folder and whose it is, or says that it is missing.
+   *
+   *  @param containerEl - The element of the tab.
+   *  @param templates - The template folder, or `null` if there is none.
+   *
+   *  @issues #61
+   */
+  private renderTemplates(containerEl: HTMLElement, templates: TemplateFolder | null): void {
+    const texts   = templates ? [`${templates.name}: ${addSlash(templates.path)}`] : [];
+    const setting = new Setting(containerEl.createDiv()).setName(I18N("templates.name"));
+
+    if (!templates?.folder) {
+      texts.push(I18N("templates.missing"));
+      setting.settingEl.addClass("dns-templates-missing");
+    }
+    setting.setDesc(texts.join(" "));
   }
 
   /**
@@ -255,7 +285,7 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
    *  @param depth - How many folders the entry is in.
    *  @param hasEntries - Whether the entry is a folder with entries.
    *
-   *  @issues #15
+   *  @issues #15, #61 (template without a label)
    */
   private renderName(view: View, row: HTMLElement, entry: FolderStructure, depth: number, hasEntries: boolean): void {
     const isFile = entry.type === FILE;
@@ -279,7 +309,11 @@ export class StructureSettingsSubTab implements PluginSettingsSubTab<DailyNoteSt
     if (isFile) patternEl.createSpan({ cls: "dns-extension", text: ".md" });
 
     if (entry.template) {
-      textEl.createDiv({ cls: "dns-template", text: `${I18N(isFile ? "entry.template" : "entry.foldernote")} ${removeExtension(entry.template)}` });
+      const path       = removeExtension(entry.template);
+      const exists     = isNote(view.context.plugin.app, entry.template);
+      const templateEl = textEl.createDiv({ cls: `dns-template${exists ? "" : " dns-missing"}`, text: shortenPath(entry.template, view.templates?.path) });
+
+      setTooltip(templateEl, exists ? path : `${I18N("entry.template.missing")} ${path}`);
     }
   }
 

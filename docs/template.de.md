@@ -9,6 +9,10 @@
 
 Das **Template** ist der Pfad zu einer Markdown-Datei, deren Inhalt während der Erstellung verwendet wird.
 
+Das Feld schlägt die Notizen deines Vorlagenordners vor: des Ordners von Templater, sonst des
+Ordners des Obsidian-Plugins **Vorlagen**. Ohne einen solchen Ordner lässt sich keine Vorlage
+auswählen.
+
 ### Verwendung
 
 - **Für Dateien**  

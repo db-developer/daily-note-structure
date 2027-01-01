@@ -9,6 +9,9 @@
 
 The **Template** is the path to a Markdown file whose content is used during creation.
 
+The field suggests the notes of your template folder: the one of Templater, otherwise the one
+of the core plugin **Templates**. Without such a folder, no template can be selected.
+
 ### Usage
 
 - **For files**  

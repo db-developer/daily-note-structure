@@ -9,6 +9,7 @@
  *  - #15 Rework the settings page
  *  - #18 Add file headers and doc comments to all source files
  *  - #44 Select the language for the names of folders and notes
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -31,13 +32,24 @@ import type { TemplateSuggest      } from "../../lib/plugin/TemplateSuggest";
 import type { FolderStructure      } from "../../lib/types";
 import      { AbstractInputSuggest } from "../__mocks__/obsidian";
 import      { defined,
-              invalid              } from "../helpers";
+              invalid,
+              setTemplates         } from "../helpers";
+import type { TemplateSources      } from "../helpers";
 
+/*
+ *  Some tests before this one replace the package with `vi.mock`. This module is the first
+ *  one that imports the code for notices in the settings, which would get their log without
+ *  this line.
+ */
+vi.unmock("ts-obsidian-log");
+
+// The log that the code under test uses.
+const { Log, NoticeLevels } = await vi.importActual<typeof import("ts-obsidian-log")>("ts-obsidian-log");
 // The language that the other tests use.
 const LANGUAGE = moment.locale();
 
-// The notes in the vault.
-const NOTES = ["Notes/My daily.md", "Templates/daily.md", "Templates/daily short.md", "Templates/year.md"]
+// The notes in the vault; all but the last one are in the template folder.
+const NOTES = ["Templates/My daily.md", "Templates/daily.md", "Templates/daily short.md", "Templates/year.md", "Notes/daily.md"]
   .map(path => Object.assign(new TFile(), { path }));
 
 // The parts of the replacement for the dialog of Obsidian that a user can reach.
@@ -62,16 +74,17 @@ const file = (fields: Partial<FolderStructure> = {}): FolderStructure => ({ type
  *
  *  @param entry - The entry to edit.
  *  @param language - The language of the names.
+ *  @param sources - The template folders of Templater and of the core plugin.
  *
  *  @returns The dialog, its elements, and everything it has saved.
  *
- *  @issues #15
+ *  @issues #15, #61 (template folder)
  */
-function open(entry: FolderStructure, language?: string) {
+function open(entry: FolderStructure, language?: string, sources: TemplateSources = { templater: "Templates" }) {
   const app   = new App();
   const saved: FolderStructure[] = [];
 
-  app.vault.getMarkdownFiles      = () => [...NOTES];
+  setTemplates(app, sources, NOTES.map(({ path }) => path));
   app.vault.getAbstractFileByPath = path => NOTES.find(note => note.path === path) ?? (path === "picture.md" ? Object.assign(new TFile(), { extension: "png" }) : null);
 
   const modal = invalid<EntryModal & Reachable>(new EntryModal(app, entry, result => { saved.push(result); }, language));
@@ -151,7 +164,8 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
     });
   });
 
-  describe("Testing the fields", () => {    test("shows the entry without extensions, and how to save (#15)", () => {
+  describe("Testing the fields", () => {
+    test("shows the entry without extensions, and how to save (#15)", () => {
       const { all, get, name, template } = open(file({ namepattern: "{{YYYY}}.md", template: "Templates/daily.md" }));
 
       expect([name.value, template.value]).toEqual(["{{YYYY}}", "Templates/daily"]);
@@ -369,17 +383,17 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
       const { suggest } = open(file());
       const paths = (query: string) => suggest.getSuggestions(query).map(({ path }) => path);
 
-      expect(paths(" DAI ")).toEqual(["Templates/daily.md", "Templates/daily short.md", "Notes/My daily.md"]);
+      expect(paths(" DAI ")).toEqual(["Templates/daily.md", "Templates/daily short.md", "Templates/My daily.md"]);
       expect(paths("templates/y")).toEqual(["Templates/year.md"]);
       expect(paths(".md")).toEqual([]);
-      expect(paths("")).toHaveLength(NOTES.length);
+      expect(paths("")).toHaveLength(NOTES.length - 1);
     });
 
     test("shows a note with its folder (#15)", () => {
       const element = document.createElement("div");
       open(file()).suggest.renderSuggestion(defined(NOTES[0], "the note"), element);
 
-      expect(Array.from(element.children).map(el => el.textContent)).toEqual(["My daily", "Notes/"]);
+      expect(Array.from(element.children).map(el => el.textContent)).toEqual(["My daily", "Templates/"]);
     });
 
     test("takes the selected note over and removes the problem (#12, #15)", () => {
@@ -393,6 +407,80 @@ describe("Running plugin/03.01.EntryModal.test.ts", () => {
 
       modal.closeEl.click();
       expect(saved[0]?.template).toBe("Templates/daily.md");
+    });
+
+    test("accepts the path of a note in another folder (#61)", () => {
+      const { modal, saved, template } = open(file());
+      enter(template, "Notes/daily");
+      modal.closeEl.click();
+
+      expect(saved[0]?.template).toBe("Notes/daily.md");
+    });
+  });
+
+  describe("Testing the field for the template without templates", () => {
+    test("shows no notice if there are templates (#61)", () => {
+      const notice = vi.spyOn(Log.init(), "notice").mockReturnValue(invalid(undefined));
+      const { all, template } = open(file({ template: "Templates/daily.md" }));
+      template.click();
+
+      expect([template.readOnly, template.placeholder]).toEqual([false, I18N("field.template.placeholder")]);
+      expect(all("[data-icon='x']")).toHaveLength(0);
+      expect(notice).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      [{},                                     () => I18N("templates.problem.none")],
+      [{ templater: "Gone" },                  () => `${I18N("templates.problem.missing")} 'Gone/'`],
+      [{ templater: "", obsidian: "Gone" },    () => `${I18N("templates.problem.missing")} 'Gone/'`]
+    ] as [TemplateSources, () => string][])("cannot be changed for %j, and says why with a click (#61)", (sources, message) => {
+      const notice = vi.spyOn(Log.init(), "notice").mockReturnValue(invalid(undefined));
+      const { all, modal, saved, template } = open(file(), undefined, sources);
+      expect([template.readOnly, template.placeholder]).toEqual([true, I18N("field.template.placeholder.none")]);
+      expect(all("[data-icon='x']")).toHaveLength(0);
+      expect(notice).not.toHaveBeenCalled();
+
+      template.click();
+      expect(notice.mock.calls).toEqual([[message(), NoticeLevels.ERROR]]);
+
+      // the template is optional, so the entry can be saved
+      modal.closeEl.click();
+      expect(saved).toEqual([{ type: "file", namepattern: "note" }]);
+    });
+
+    test("says that the folder is empty (#61)", () => {
+      const notice = vi.spyOn(Log.init(), "notice").mockReturnValue(invalid(undefined));
+
+      // the folder exists, but contains a picture only
+      const app = new App();
+      setTemplates(app, { obsidian: "T" }, ["T/picture.png"]);
+
+      const dialog = new EntryModal(app, file(), () => {});
+      dialog.open();
+      defined(dialog.contentEl.querySelector<HTMLInputElement>(`[data-name='${I18N("field.template.name")}'] input`), "the field").click();
+      expect(notice.mock.calls).toEqual([[`${I18N("templates.problem.empty")} 'T/'`, NoticeLevels.ERROR]]);
+    });
+
+    test("keeps the template of the entry (#61)", () => {
+      const { modal, saved, template } = open(file({ template: "Notes/daily.md" }), undefined, {});
+      expect(template.value).toBe("Notes/daily");
+
+      modal.closeEl.click();
+      expect(saved).toEqual([{ type: "file", namepattern: "note", template: "Notes/daily.md" }]);
+    });
+
+    test("removes the template of the entry with a button, also if the note is gone (#61)", () => {
+      const { all, get, modal, problems, saved, template } = open(file({ template: "gone.md" }), undefined, {});
+      modal.closeEl.click();
+      expect(problems()).toEqual(["", I18N("problem.template.missing")]);
+      expect(get("[data-icon='x']").title).toBe(I18N("field.template.remove"));
+
+      get("[data-icon='x']").click();
+      expect([template.value, problems()[1]]).toEqual(["", ""]);
+      expect(all("[data-icon='x']")).toHaveLength(0);
+
+      modal.closeEl.click();
+      expect(saved).toEqual([{ type: "file", namepattern: "note", template: undefined }]);
     });
   });
 });

@@ -18,6 +18,7 @@
  *  - #44 Select the language for the names of folders and notes
  *  - #57 Select the daily note of the structure
  *  - #59 Reset the daily note and select a folder note as the daily note
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -57,6 +58,11 @@ export const I18NKeys = {
   "language.obsidian": true,
   "language.hint.obsidian": true,
   "language.hint.selected": true,
+  "templates.name": true,
+  "templates.missing": true,
+  "templates.problem.none": true,
+  "templates.problem.missing": true,
+  "templates.problem.empty": true,
   "button.add.file": true,
   "button.add.folder": true,
   "button.reset": true,
@@ -69,8 +75,7 @@ export const I18NKeys = {
   "entry.remove.blocked": true,
   "entry.expand": true,
   "entry.collapse": true,
-  "entry.template": true,
-  "entry.foldernote": true,
+  "entry.template.missing": true,
   "modal.title": true,
   "modal.hint": true,
   "modal.hint.mobile": true,
@@ -83,6 +88,8 @@ export const I18NKeys = {
   "field.name.desc": true,
   "field.template.name": true,
   "field.template.placeholder": true,
+  "field.template.placeholder.none": true,
+  "field.template.remove": true,
   "field.template.desc.file": true,
   "field.template.desc.folder": true,
   "placeholder.year": true,

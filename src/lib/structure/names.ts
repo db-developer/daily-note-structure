@@ -9,6 +9,7 @@
  *//*
  *  Issues:
  *  - #15 Rework the settings page
+ *  - #61 Use the template folder of Templater or Obsidian
  *
  *  © 2024 - 2027, db-developer.
  *  Licensed under the MIT license.
@@ -47,4 +48,34 @@ export function addExtension(name: string | null | undefined): string {
 export function removeExtension(name: string | null | undefined): string {
   if (!name) return "";
   return name.toLowerCase().endsWith(EXTENSION) ? name.slice(0, -EXTENSION.length) : name;
+}
+
+/**
+ *  Returns the path of a note without its extension, and without a folder at its beginning.
+ *
+ *  @param path - The path of the note.
+ *  @param folder - The path of the folder.
+ *
+ *  @returns The path within the folder, or the whole path if the note is not in the folder;
+ *    an empty text if the path is missing.
+ *
+ *  @issues #61
+ */
+export function shortenPath(path: string | null | undefined, folder: string | null | undefined): string {
+  const name = removeExtension(path);
+  return (folder && name.startsWith(`${folder}/`)) ? name.slice(folder.length + 1) : name;
+}
+
+/**
+ *  Returns the path of a folder with a slash at its end.
+ *
+ *  @param path - The path, with or without the slash.
+ *
+ *  @returns The path with exactly one slash at its end; only the slash, which stands for the
+ *    whole vault, if the path is missing.
+ *
+ *  @issues #61
+ */
+export function addSlash(path: string | null | undefined): string {
+  return path?.endsWith("/") ? path : `${path ?? ""}/`;
 }
